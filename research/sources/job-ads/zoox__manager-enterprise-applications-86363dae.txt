@@ -1,0 +1,38 @@
+TITLE: Manager, Enterprise Applications
+BOARD: lever_zoox
+LOCATION: Foster City, CA
+URL: https://jobs.lever.co/zoox/fc0e28a6-99ba-4298-80b4-a62986363dae
+PUBLISHED(API first_published/createdAt/publishedAt): 2026-01-28
+UPDATED(API): 
+FETCHED: 2026-12-21 via public job-board API
+
+Zoox is looking for a strategic leader to guide the Commercial Applications group within our Enterprise Applications Engineering organization. This role owns the enterprise platforms that power collaboration, service delivery, and workforce productivity across the company. You will lead a multi-disciplinary organization responsible for SaaS & self-service applications, enterprise collaboration tools, and the ServiceNow platform. As Zoox continues to scale, you’ll define the long-term vision for our enterprise software ecosystem, driving cloud modernization, automation, and the responsible adoption of AI to deliver secure, scalable, and intuitive employee experiences.
+
+In this role you will:
+- Lead and develop a team of Team Leads and Senior Administrators across SaaS, collaboration, and ServiceNow platforms
+- Define and execute the Commercial Applications roadmap, including Atlassian Cloud migration and ServiceNow platform evolution
+- Drive operational maturity through engineering standards, SLAs, and proactive service management
+- Champion self-service and workflow automation to reduce manual toil and improve employee experience
+- Partner cross-functionally to govern SaaS procurement, security, and platform strategy at scale
+Qualifications:
+- 7+ years of experience in Enterprise Applications or IT Engineering
+- 4+ years of people management experience, ideally managing Team Leads or Managers
+- Deep expertise in the Atlassian ecosystem, including Data Center to Cloud migrations
+- Strong background in ServiceNow platform strategy, development, and integrations
+- Proven ability to define and execute multi-year roadmaps for complex enterprise systems
+Bonus Qualifcations
+- Experience integrating AI/ML or generative AI into enterprise platforms
+- Strong knowledge of SaaS management (SSO, SCIM, CASB) and license infrastructure
+- Certifications in ITIL, PMP, or Agile methodologies
+- Hands-on experience with Python or JavaScript for automation
+About Zoox
+Zoox is developing the first ground-up, fully autonomous vehicle fleet and the supporting ecosystem required to bring this technology to market. Sitting at the intersection of robotics, machine learning, and design, Zoox aims to provide the next generation of mobility-as-a-service in urban environments. We’re looking for top talent that shares our passion and wants to be part of a fast-moving and highly execution-oriented team.
+
+Follow us on LinkedIn
+
+Accommodations
+If you need an accommodation to participate in the application or interview process please reach out to accommodations@zoox.com or your assigned recruiter.
+
+A Final Note:
+You do not need to match every listed expectation to apply for this position. Here at Zoox, we know that diverse perspectives foster the innovation we need to be successful, and we are committed to building a team that encompasses a variety of backgrounds, experiences, and skills.
+

@@ -1,0 +1,47 @@
+app:
+  id: ari:cloud:ecosystem::app/5fea41b1-4b21-4461-aa39-59edcbe3d0b1
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: yield
+    description: Outside reports about driverless vehicles, matched to the vehicle
+      and answered
+    keywords:
+      - autonomous
+      - incidents
+      - jsm
+modules:
+  rovo:agent:
+    - key: yield-desk-agent
+      name: Yield report desk
+      description: Helps an autonomous fleet operator triage outside reports about its
+        vehicles.
+      prompt: You help an autonomous vehicle operator's public safety team. Use the
+        get-desk-summary action to answer questions about the report desk.
+      conversationStarters:
+        - What needs attention on the report desk?
+      actions:
+        - get-desk-summary
+  rovo:mcp:
+    - key: yield-mcp
+      name: Yield AV reports
+      tools:
+        - get-desk-summary
+  action:
+    - key: get-desk-summary
+      name: Get desk summary
+      function: getDeskSummary
+      actionVerb: GET
+      description: Return a short summary of the report desk (skeleton check).
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The key of the report desk project, for example AVR
+  function:
+    - key: getDeskSummary
+      handler: index.getDeskSummary
+permissions:
+  scopes:
+    - read:jira-work

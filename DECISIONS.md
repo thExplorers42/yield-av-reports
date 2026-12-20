@@ -1,0 +1,59 @@
+# DECISIONS.md
+
+Each entry: the decision, why, and what would change it. Newest at the bottom.
+
+## D1. The buyer is the fleet operator; outside reporters are free JSM customers (2026-12-21)
+- **Decision:** The product is a service desk run by the operator of a driverless fleet (robotaxis first; the same desk fits AV trucks, delivery robots and drones). Fire, police, city staff and residents report through its JSM portal or email without a licence.
+- **Why:**
+  - JSM's licensing model matches the situation exactly: the operator, who has to respond, pays for agents; the people reporting are customers.
+  - Only the operator has the data that identifies a vehicle from a time and a place. A fire captain does not have it; that is the reason one SFFD captain gave for no longer filing forms.
+  - The regulatory reporting duties and penalties sit with the operator.
+  - Cities see the outcome through JSM organisations (request sharing) at no cost and without changing their 311 systems.
+- **Would change if:** the evidence shows cities, not operators, buy incident software for this (being checked in `research/USER-EVIDENCE.md`).
+
+## D2. Lead with the loop, not with clocks (2026-12-21)
+- **Decision:** The headline is "report what you saw; the operator's own vehicle data fills in the rest, and the reporter gets an answer." Regulatory deadlines follow from that and are not the headline.
+- **Why:** 15 of the 1,393 competing entries mention a clock and several more mention deadlines (DORA, GDPR, OSHA, medical devices). The AV domain has no competitor, and the reversal of who does the identification work is new.
+
+## D3. Fictional operator; real public data stays truthful (2026-12-21)
+- **Decision:** The demo operator is fictional. We never present a real company (Waymo, Zoox, Tesla) as running this desk, and we never write replies in their name.
+- **Why:** Impersonation and misattribution risk. Real 311 complaints name real operators, so how they appear in the demo must be honest (see D6).
+
+## D4. Portal reports are one sentence; no identifiers required (2026-12-21)
+- **Decision:** Request types ask only for a one-line summary ("Tell us what you see and where"). Longer reports come by email. The agent extracts place, time, vehicle hints and injuries, each with the exact quoted words.
+- **Why:**
+  - It removes the step reporters refuse to do: looking up a plate or vehicle number.
+  - It also matches what the platform allows. Request types created by the JSM REST API carry only the Summary field, and request types cannot be edited by REST (PUT returns 405, tested live on AVR2). A one-sentence form therefore installs on any site with no manual step.
+- **Would change if:** the UI pass shows people need a separate location box. A Forge portal request-create panel is the fallback.
+
+## D5. Legal deadlines are exact due dates on filing work items; JSM SLAs are for reporter response (2026-12-21)
+- **Decision:** Each regulatory report becomes a sub-task ("filing"). Its due date and time are computed from the rule and the moment the operator was on notice, and the rule text is quoted. JSM SLAs are used for the operator's promise to the reporter (first response).
+- **Why:**
+  - Some legal deadlines are calendar rules ("by the 15th of the following month") that an SLA duration cannot express.
+  - SLA goals cannot be created through any public API (checked), so judges' sites would need manual setup.
+  - Filings as work items give each report its own owner, status, attachment (the exported CSV) and audit history.
+
+## D6. How real 311 complaints appear in the demo (2026-12-21, final)
+- **Decision:** The "City 311 feed" replays only real 311 complaints whose record names **no operator, "unknown" or "other"** (40 have a location). Each keeps its real case number, filing time, channel, category and location. Locations are shown to the block. Some of these complaints get a nearby synthetic demo-fleet event, labelled as synthetic wherever it appears; the rest show the "no vehicle of ours found" path.
+- **Why:**
+  - Real complaints are the credibility weapon, and the brief asks for real complaints with synthetic, labelled operator responses.
+  - A complaint that names Waymo or Zoox does not belong in a fictional operator's desk; matching it to a fictional car would put words in a real company's mouth. Complaints that name no company are exactly the reporter's problem Yield solves ("which car was it?"), so they are the honest subset.
+  - Some 311 addresses are homes, so the block is enough for people to read; the matcher keeps the coordinates.
+- **Rejected:** replaying all 1,187 with "Named in 311 record: Waymo" (misattribution risk); no replay at all (loses real data in the product).
+
+## D7. The AI extracts facts; deterministic rules decide duties (2026-12-21)
+- **Decision:** The model (Forge LLM) only reads the report and returns facts, each with the reporter's exact words. Code checks each quote is really in the text, and drops any fact whose quote is not. Place, time and vehicle matching, and every regulatory duty and deadline, are computed by plain code from those facts plus the vehicle's own event data. Each duty shows the rule text it comes from and why the other duties do not apply.
+- **Why:** A model must not decide legal deadlines. Code can be tested against the rules quoted in `research/REGULATIONS.md`, and a reviewer can see exactly why a duty applies. A rules-based extractor runs when the model is unavailable, so the desk never stops.
+
+## D8. The Austin incident log is a test set only (2026-12-21)
+- **Decision:** Austin's public AV incident log (379 free-text reports from police, fire, EMS, city staff and residents) is used only to test the extractor on real wording. It is not shipped, shown or committed.
+- **Why:** The item carries a disclaimer, not an open licence. Its real responder language ("E11 was dispatched ...", "5:13pm on 12/14 just west of red river") is the best available test of robustness.
+
+## D9. Yield prepares filings; a person submits them (2026-12-21)
+- **Decision:** For each duty, Yield prepares the filled-in row or file (CPUC Stoppage-Incident and Incidents-Complaints rows, DMV Vehicle Immobilization and OL 325 rows) and the deadline. A person reviews it, submits it on the regulator's portal, and records the reference on the filing work item.
+- **Why:** No regulator offers a filing API (NHTSA's SGO portal is web-only; the DMV takes CSV uploads). Human submission also keeps a person accountable for every regulatory statement, which the brief requires for consequential changes.
+
+## D10. The demo operator is called Tollwind (2026-12-21)
+- **Decision:** The fictional operator is "Tollwind"; vehicle fleet numbers look like `TW-0412`. VINs and plates are visibly synthetic (`SYNTH...`), never valid real-world VINs.
+- **Why:** A web search found no company using the name. The first choice, "Fogline", is a real venture firm (fogline.vc), so it was dropped.
+- **Would change if:** a company named Tollwind turns up.

@@ -1,0 +1,40 @@
+TITLE: Robotaxi Response Specialist (Day Shift)
+COMPANY: Tesla
+LOCATION (EV.Careers JSON-LD): Austin, TX
+URL (aggregator copy actually fetched): https://ev.careers/jobs/480355758-robotaxi-response-specialist-day-shift
+datePosted (EV.Careers JSON-LD): 2026-05-28T21:34:02Z ; validThrough: 2027-01-23T21:34:02Z
+NOTE: official tesla.com/careers pages returned HTTP 403 (Akamai Access Denied) on 2026-12-21; text below is the aggregator copy.
+
+Source: https://ev.careers/jobs/480355758-robotaxi-response-specialist-day-shift (via http+extract)
+
+**What To Expect**
+We are seeking highly reliable and quick-thinking individuals to join our Robotaxi Incident Response Team for our ride-hailing service, ensuring that all our vehicles are supported through our 24/7 vehicle operations.
+
+Your responsibilities will include serving as immediate support to on-road incidents involving our autonomous vehicles, ensuring rider safety, conducting basic roadside repairs, assisting first responders, and aiding vehicle recovery operations.
+
+**What You'll Do**
+Rapidly respond to vehicle incidents in the fieldLog all actions and observations using internal tools and platformsPerform basic vehicle service, including swapping a wheelEnsure vehicles are returned to operational status efficiently and safelyAssist riders during active incidents in the fieldCommunicate professionally with first responders as neededDocument and report all cases to ensure system reliability and accountability
+
+**What You'll Bring**
+Proven ability to adapt to new technologies, innovate, follow instructions attentively, and effectively manage multiple prioritiesExcellent problem-solving and communication abilities, troubleshoot issues effectively, and develop timely solutions with incident responsesAbility to remain calm under pressure and follow basic protocolsLearn basic vehicle repairs to ensure the safety of our vehicles and customersFlexibility to work in shifts, possibly including nights and weekendsAbility to lift 50+ poundsValid driver’s license required
+
+**Benefits**
+**Compensation and Benefits**
+Along with competitive pay, as a full-time Tesla employee, you are eligible for the following benefits at day 1 of hire:
+
+  -  Medical plans > plan options with $0 payroll deduction
+  -  Family-building, fertility, adoption and surrogacy benefits
+  -  Dental (including orthodontic coverage) and vision plans, both have options with a $0 paycheck contribution
+  -  Company Paid (Health Savings Accounts) HSA Contribution when enrolled in the High-Deductible medical plan with HSA
+  -  Healthcare and Dependent Care Flexible Spending Accounts (FSA)
+  -  401(k) with employer match, Employee Stock Purchase Plans, and other financial benefits
+  -  Company paid Basic Life, AD&D
+  -  Short-term and long-term disability insurance (90 day waiting period)
+  -  Employee Assistance Program
+  -  Sick and Vacation time (Flex time for salary positions, Accrued hours for Hourly positions), and Paid Holidays
+  -  Back-up childcare and parenting support resources
+  -  Voluntary benefits to include: critical illness, hospital indemnity, accident insurance, theft & legal services, and pet insurance
+  -  Weight Loss and Tobacco Cessation Programs
+  -  Tesla Babies program
+  -  Commuter benefits
+  -  Employee discounts and perks program

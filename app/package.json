@@ -1,0 +1,9 @@
+{
+  "name": "yield-av-reports",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@forge/api": "^8.6.1"
+  }
+}

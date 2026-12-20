@@ -1,0 +1,72 @@
+TITLE: Manager, Remote Rider Assistance
+BOARD: gh_maymobility
+LOCATION: Ann Arbor, MI - Onsite
+URL: https://job-boards.greenhouse.io/maymobility/jobs/8981578002
+PUBLISHED(API first_published/createdAt/publishedAt): 2026-12-14T10:58:45-05:00
+UPDATED(API): 2026-12-14T10:58:45-05:00
+FETCHED: 2026-12-21 via public job-board API
+
+May Mobility is transforming cities through autonomous technology to create a safer, greener, more accessible world. Based in Ann Arbor, Michigan, May develops and deploys autonomous vehicles (AVs) powered by our innovative Multi-Policy Decision Making (MPDM) technology that literally reimagines the way AVs think.
+Our vehicles do more than just drive themselves - they provide value to communities, bridge public transit gaps and move people where they need to go safely, easily and with a lot more fun. We’re building the world’s best autonomy system to reimagine transit by minimizing congestion, expanding access and encouraging better land use in order to foster more green, vibrant and livable spaces. Since our founding in 2017, we’ve given more than 500,000 autonomous rides to real people around the globe. And we’re just getting started. We’re hiring people who share our passion for building the future, today, solving real-world problems and seeing the impact of their work. Join us.
+Job Summary
+May Mobility is in an exciting phase of growth and our team and product are expanding quickly. We are looking for a passionate and organized people and process manager to lead our Remote Rider Assistance team, which provides remote human support to our riders. The team is composed of a team of dispatchers and customer service team members who provide rider support throughout the trip experience.
+Essential Responsibilities
+- Be an expert on the tools used to support the ride experience
+- Oversee daily remote operations for commercial and testing environments, as well as high profile demonstrations and events
+- Hire team members who support dispatching and customer service
+- Coordinate with active sites and schedule coverage of Remote Assistance services per deployment
+- Escalate issues with tooling to appropriate parties and drive resolution
+- Maintain and drive execution of a clear vision of the rider experience
+- Understand common use cases and drive resolution through excellent customer service
+- Work with engineering teams to realize the future of the Remote Assistance tools, giving feedback and input on changes and improvements
+- General people management of a team, including payroll, coaching, performance review, etc.
+- Fill in for team members as needed, providing leadership by example
+- Prioritize safety for day-to-day operations
+- Maintain consistent communication with local site staff for seamless operations
+- Establish standards for rider-facing communication and passenger experience, ensuring riders receive timely, accurate, and empathetic support throughout their trip
+- Oversee fleet-level monitoring and dispatch coordination, including routing decisions, service-level adherence, and real-time operational adjustments
+- Work closely with the training team to create and maintain effective training curriculums for all roles in your department
+- Define and measure metrics to drive an excellent rider experience
+Skills and Abilities
+Success in this role typically requires the following competencies:
+- Exceptional written and verbal communication skills
+- Ability to build and maintain relationships across both technical and nontechnical stakeholders
+- Proven ability to create and maintain clear and thorough documentation of processes and procedures
+- Leadership in training others
+- Flexibility to work with changing products
+- Ability to manage two distinct but interdependent functions (vehicle support and rider support) and align them on shared standards
+Qualifications and Experience
+Candidates most successful in this role typically hold the following qualifications or comparable knowledge or experience:
+Required Qualifications
+- Some experience as a people leader in a fast-adapting and customer-focused environment, ideally managing shift-based or 24/7 operations teams
+- Previous experience developing processes and managing projects
+- Excellent written and verbal communication skills across multiple platforms; strict attention to detail in every situation
+- Ability to work effectively with team members at all levels of the organization
+Desirable Qualifications
+- Bachelor's degree or higher in Business, Technical Operations, or related degree, or equivalent experience
+- Leadership experience in a startup environment
+- Proven change management experience
+- Prior experience in an operations, logistics, or call center background
+- Working knowledge of Google Suite, Slack, and Jira
+- Experience managing customer-facing support, contact center, dispatch, or fleet operations teams
+- Familiarity with autonomous vehicle operations, teleoperation, or transportation/mobility services
+Physical Requirements
+- Standard office working conditions which includes but not limited to:
+- Prolonged sitting
+- Prolonged standing
+- Prolonged computer use
+- Travel Required - Minimal 0-10%
+Benefits and Perks
+- Comprehensive healthcare suite including medical, dental, vision, life, and disability plans. Domestic partners who have been residing together at least one year are also eligible to participate. 
+- Health Savings and Flexible Spending Healthcare and Dependent Care Accounts available.
+- Rich retirement benefits, including an immediately vested employer safe harbor match.
+- Generous paid parental leave as well as a phased return to work. 
+- Flexible vacation policy in addition to paid company holidays.
+- Total Wellness Program providing numerous resources for overall wellbeing 
+Don’t meet every single requirement? Studies have shown that women and/or people of color are less likely to apply to a job unless they meet every qualification. At May Mobility, we’re committed to building a diverse, inclusive, and authentic workforce, so if you’re excited about this role but your previous experience doesn’t align perfectly with every qualification, we encourage you to apply anyway! You may be the perfect candidate for this or another role at May.
+Want to learn more about our culture & benefits? Check out our website!
+May Mobility is an equal opportunity employer. All applicants for employment will be considered without regard to race, color, religion, sex, national origin, age, disability, sexual orientation, gender identity or expression, veteran status, genetics or any other legally protected basis. Below, you have the opportunity to share your preferred gender pronouns, gender, ethnicity, and veteran status with May Mobility to help us identify areas of improvement in our hiring and recruitment processes. Completion of these questions is entirely voluntary. Any information you choose to provide will be kept confidential, and will not impact the hiring decision in any way. If you believe that you will need any type of accommodation, please let us know.
+Note to Recruitment Agencies: May Mobility does not accept unsolicited agency resumes. Furthermore, May Mobility does not pay placement fees for candidates submitted by any agency other than its approved partners.
+Salary Range
+$85,000—$105,000 USD
+May Mobility uses automated tools to support — but not replace — human judgment in our recruiting process, to find out more please click here

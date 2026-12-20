@@ -1,0 +1,54 @@
+TITLE: Safety Reporting Intern [Summer 2027]
+BOARD: lever_zoox
+LOCATION: Foster City, CA
+URL: https://jobs.lever.co/zoox/614f35d6-a415-4f44-be38-cb38877df1db
+PUBLISHED(API first_published/createdAt/publishedAt): 2026-11-07
+UPDATED(API): 
+FETCHED: 2026-12-21 via public job-board API
+
+About Our Internship Program
+Zoox's internship program offers hands-on experience with cutting-edge technology, mentorship from some of the industry's brightest minds, and the opportunity to make meaningful contributions to real projects. We seek interns who demonstrate strong academic performance, engagement beyond the classroom, intellectual curiosity, and a genuine interest in Zoox's mission.
+ 
+Job Description
+Safety is at the core of everything we build at Zoox. The Safety Reporting & Benchmarking team within Safety Strategy & Operations establishes rigorous frameworks to evaluate, benchmark, and report the safety performance of our autonomous driving fleet.
+ 
+In this role, you will synthesize complex vehicle telemetry, simulation data, and operational safety metrics into actionable reports and dashboards. You will work closely with safety analysts, systems engineers, and operations leaders to objectively measure and elevate Zoox's safety standards against industry benchmarks.
+ 
+
+In this Role, You Will…
+- Analyze Fleet Safety Data: Investigate vehicle operational data, incident logs, and autonomy performance indicators to extract meaningful safety trends and insights.
+- Benchmark Safety Metrics: Support benchmarking studies evaluating autonomous vehicle safety performance against peer standards, regulatory expectations, and internal thresholds.
+- Build Reporting Dashboards: Design and maintain automated data pipelines, dashboards, and reporting artifacts used by safety leadership and cross-functional partners.
+- Cross-Functional Collaboration: Partner with Safety Engineering, Systems Integration, and Fleet Operations to translate complex analytical findings into actionable safety mitigations.
+Internship Requirements
+- Currently pursuing a Master’s degree (or advanced degree) in Automotive Safety, Robotics, Mechanical Engineering, Systems Engineering, Data Analytics, or related technical discipline.
+- Good academic standing and enrolled at an accredited college or university throughout the internship.
+- Expected graduation date between Fall 2027 and Summer 2028.
+- Able to commit to a full-time, 12-week internship.
+- Ability to relocate to the Bay Area, California, for the duration of the internship.
+- Interns at Zoox may not use proprietary information for thesis or publication outside of Zoox.
+Technical Qualifications
+- Strong background in safety engineering principles (e.g., occupant safety, system safety, risk analysis, or vehicle dynamics).
+- Proficiency in quantitative data analysis and scripting (e.g., Python, SQL, or R).
+- Experience building clear visual reports and dashboards using modern BI tools (e.g., Tableau, Looker, or Plotly/Dash).
+- Solid grasp of statistical methods and ability to validate data integrity.
+- Strong technical communication skills to explain safety data to both engineering and non-engineering stakeholders.
+Bonus Qualifications
+- Prior coursework or project experience in autonomous vehicle safety frameworks (e.g., ISO 26262, SOTIF / ISO 21448).
+- Experience working with automotive sensor data, crash telemetry, or simulation logs.
+- Familiarity with mechatronics or vehicle chassis/occupant protection systems.
+Compensation
+The monthly salary range for this position is $5,500 to $9,500. Compensation will vary based on geographic location and level of education. Additional benefits may include medical insurance and a housing stipend (relocation assistance offered based on eligibility).Interview Process & Duration of Each Interview
+
+
+About Zoox
+Zoox is developing the first ground-up, fully autonomous vehicle fleet and the supporting ecosystem required to bring this technology to market. Sitting at the intersection of robotics, machine learning, and design, Zoox aims to provide the next generation of mobility-as-a-service in urban environments. We’re looking for top talent that shares our passion and wants to be part of a fast-moving and highly execution-oriented team.
+
+Follow us on LinkedIn
+
+Accommodations
+If you need an accommodation to participate in the application or interview process please reach out to accommodations@zoox.com or your assigned recruiter.
+
+A Final Note:
+You do not need to match every listed expectation to apply for this position. Here at Zoox, we know that diverse perspectives foster the innovation we need to be successful, and we are committed to building a team that encompasses a variety of backgrounds, experiences, and skills.
+
