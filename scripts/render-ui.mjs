@@ -50,7 +50,7 @@ async function capture() {
     'panel:reading': { getReport: { state: 'reading', issueKey: 'AVR-99' } },
     'panel:not-desk': { getReport: { state: 'not-desk', projectKey: 'AVR' } },
     'panel:no-desk': { getReport: { state: 'no-desk' } },
-    'panel:error': { getReport: { error: 'Something went wrong (Jira said 500). Try again; if it keeps failing, the app\'s logs have the details.' } },
+    'panel:error': { getReport: { error: 'Something went wrong (Jira said 500). If it keeps happening, a Jira admin can find the details in the app\'s logs.' } },
     'filings:open': { listFilings: await call('yield-filings', 'listFilings', {}) },
     'setup:done': { setupStatus: await call('yield-setup', 'setupStatus', {}) },
     'setup:fresh': { setupStatus: { desk: null, profile: (await call('yield-setup', 'setupStatus', {})).profile, fleet: { vehicles: 0, recentEvents: 0, loadedAt: null }, steps: { project: false, requestTypes: false, organizations: false, fleet: false }, replay: { source: 'DataSF', records: [] } } },

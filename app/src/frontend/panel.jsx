@@ -4,7 +4,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
   Box, Stack, Inline, Heading, Text, Lozenge, Button, LoadingButton, SectionMessage, Spinner, TextArea, Link,
-  Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, List, ListItem, User, xcss,
+  Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, List, ListItem, User, Pressable, xcss,
 } from '@forge/react';
 import { invoke, showFlag } from '@forge/bridge';
 
@@ -23,9 +23,26 @@ const ruleBox = xcss({
   backgroundColor: 'color.background.neutral',
 });
 
-const DUTY_LOZENGE = { required: 'danger', check: 'warning', note: 'neutral', 'not-required': 'neutral' };
+// A plain button, no fill and no padding, so the text inside lines up with the text around it.
+const textAction = xcss({
+  backgroundColor: 'color.background.neutral.subtle',
+  padding: 'space.0',
+  borderRadius: 'radius.small',
+});
+
+const DUTY_LOZENGE = { required: 'information', check: 'warning', note: 'neutral', 'not-required': 'neutral' };
 const DUTY_WORD = { required: 'Required', check: 'Check', note: 'Note', 'not-required': 'Not required' };
 const MATCH_LOZENGE = { strong: 'success', possible: 'information', weak: 'neutral' };
+
+function eventsText(n, kind = '') {
+  return `${n} ${kind}${n === 1 ? 'event' : 'events'}`;
+}
+
+/** Enough rows to show the whole draft at the panel's usual width. */
+function rowsFor(text) {
+  const rows = String(text || '').split('\n').reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 72)), 0);
+  return Math.min(16, Math.max(6, rows + 1));
+}
 
 function flag(title, description, type = 'success') {
   showFlag({ id: `yield-${Date.now()}`, title, description, type, isAutoDismiss: true });
@@ -43,6 +60,16 @@ function Section({ title, children, aside }) {
   );
 }
 
+// A small action that reads as a link: show more, correct a fact, restore. It is a real button
+// underneath (Pressable), so it works with the keyboard and screen readers.
+function TextAction({ children, onClick, isDisabled = false, size = 'medium' }) {
+  return (
+    <Pressable xcss={textAction} onClick={onClick} isDisabled={isDisabled}>
+      <Text size={size} color={isDisabled ? 'color.text.disabled' : 'color.link'}>{children}</Text>
+    </Pressable>
+  );
+}
+
 function Synthetic({ show }) {
   return show ? <Lozenge appearance="discovery">Synthetic data</Lozenge> : null;
 }
@@ -50,22 +77,27 @@ function Synthetic({ show }) {
 // ---------- what the reporter said ----------
 
 function FactRow({ f, busy, onCorrect }) {
+  let action = null;
+  if (f.corrected) {
+    action = <TextAction isDisabled={busy} onClick={() => onCorrect(f.key, null)}>Undo change</TextAction>;
+  } else if (f.correctable && typeof f.value === 'boolean') {
+    action = (
+      <TextAction isDisabled={busy} onClick={() => onCorrect(f.key, !f.value)}>
+        {f.value ? 'Not right' : 'Actually yes'}
+      </TextAction>
+    );
+  }
   return (
     <Stack space="space.025">
-      <Inline space="space.100" alignBlock="baseline" shouldWrap>
-        <Text weight="semibold">{f.label}</Text>
-        <Text>{f.display}</Text>
-        {f.precision ? <Text size="small" color="color.text.subtlest">{f.precision}</Text> : null}
-        {f.disputed ? <Lozenge appearance="warning">Check</Lozenge> : null}
-        {f.corrected ? <Lozenge appearance="information">Changed</Lozenge> : null}
-        {f.correctable && !f.corrected && typeof f.value === 'boolean' ? (
-          <Button appearance="subtle" spacing="compact" isDisabled={busy} onClick={() => onCorrect(f.key, !f.value)}>
-            {f.value ? 'Not right' : 'Actually yes'}
-          </Button>
-        ) : null}
-        {f.corrected ? (
-          <Button appearance="subtle" spacing="compact" isDisabled={busy} onClick={() => onCorrect(f.key, null)}>Undo</Button>
-        ) : null}
+      <Inline space="space.100" spread="space-between" alignBlock="baseline">
+        <Inline space="space.100" alignBlock="baseline" shouldWrap>
+          <Text weight="semibold">{f.label}</Text>
+          <Text>{f.display}</Text>
+          {f.precision ? <Text size="small" color="color.text.subtlest">{f.precision}</Text> : null}
+          {f.disputed ? <Lozenge appearance="warning">Check</Lozenge> : null}
+          {f.corrected ? <Lozenge appearance="information">Changed</Lozenge> : null}
+        </Inline>
+        {action}
       </Inline>
       {f.quote || f.source ? (
         <Text size="small" color="color.text.subtle">
@@ -76,11 +108,14 @@ function FactRow({ f, busy, onCorrect }) {
   );
 }
 
-function Reporter({ report, busy, onCorrect }) {
+function Reporter({ report, busy, reading, onCorrect, onReadAgain }) {
   const facts = report.facts.filter((f) => !(f.value === false && !f.corrected && f.key !== 'injury'));
   const denied = report.facts.filter((f) => f.value === false && !f.corrected && f.key !== 'injury');
   return (
-    <Section title="What the reporter said">
+    <Section
+      title="What the reporter said"
+      aside={<LoadingButton appearance="default" spacing="compact" isDisabled={busy} isLoading={reading} onClick={onReadAgain}>Read again</LoadingButton>}
+    >
       <Text size="small" color="color.text.subtle">
         {[report.report.requestType, report.report.organization, `received ${report.receivedText}`].filter(Boolean).join(' · ')}
       </Text>
@@ -147,8 +182,8 @@ function Vehicle({ report, busy, onConfirm, onReject, onUnconfirm, onRestore }) 
               {v.via === 'rovo' ? <Text size="small" color="color.text.subtle">through the Rovo agent</Text> : null}
             </Inline>
             <Inline space="space.100">
-              <Button appearance="subtle" isDisabled={busy} onClick={onUnconfirm}>Undo</Button>
-              <Button appearance="subtle" isDisabled={busy} onClick={() => onReject({ eventId: v.event?.eventId, fleetId: v.fleetId })}>Not this vehicle</Button>
+              <Button appearance="default" spacing="compact" isDisabled={busy} onClick={onUnconfirm}>Undo confirmation</Button>
+              <Button appearance="default" spacing="compact" isDisabled={busy} onClick={() => onReject({ eventId: v.event?.eventId, fleetId: v.fleetId })}>Not this vehicle</Button>
             </Inline>
           </Stack>
         </Box>
@@ -161,20 +196,22 @@ function Vehicle({ report, busy, onConfirm, onReject, onUnconfirm, onRestore }) 
       {top ? (
         <Stack space="space.100">
           <Text size="small" color="color.text.subtle">
-            {`Found in the fleet's own records: ${report.searched.events} events checked within ${report.searched.metres} m and ${report.searched.minutes} minutes of the place and time in the report. A person confirms the match.`}
+            {`Found in the fleet's own records: ${eventsText(report.searched.events)} checked within ${report.searched.metres} m and ${report.searched.minutes} minutes of the place and time in the report. A person confirms the match.`}
           </Text>
           <Candidate c={top} primary busy={busy} onConfirm={onConfirm} onReject={onReject} />
           {others.length ? (
-            <Button appearance="subtle" spacing="compact" onClick={() => setShowOthers(!showOthers)}>
-              {showOthers ? 'Hide other candidates' : `Other candidates (${others.length})`}
-            </Button>
+            <Inline>
+              <TextAction onClick={() => setShowOthers(!showOthers)}>
+                {showOthers ? 'Hide the other candidates' : `Other candidates (${others.length})`}
+              </TextAction>
+            </Inline>
           ) : null}
           {showOthers ? others.map((c) => <Candidate key={c.eventId} c={c} busy={busy} onConfirm={onConfirm} onReject={onReject} />) : null}
         </Stack>
       ) : (
         <SectionMessage appearance="information" title="No vehicle of ours found">
           <Text>
-            {`We checked ${report.searched.events} fleet events within ${report.searched.metres} m and ${report.searched.minutes} minutes of the place and time in the report, and none fits. That is an answer too: the reply below says so and asks for the number on the vehicle or a photo.`}
+            {`We checked ${eventsText(report.searched.events, 'fleet ')} within ${report.searched.metres} m and ${report.searched.minutes} minutes of the place and time in the report, and none fits. That is an answer too: the reply below says so and asks for the number on the vehicle or a photo.`}
           </Text>
         </SectionMessage>
       )}
@@ -182,7 +219,7 @@ function Vehicle({ report, busy, onConfirm, onReject, onUnconfirm, onRestore }) 
         <Inline space="space.100" alignBlock="center" shouldWrap>
           <Text size="small" color="color.text.subtle">{`Ruled out by a person: ${report.rejected.length}`}</Text>
           {report.rejected.map((id) => (
-            <Button key={id} appearance="subtle" spacing="compact" isDisabled={busy} onClick={() => onRestore(id)}>{`Restore ${id.split('-').slice(0, 2).join('-')}`}</Button>
+            <TextAction key={id} size="small" isDisabled={busy} onClick={() => onRestore(id)}>{`Restore ${id.split('-').slice(0, 2).join('-')}`}</TextAction>
           ))}
         </Inline>
       ) : null}
@@ -217,7 +254,7 @@ function Duty({ d, busy, onFileOne }) {
         {d.copies.length ? <Text size="small" color="color.text.subtle">{d.copies.join(' ')}</Text> : null}
         <Inline space="space.100" alignBlock="center" shouldWrap>
           {d.quotes.length ? (
-            <Button appearance="subtle" spacing="compact" onClick={() => setShowRule(!showRule)}>{showRule ? 'Hide the rule' : 'Show the rule'}</Button>
+            <TextAction onClick={() => setShowRule(!showRule)}>{showRule ? 'Hide the rule' : 'Show the rule'}</TextAction>
           ) : null}
           {d.filing ? (
             <Inline space="space.050" alignBlock="center">
@@ -260,9 +297,11 @@ function Requires({ report, busy, onCreate, onFileOne }) {
       {active.map((d) => <Duty key={d.id} d={d} busy={busy} onFileOne={onFileOne} />)}
       {notRequired.length ? (
         <Stack space="space.100">
-          <Button appearance="subtle" spacing="compact" onClick={() => setShowNot(!showNot)}>
-            {showNot ? 'Hide what is not required' : `Not required (${notRequired.length}), and why`}
-          </Button>
+          <Inline>
+            <TextAction onClick={() => setShowNot(!showNot)}>
+              {showNot ? 'Hide what is not required' : `Not required (${notRequired.length}), and why`}
+            </TextAction>
+          </Inline>
           {showNot ? (
             <List type="unordered">
               {notRequired.map((d) => <ListItem key={d.id}>{`${d.title}: ${d.reasons[0]}`}</ListItem>)}
@@ -298,7 +337,7 @@ function Reply({ report, busy, onSend }) {
   return (
     <Section title="Reply to reporter">
       <Text size="small" color="color.text.subtle">A draft from the confirmed facts only. Edit it, then send it as a normal reply.</Text>
-      <TextArea value={text} minimumRows={8} resize="vertical" onChange={(e) => { setText(e.target.value); setEdited(true); }} />
+      <TextArea value={text} minimumRows={rowsFor(report.reply.draft)} resize="vertical" onChange={(e) => { setText(e.target.value); setEdited(true); }} />
       {report.reply.basis.length ? (
         <Text size="small" color="color.text.subtle">{`Based on: ${report.reply.basis.join('; ')}`}</Text>
       ) : null}
@@ -312,31 +351,19 @@ function Reply({ report, busy, onSend }) {
 
 // ---------- history ----------
 
-const ACTION_WORDS = {
-  confirmed: 'Confirmed the vehicle',
-  rejected: 'Ruled out a vehicle',
-  unconfirmed: 'Undid the vehicle confirmation',
-  restored: 'Restored a vehicle',
-  corrected: 'Changed a fact',
-  'correction-removed': 'Undid a fact change',
-  'filings-created': 'Created filings',
-  replied: 'Sent the reply',
-  'read-again': 'Read the report again',
-  read: 'Read the report',
-  'new-event': 'Checked a new fleet event',
-};
-
 function History({ items }) {
   if (!items.length) return null;
   return (
     <Section title="Activity">
-      <Stack space="space.050">
+      <Stack space="space.100">
         {items.map((h, i) => (
-          <Inline key={`h${i}`} space="space.050" alignBlock="center" shouldWrap>
-            <Text size="small">{`${ACTION_WORDS[h.action] || h.action}${h.detail ? `: ${h.detail}` : ''}`}</Text>
-            <Text size="small" color="color.text.subtlest">{`· ${h.when}`}</Text>
-            {h.by ? <User accountId={h.by} /> : null}
-          </Inline>
+          <Stack key={`h${i}`} space="space.0">
+            <Text size="small">{h.text}</Text>
+            <Inline space="space.075" alignBlock="center" shouldWrap>
+              <Text size="small" color="color.text.subtlest">{h.when}</Text>
+              {h.by ? <User accountId={h.by} /> : null}
+            </Inline>
+          </Stack>
         ))}
       </Stack>
     </Section>
@@ -349,15 +376,27 @@ function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [doing, setDoing] = useState(null); // the action in progress, so only its button spins
   const [confirm, setConfirm] = useState(null); // { kind, ... } for the confirmation modal
   const tries = useRef(0);
 
   const load = useCallback(async () => {
-    const res = await invoke('getReport');
+    let res;
+    try {
+      res = await invoke('getReport');
+    } catch (e) {
+      setError('Yield did not answer in time. Try again in a moment.');
+      return;
+    }
     if (res?.error) { setError(res.error); return; }
     setError(null);
     setData(res);
   }, []);
+
+  const retry = async () => {
+    setBusy(true);
+    try { await load(); } finally { setBusy(false); }
+  };
 
   useEffect(() => { load(); }, [load]);
 
@@ -370,6 +409,7 @@ function App() {
 
   const run = async (name, payload, done) => {
     setBusy(true);
+    setDoing(name);
     try {
       const res = await invoke(name, payload);
       if (res?.error) {
@@ -380,11 +420,21 @@ function App() {
       }
     } finally {
       setBusy(false);
+      setDoing(null);
       setConfirm(null);
     }
   };
 
-  if (error) return <SectionMessage appearance="error" title="Yield could not load this report"><Text>{error}</Text></SectionMessage>;
+  if (error) {
+    return (
+      <SectionMessage appearance="error" title="Yield could not load this report">
+        <Stack space="space.100">
+          <Text>{error}</Text>
+          <Inline><LoadingButton isLoading={busy} onClick={retry}>Try again</LoadingButton></Inline>
+        </Stack>
+      </SectionMessage>
+    );
+  }
   if (!data) return <Inline space="space.100" alignBlock="center"><Spinner size="small" /><Text>Loading</Text></Inline>;
   if (data.state === 'no-desk') {
     return <SectionMessage appearance="information" title="Yield is not set up yet"><Text>An admin creates the report desk from Apps &gt; Yield setup.</Text></SectionMessage>;
@@ -399,7 +449,7 @@ function App() {
       <SectionMessage appearance="warning" title="Not read yet">
         <Stack space="space.100">
           <Text>Yield has not finished reading this report.</Text>
-          <LoadingButton isLoading={busy} onClick={() => run('readAgain')}>Read it now</LoadingButton>
+          <Inline><LoadingButton isLoading={busy} onClick={() => run('readAgain')}>Read it now</LoadingButton></Inline>
         </Stack>
       </SectionMessage>
     );
@@ -415,17 +465,20 @@ function App() {
   return (
     <Stack space="space.300">
       <Stack space="space.100">
-        <Inline spread="space-between" alignBlock="center" shouldWrap>
-          <Inline space="space.100" alignBlock="center" shouldWrap>
-            {stateLozenge}
-            <Text size="small" color="color.text.subtle">{readBy}{r.modelNote ? ` (${r.modelNote})` : ''}</Text>
-          </Inline>
-          <LoadingButton appearance="subtle" spacing="compact" isLoading={busy} onClick={() => run('readAgain', {}, () => flag('Read again', 'The report was read again against the latest fleet records.', 'info'))}>Read again</LoadingButton>
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          {stateLozenge}
+          <Text size="small" color="color.text.subtle">{readBy}{r.modelNote ? ` (${r.modelNote})` : ''}</Text>
         </Inline>
         {r.next ? <Text weight="semibold" color={r.next.done ? 'color.text.success' : 'color.text'}>{r.next.text}</Text> : null}
       </Stack>
 
-      <Reporter report={r} busy={busy} onCorrect={(key, value) => run('correct', { key, value }, () => flag('Fact updated', 'The vehicle match and the duties were worked out again.', 'info'))} />
+      <Reporter
+        report={r}
+        busy={busy}
+        reading={doing === 'readAgain'}
+        onCorrect={(key, value) => run('correct', { key, value }, () => flag('Fact updated', 'The vehicle match and the duties were worked out again.', 'info'))}
+        onReadAgain={() => run('readAgain', {}, () => flag('Read again', 'The report was read again against the latest fleet records.', 'info'))}
+      />
 
       <Vehicle
         report={r}

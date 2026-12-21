@@ -127,11 +127,11 @@ Details and measured accuracy (the geocoder places 531 house-number addresses wi
 ## Tests
 
 ```sh
-cd app && npm test     # 66 unit tests: geocoder, time windows, reader, matcher, duty rules, regulator rows and files
+cd app && npm test     # 67 unit tests: geocoder, time windows, reader, matcher, duty rules, regulator rows and files, activity wording
 forge lint             # no issues
 ```
 
-Live tests on a development site run through the same resolver handler, actions and queue consumer the UI and the agent use ([scripts/live-test.mjs](scripts/live-test.mjs), via a development-only web trigger that is never in the shipped manifest: D14). [scripts/render-ui.mjs](scripts/render-ui.mjs) renders every screen state in Node from real resolver output to catch errors without a browser.
+Live tests on a development site run through the same resolver handler, actions and queue consumer the UI and the agent use ([scripts/live-test.mjs](scripts/live-test.mjs), via a development-only web trigger that is never in the shipped manifest: D14). [scripts/render-ui.mjs](scripts/render-ui.mjs) renders every screen state in Node from real resolver output to catch errors without a browser. [tools/ui-preview](tools/ui-preview/README.md) then draws those states with the Atlaskit components UI Kit is built on and screenshots them at panel and page widths. That is how spacing, long text, empty and error states, and narrow widths were checked.
 
 ## Limits
 

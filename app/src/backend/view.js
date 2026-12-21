@@ -50,6 +50,61 @@ function whenText(iso, tz) {
   return iso ? `${humanDate(localDate(iso, tz))}, ${clock(iso, tz)}` : null;
 }
 
+/** "20 Dec 2026, 17:14": short enough for a list of entries in a narrow panel. */
+function shortWhen(iso, tz) {
+  return iso ? `${humanDate(localDate(iso, tz)).replace(/ ([A-Z][a-z]{2})[a-z]+ /, ' $1 ')}, ${clock(iso, tz)}` : null;
+}
+
+const HISTORY_WORDS = {
+  confirmed: 'Confirmed the vehicle',
+  rejected: 'Ruled out a vehicle',
+  unconfirmed: 'Undid the vehicle confirmation',
+  restored: 'Restored a vehicle',
+  corrected: 'Changed a fact',
+  'correction-removed': 'Undid a fact change',
+  'filings-created': 'Created filings',
+  replied: 'Sent the reply',
+  'read-again': 'Read the report again',
+  'new-event': 'Checked a new fleet event',
+};
+
+const READ_HISTORY = {
+  'model and rules': 'Read by the language model, checked by rules',
+  'by the language model, checked by rules': 'Read by the language model, checked by rules',
+  rules: 'Read by rules',
+  'by rules': 'Read by rules',
+  'city 311 record': 'Read from the City 311 record',
+  'from the City 311 record': 'Read from the City 311 record',
+};
+
+/**
+ * One line of the panel's activity list. Older entries stored raw details ("stopped = false",
+ * full event ids, every filing's title); they are shown in the same words as new ones.
+ */
+export function historyText(h) {
+  const d = h.detail || '';
+  if (h.action === 'read') return READ_HISTORY[d] || 'Read the report';
+  if (h.action === 'corrected' || h.action === 'correction-removed') {
+    let label = d;
+    let value = null;
+    const raw = d.match(/^(\w+) = (true|false|null)$/);
+    const said = d.match(/^(.*): (Yes|No)$/);
+    if (raw) {
+      label = FACT_LABELS[raw[1]] || raw[1];
+      value = raw[2] === 'null' ? null : raw[2] === 'true' ? 'Yes' : 'No';
+    } else if (said) {
+      [, label, value] = said;
+    }
+    return h.action === 'corrected' && value ? `Changed “${label}” to ${value}` : `Undid the change to “${label}”`;
+  }
+  let detail = d;
+  const event = d.match(/^(.+)-(\d{8})-(\d{2})(\d{2})$/);
+  if (event) detail = `${event[1]}, event at ${event[3]}:${event[4]}`;
+  if (h.action === 'filings-created') detail = d.split('; ').map((s) => s.split(' ')[0]).join(', ');
+  const words = HISTORY_WORDS[h.action] || h.action;
+  return detail ? `${words}: ${detail}` : words;
+}
+
 function factDisplay(f, tz) {
   if (f.key === 'reporterRole') return ROLE_WORDS[f.value] || String(f.value);
   if (f.key === 'time' && f.start && f.end && tz) {
@@ -160,7 +215,7 @@ export function panelView(a, { issueKey, tz, draft, profile }) {
     searched: a.searched,
     duties: (a.duties || []).map(duty),
     reply: { draft: draft?.text || '', basis: draft?.basis || [], sent: a.reply ? { ...a.reply, when: whenText(a.reply.at, tz) } : null },
-    history: (a.history || []).slice(-12).reverse().map((h) => ({ ...h, when: whenText(h.at, tz) })),
+    history: (a.history || []).slice(-12).reverse().map((h) => ({ ...h, when: shortWhen(h.at, tz), text: historyText(h) })),
   };
   view.next = nextStep(view);
   return view;

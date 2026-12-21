@@ -185,15 +185,37 @@ function App() {
   const [review, setReview] = useState(null);
   const [submit, setSubmit] = useState(null);
 
+  const [retrying, setRetrying] = useState(false);
+
   const load = async (done = includeDone) => {
-    const res = await invoke('listFilings', { includeDone: done });
+    let res;
+    try {
+      res = await invoke('listFilings', { includeDone: done });
+    } catch (e) {
+      setError('Yield did not answer in time. Try again in a moment.');
+      return;
+    }
     if (res?.error) { setError(res.error); return; }
     setError(null);
     setData(res);
   };
   useEffect(() => { load(); }, []);
 
-  if (error) return <SectionMessage appearance="error" title="Filings could not load"><Text>{error}</Text></SectionMessage>;
+  const retry = async () => {
+    setRetrying(true);
+    try { await load(); } finally { setRetrying(false); }
+  };
+
+  if (error) {
+    return (
+      <SectionMessage appearance="error" title="Filings could not load">
+        <Stack space="space.100">
+          <Text>{error}</Text>
+          <Inline><LoadingButton isLoading={retrying} onClick={retry}>Try again</LoadingButton></Inline>
+        </Stack>
+      </SectionMessage>
+    );
+  }
   if (!data) return <Inline space="space.100" alignBlock="center"><Spinner size="small" /><Text>Loading filings</Text></Inline>;
   if (!data.projectKey) return <EmptyState header="Yield is not set up yet" description="An admin creates the report desk from Apps > Yield setup." />;
 
@@ -204,12 +226,10 @@ function App() {
       {
         key: f.title,
         content: (
-          <Stack space="space.025">
-            <Inline space="space.050" alignBlock="center" shouldWrap>
+          <Stack space="space.050">
+            <Text weight="semibold">{f.title}</Text>
+            <Inline space="space.100" alignBlock="center" shouldWrap>
               <Link href={`/browse/${f.key}`}>{f.key}</Link>
-              <Text weight="semibold">{f.title}</Text>
-            </Inline>
-            <Inline space="space.050" shouldWrap>
               {f.late ? <Lozenge appearance="danger">Late on arrival</Lozenge> : null}
               {f.done ? <Lozenge appearance="success">{f.submitted ? `Submitted · ${f.submitted.reference}` : 'Done'}</Lozenge> : null}
               {f.synthetic ? <Lozenge appearance="discovery">Synthetic data</Lozenge> : null}

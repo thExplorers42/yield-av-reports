@@ -55,7 +55,7 @@ function guarded(name, modules, fn) {
       if (e instanceof UserError || e instanceof FilingError) return { error: e.message };
       console.error(`yield ${name} failed`, String(e?.stack || e).slice(0, 800));
       const status = e?.status ? ` (Jira said ${e.status})` : '';
-      return { error: `Something went wrong${status}. Try again; if it keeps failing, the app's logs have the details.`, detail: String(e?.message || e).slice(0, 300) };
+      return { error: `Something went wrong${status}. If it keeps happening, a Jira admin can find the details in the app's logs.`, detail: String(e?.message || e).slice(0, 300) };
     }
   };
 }

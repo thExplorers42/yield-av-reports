@@ -16,6 +16,10 @@ const card = xcss({
   backgroundColor: 'elevation.surface',
 });
 
+// Form fields: full width on a narrow screen, never wider than the value needs.
+const fieldS = xcss({ width: '100%', maxWidth: '120px' });
+const fieldM = xcss({ width: '100%', maxWidth: '240px' });
+const fieldL = xcss({ width: '100%', maxWidth: '320px' });
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -117,17 +121,17 @@ function App() {
       <Step n={1} title="Create the report desk" done={deskReady}>
         <Text>Creates a service project with three one-sentence request types (a vehicle blocked an emergency response; report a problem with a vehicle; Notice of AV Noncompliance), a City 311 request type, and customer organizations for the fire department, the police and the city 311 feed.</Text>
         <Inline space="space.200" shouldWrap>
-          <Stack space="space.050">
+          <Box xcss={fieldS}><Stack space="space.050">
             <Label labelFor="key">Project key</Label>
             <Textfield id="key" value={key} isDisabled={Boolean(desk?.projectKey)} onChange={(e) => setKey(e.target.value.toUpperCase())} width={120} />
-          </Stack>
-          <Stack space="space.050">
+          </Stack></Box>
+          <Box xcss={fieldL}><Stack space="space.050">
             <Label labelFor="name">Project name</Label>
             <Textfield id="name" value={name} isDisabled={Boolean(desk?.projectKey)} onChange={(e) => setName(e.target.value)} width={320} />
-          </Stack>
+          </Stack></Box>
         </Inline>
         <Inline space="space.100" alignBlock="center">
-          <LoadingButton appearance="primary" isLoading={busy === 'desk'} isDisabled={Boolean(busy)} onClick={createDesk}>{deskReady ? 'Check the desk again' : 'Create the desk'}</LoadingButton>
+          <LoadingButton appearance={deskReady ? 'default' : 'primary'} isLoading={busy === 'desk'} isDisabled={Boolean(busy)} onClick={createDesk}>{deskReady ? 'Check the desk again' : 'Create the desk'}</LoadingButton>
           {desk?.projectKey ? <Link href={`/jira/servicedesk/projects/${desk.projectKey}/queues`}>{`Open ${desk.projectKey} queues`}</Link> : null}
         </Inline>
         {deskReady && portalNote ? (
@@ -140,7 +144,7 @@ function App() {
       <Step n={2} title="Load the demo fleet" done={status.steps.fleet}>
         <Text>{`Stores the fleet registry (24 synthetic Tollwind vehicles) and a day of synthetic vehicle events: stops, remote assistance and yields to emergency vehicles, plus synthetic events near ${status.replay.records.length ? 'the real' : ''} City 311 complaints. In a real deployment the fleet's systems send these through the record-vehicle-event tool.`}</Text>
         <Inline space="space.100" alignBlock="center">
-          <LoadingButton isLoading={busy === 'fleet'} isDisabled={Boolean(busy)} onClick={async () => { const r = await call('fleet', 'setupFleet'); if (r) { flag('Demo fleet loaded', `${r.vehicles} vehicles, ${r.events} events.`); load(); } }}>
+          <LoadingButton appearance={deskReady && !status.steps.fleet ? 'primary' : 'default'} isLoading={busy === 'fleet'} isDisabled={Boolean(busy)} onClick={async () => { const r = await call('fleet', 'setupFleet'); if (r) { flag('Demo fleet loaded', `${r.vehicles} vehicles, ${r.events} events.`); load(); } }}>
             {status.steps.fleet ? 'Load again' : 'Load the demo fleet'}
           </LoadingButton>
           {status.fleet.vehicles ? <Text size="small" color="color.text.subtle">{`${status.fleet.vehicles} vehicles in the registry`}</Text> : null}
@@ -165,6 +169,7 @@ function App() {
       <Step n={4} title="Replay a real City 311 complaint">
         <Text>Real complaints about driverless vehicles made to San Francisco 311 where no operator was recorded. Addresses are shown to the block. Some have a synthetic Tollwind event nearby; some have none, which is the "not one of ours" answer.</Text>
         <Text size="small" color="color.text.subtle">{`Source: ${status.replay.source}`}</Text>
+        {status.replay.records.length ? (
         <DynamicTable
           head={{ cells: [{ key: 'case', content: 'Case' }, { key: 'filed', content: 'Filed' }, { key: 'place', content: 'Place' }, { key: 'cat', content: 'Category' }, { key: 'act', content: '' }] }}
           rows={status.replay.records.map((r) => ({
@@ -179,21 +184,22 @@ function App() {
           }))}
           rowsPerPage={6}
         />
+        ) : <Text color="color.text.subtle">No City 311 records came with this version of Yield.</Text>}
       </Step>
 
       <Step n={5} title="Optional: a demo reporter who gets the replies" done={Boolean(desk?.demoReporter)}>
         <Text>Add an email address you own (for example a plus-address of your own). Yield adds it as a customer in the fire department organization and raises the fire-station sample on its behalf, so the reply arrives in your inbox. Never use someone else's address.</Text>
         <Inline space="space.200" shouldWrap>
-          <Stack space="space.050">
+          <Box xcss={fieldL}><Stack space="space.050">
             <Label labelFor="email">Email you own</Label>
             <Textfield id="email" value={email} onChange={(e) => setEmail(e.target.value)} width={320} />
-          </Stack>
-          <Stack space="space.050">
+          </Stack></Box>
+          <Box xcss={fieldM}><Stack space="space.050">
             <Label labelFor="rname">Display name</Label>
             <Textfield id="rname" value={reporterName} onChange={(e) => setReporterName(e.target.value)} width={240} />
-          </Stack>
+          </Stack></Box>
         </Inline>
-        <LoadingButton isLoading={busy === 'reporter'} isDisabled={!deskReady || !email || Boolean(busy)} onClick={async () => { const r = await call('reporter', 'setupReporter', { email, displayName: reporterName }); if (r) { flag('Demo reporter added', 'The fire-station sample is now raised on their behalf.'); setEmail(''); load(); } }}>Add demo reporter</LoadingButton>
+        <Inline><LoadingButton isLoading={busy === 'reporter'} isDisabled={!deskReady || !email || Boolean(busy)} onClick={async () => { const r = await call('reporter', 'setupReporter', { email, displayName: reporterName }); if (r) { flag('Demo reporter added', 'The fire-station sample is now raised on their behalf.'); setEmail(''); load(); } }}>Add demo reporter</LoadingButton></Inline>
       </Step>
 
       <Step n={6} title="Operator profile">
@@ -201,14 +207,14 @@ function App() {
         {profile ? (
           <Inline space="space.200" shouldWrap>
             {[['operator', 'Operator name'], ['tcpId', 'CPUC TCP ID'], ['dmvPermitId', 'DMV permit ID']].map(([k, l]) => (
-              <Stack key={k} space="space.050">
+              <Box key={k} xcss={fieldM}><Stack space="space.050">
                 <Label labelFor={k}>{l}</Label>
-                <Textfield id={k} value={profile[k] || ''} onChange={(e) => setProfile({ ...profile, [k]: e.target.value })} width={200} />
-              </Stack>
+                <Textfield id={k} value={profile[k] || ''} onChange={(e) => setProfile({ ...profile, [k]: e.target.value })} width={240} />
+              </Stack></Box>
             ))}
           </Inline>
         ) : null}
-        <LoadingButton isLoading={busy === 'profile'} isDisabled={Boolean(busy)} onClick={async () => { const r = await call('profile', 'saveProfile', { profile }); if (r) { setProfile(r.profile); flag('Profile saved', 'New filings use these values.'); } }}>Save profile</LoadingButton>
+        <Inline><LoadingButton isLoading={busy === 'profile'} isDisabled={Boolean(busy)} onClick={async () => { const r = await call('profile', 'saveProfile', { profile }); if (r) { setProfile(r.profile); flag('Profile saved', 'New filings use these values.'); } }}>Save profile</LoadingButton></Inline>
       </Step>
 
       <Step n={7} title="Rovo agent and MCP tools">

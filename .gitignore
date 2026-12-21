@@ -6,3 +6,8 @@ data/raw/
 *.log
 .forge-cache/
 .dev/
+
+# UI preview outputs (screenshots hold demo data; the bundle is built on each run)
+tools/ui-preview/shots/
+tools/ui-preview/bundle.js
+tools/ui-preview/bundle.css
