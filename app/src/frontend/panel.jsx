@@ -1,0 +1,498 @@
+// The report panel on a desk work item: what the reporter said, which vehicle, what the report
+// requires, and the reply. Every suggestion shows its source and can be changed or undone; nothing
+// consequential happens without a person's click.
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import ForgeReconciler, {
+  Box, Stack, Inline, Heading, Text, Lozenge, Button, LoadingButton, SectionMessage, Spinner, TextArea, Link,
+  Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, List, ListItem, User, xcss,
+} from '@forge/react';
+import { invoke, showFlag } from '@forge/bridge';
+
+const card = xcss({
+  padding: 'space.150',
+  borderRadius: 'radius.medium',
+  borderWidth: 'border.width',
+  borderStyle: 'solid',
+  borderColor: 'color.border',
+  backgroundColor: 'elevation.surface',
+});
+
+const ruleBox = xcss({
+  padding: 'space.100',
+  borderRadius: 'radius.small',
+  backgroundColor: 'color.background.neutral',
+});
+
+const DUTY_LOZENGE = { required: 'danger', check: 'warning', note: 'neutral', 'not-required': 'neutral' };
+const DUTY_WORD = { required: 'Required', check: 'Check', note: 'Note', 'not-required': 'Not required' };
+const MATCH_LOZENGE = { strong: 'success', possible: 'information', weak: 'neutral' };
+
+function flag(title, description, type = 'success') {
+  showFlag({ id: `yield-${Date.now()}`, title, description, type, isAutoDismiss: true });
+}
+
+function Section({ title, children, aside }) {
+  return (
+    <Stack space="space.100">
+      <Inline spread="space-between" alignBlock="center">
+        <Heading size="xsmall" as="h3">{title}</Heading>
+        {aside || null}
+      </Inline>
+      {children}
+    </Stack>
+  );
+}
+
+function Synthetic({ show }) {
+  return show ? <Lozenge appearance="discovery">Synthetic data</Lozenge> : null;
+}
+
+// ---------- what the reporter said ----------
+
+function FactRow({ f, busy, onCorrect }) {
+  return (
+    <Stack space="space.025">
+      <Inline space="space.100" alignBlock="baseline" shouldWrap>
+        <Text weight="semibold">{f.label}</Text>
+        <Text>{f.display}</Text>
+        {f.precision ? <Text size="small" color="color.text.subtlest">{f.precision}</Text> : null}
+        {f.disputed ? <Lozenge appearance="warning">Check</Lozenge> : null}
+        {f.corrected ? <Lozenge appearance="information">Changed</Lozenge> : null}
+        {f.correctable && !f.corrected && typeof f.value === 'boolean' ? (
+          <Button appearance="subtle" spacing="compact" isDisabled={busy} onClick={() => onCorrect(f.key, !f.value)}>
+            {f.value ? 'Not right' : 'Actually yes'}
+          </Button>
+        ) : null}
+        {f.corrected ? (
+          <Button appearance="subtle" spacing="compact" isDisabled={busy} onClick={() => onCorrect(f.key, null)}>Undo</Button>
+        ) : null}
+      </Inline>
+      <Text size="small" color="color.text.subtle">
+        {f.quote ? `“${f.quote}” · ${f.source}` : f.source}
+      </Text>
+    </Stack>
+  );
+}
+
+function Reporter({ report, busy, onCorrect }) {
+  const facts = report.facts.filter((f) => !(f.value === false && !f.corrected && f.key !== 'injury'));
+  const denied = report.facts.filter((f) => f.value === false && !f.corrected && f.key !== 'injury');
+  return (
+    <Section title="What the reporter said">
+      <Text size="small" color="color.text.subtle">
+        {[report.report.requestType, report.report.organization, `received ${report.receivedText}`].filter(Boolean).join(' · ')}
+      </Text>
+      <Stack space="space.150">
+        {facts.map((f) => <FactRow key={f.key} f={f} busy={busy} onCorrect={onCorrect} />)}
+        {denied.map((f) => <FactRow key={f.key} f={f} busy={busy} onCorrect={onCorrect} />)}
+      </Stack>
+    </Section>
+  );
+}
+
+// ---------- the vehicle ----------
+
+function EventLine({ e }) {
+  if (!e) return null;
+  const parts = [e.typeText, e.when, e.lengthText, e.afterwards].filter(Boolean);
+  return <Text>{parts.join(' · ')}</Text>;
+}
+
+function Candidate({ c, primary, busy, onConfirm, onReject }) {
+  return (
+    <Box xcss={card}>
+      <Stack space="space.100">
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Heading size="xsmall" as="h4">{c.fleetId}</Heading>
+          <Lozenge appearance={MATCH_LOZENGE[c.confidence] || 'neutral'}>{c.strength}</Lozenge>
+          <Synthetic show={c.event?.synthetic} />
+        </Inline>
+        <EventLine e={c.event} />
+        <List type="unordered">
+          {c.reasons.map((r, i) => <ListItem key={`${c.eventId}-${i}`}>{r}</ListItem>)}
+        </List>
+        <Inline space="space.100">
+          <Button appearance={primary ? 'primary' : 'default'} isDisabled={busy} onClick={() => onConfirm(c)}>Confirm vehicle</Button>
+          <Button appearance="subtle" isDisabled={busy} onClick={() => onReject(c)}>Not this vehicle</Button>
+        </Inline>
+      </Stack>
+    </Box>
+  );
+}
+
+function Vehicle({ report, busy, onConfirm, onReject, onUnconfirm, onRestore }) {
+  const [showOthers, setShowOthers] = useState(false);
+  const v = report.vehicle;
+  if (v) {
+    return (
+      <Section title="Vehicle">
+        <Box xcss={card}>
+          <Stack space="space.100">
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <Heading size="xsmall" as="h4">{v.fleetId}</Heading>
+              <Lozenge appearance="success">Confirmed</Lozenge>
+              <Synthetic show={v.event?.synthetic || v.registry?.synthetic} />
+            </Inline>
+            <EventLine e={v.event} />
+            {v.registry ? (
+              <Text size="small" color="color.text.subtle">
+                {`${v.registry.make} ${v.registry.model} (${v.registry.year}) · plate ${v.registry.plate} · VIN ${v.registry.vin}`}
+              </Text>
+            ) : null}
+            <Inline space="space.050" alignBlock="center" shouldWrap>
+              <Text size="small" color="color.text.subtle">Confirmed by</Text>
+              {v.by ? <User accountId={v.by} /> : <Text size="small">a person</Text>}
+              {v.via === 'rovo' ? <Text size="small" color="color.text.subtle">through the Rovo agent</Text> : null}
+            </Inline>
+            <Inline space="space.100">
+              <Button appearance="subtle" isDisabled={busy} onClick={onUnconfirm}>Undo</Button>
+              <Button appearance="subtle" isDisabled={busy} onClick={() => onReject({ eventId: v.event?.eventId, fleetId: v.fleetId })}>Not this vehicle</Button>
+            </Inline>
+          </Stack>
+        </Box>
+      </Section>
+    );
+  }
+  const [top, ...others] = report.candidates;
+  return (
+    <Section title="Vehicle">
+      {top ? (
+        <Stack space="space.100">
+          <Text size="small" color="color.text.subtle">
+            {`Found in the fleet's own records: ${report.searched.events} events checked within ${report.searched.metres} m and ${report.searched.minutes} minutes of the place and time in the report. A person confirms the match.`}
+          </Text>
+          <Candidate c={top} primary busy={busy} onConfirm={onConfirm} onReject={onReject} />
+          {others.length ? (
+            <Button appearance="subtle" spacing="compact" onClick={() => setShowOthers(!showOthers)}>
+              {showOthers ? 'Hide other candidates' : `Other candidates (${others.length})`}
+            </Button>
+          ) : null}
+          {showOthers ? others.map((c) => <Candidate key={c.eventId} c={c} busy={busy} onConfirm={onConfirm} onReject={onReject} />) : null}
+        </Stack>
+      ) : (
+        <SectionMessage appearance="information" title="No vehicle of ours found">
+          <Text>
+            {`We checked ${report.searched.events} fleet events within ${report.searched.metres} m and ${report.searched.minutes} minutes of the place and time in the report, and none fits. That is an answer too: the reply below says so and asks for the number on the vehicle or a photo.`}
+          </Text>
+        </SectionMessage>
+      )}
+      {report.rejected.length ? (
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Text size="small" color="color.text.subtle">{`Ruled out by a person: ${report.rejected.length}`}</Text>
+          {report.rejected.map((id) => (
+            <Button key={id} appearance="subtle" spacing="compact" isDisabled={busy} onClick={() => onRestore(id)}>{`Restore ${id.split('-').slice(0, 2).join('-')}`}</Button>
+          ))}
+        </Inline>
+      ) : null}
+    </Section>
+  );
+}
+
+// ---------- what the report requires ----------
+
+function dueText(d) {
+  if (!d.due) return null;
+  const left = d.due.daysLeft;
+  const when = left == null ? '' : left < 0 ? ` (${-left} day${left === -1 ? '' : 's'} ago)` : left === 0 ? ' (today)' : ` (in ${left} day${left === 1 ? '' : 's'})`;
+  return `Due ${d.due.label.replace(/^by /, '')}${when}`;
+}
+
+function Duty({ d, busy, onFileOne }) {
+  const [showRule, setShowRule] = useState(false);
+  const urgent = d.late || (d.due?.daysLeft != null && d.due.daysLeft <= 7);
+  return (
+    <Box xcss={card}>
+      <Stack space="space.100">
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Lozenge appearance={DUTY_LOZENGE[d.status]}>{DUTY_WORD[d.status]}</Lozenge>
+          <Text weight="semibold">{d.title}</Text>
+          {d.late ? <Lozenge appearance="danger">Late</Lozenge> : null}
+        </Inline>
+        {d.due ? <Text color={urgent && d.status === 'required' ? 'color.text.danger' : 'color.text'}>{dueText(d)}</Text> : null}
+        <List type="unordered">
+          {d.reasons.map((r, i) => <ListItem key={`${d.id}-r${i}`}>{r}</ListItem>)}
+        </List>
+        {d.copies.length ? <Text size="small" color="color.text.subtle">{`Copy: ${d.copies.join('; ')}`}</Text> : null}
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          {d.quotes.length ? (
+            <Button appearance="subtle" spacing="compact" onClick={() => setShowRule(!showRule)}>{showRule ? 'Hide the rule' : 'Show the rule'}</Button>
+          ) : null}
+          {d.filing ? (
+            <Inline space="space.050" alignBlock="center">
+              <Lozenge appearance="success">Filing created</Lozenge>
+              <Link href={`/browse/${d.filing.key}`}>{d.filing.key}</Link>
+            </Inline>
+          ) : d.status === 'check' && d.due ? (
+            <Button appearance="default" spacing="compact" isDisabled={busy} onClick={() => onFileOne(d)}>Create filing anyway</Button>
+          ) : null}
+        </Inline>
+        {showRule ? d.quotes.map((q, i) => (
+          <Box key={`${d.id}-q${i}`} xcss={ruleBox}>
+            <Stack space="space.050">
+              <Text as="em">{q.text}</Text>
+              <Inline space="space.100">
+                <Text size="small" color="color.text.subtle">{q.cite}</Text>
+                {q.url ? <Link href={q.url} openNewTab>Source</Link> : null}
+              </Inline>
+            </Stack>
+          </Box>
+        )) : null}
+      </Stack>
+    </Box>
+  );
+}
+
+function Requires({ report, busy, onCreate, onFileOne }) {
+  const [showNot, setShowNot] = useState(false);
+  const active = report.duties.filter((d) => d.status !== 'not-required');
+  const notRequired = report.duties.filter((d) => d.status === 'not-required');
+  const toFile = report.duties.filter((d) => d.status === 'required' && !d.filing);
+  return (
+    <Section
+      title="What this report requires"
+      aside={toFile.length ? <Button appearance="primary" isDisabled={busy} onClick={onCreate}>{`Create filings (${toFile.length})`}</Button> : null}
+    >
+      {!report.vehicle && report.candidates.length ? (
+        <Text size="small" color="color.text.subtle">Some duties depend on the vehicle's own record. Confirm the vehicle to settle them.</Text>
+      ) : null}
+      {active.map((d) => <Duty key={d.id} d={d} busy={busy} onFileOne={onFileOne} />)}
+      {notRequired.length ? (
+        <Stack space="space.100">
+          <Button appearance="subtle" spacing="compact" onClick={() => setShowNot(!showNot)}>
+            {showNot ? 'Hide what is not required' : `Not required (${notRequired.length}), and why`}
+          </Button>
+          {showNot ? (
+            <List type="unordered">
+              {notRequired.map((d) => <ListItem key={d.id}>{`${d.title}: ${d.reasons[0]}`}</ListItem>)}
+            </List>
+          ) : null}
+        </Stack>
+      ) : null}
+    </Section>
+  );
+}
+
+// ---------- the reply ----------
+
+function Reply({ report, busy, onSend }) {
+  const [text, setText] = useState(report.reply.draft);
+  const [edited, setEdited] = useState(false);
+  useEffect(() => {
+    if (!edited) setText(report.reply.draft);
+  }, [report.reply.draft]);
+  if (report.reply.sent) {
+    return (
+      <Section title="Reply to reporter">
+        <SectionMessage appearance="success" title="Reply sent">
+          <Inline space="space.050" alignBlock="center" shouldWrap>
+            <Text>{`Sent ${report.reply.sent.at.slice(0, 16).replace('T', ' ')} UTC by`}</Text>
+            {report.reply.sent.by ? <User accountId={report.reply.sent.by} /> : <Text>a person</Text>}
+            <Text>as a public reply, so the reporter got it by email.</Text>
+          </Inline>
+        </SectionMessage>
+      </Section>
+    );
+  }
+  return (
+    <Section title="Reply to reporter">
+      <Text size="small" color="color.text.subtle">A draft from the confirmed facts only. Edit it, then send it as a normal reply.</Text>
+      <TextArea value={text} minimumRows={8} resize="vertical" onChange={(e) => { setText(e.target.value); setEdited(true); }} />
+      {report.reply.basis.length ? (
+        <Text size="small" color="color.text.subtle">{`Based on: ${report.reply.basis.join('; ')}`}</Text>
+      ) : null}
+      <Inline space="space.100">
+        <Button appearance="primary" isDisabled={busy || text.trim().length < 20} onClick={() => onSend(text)}>Send reply</Button>
+        {edited ? <Button appearance="subtle" isDisabled={busy} onClick={() => { setText(report.reply.draft); setEdited(false); }}>Back to the draft</Button> : null}
+      </Inline>
+    </Section>
+  );
+}
+
+// ---------- history ----------
+
+const ACTION_WORDS = {
+  confirmed: 'Confirmed the vehicle',
+  rejected: 'Ruled out a vehicle',
+  unconfirmed: 'Undid the vehicle confirmation',
+  restored: 'Restored a vehicle',
+  corrected: 'Changed a fact',
+  'correction-removed': 'Undid a fact change',
+  'filings-created': 'Created filings',
+  replied: 'Sent the reply',
+  'read-again': 'Read the report again',
+};
+
+function History({ items }) {
+  if (!items.length) return null;
+  return (
+    <Section title="Activity">
+      <Stack space="space.050">
+        {items.map((h, i) => (
+          <Inline key={`h${i}`} space="space.050" alignBlock="center" shouldWrap>
+            <Text size="small">{`${ACTION_WORDS[h.action] || h.action}${h.detail ? `: ${h.detail}` : ''}`}</Text>
+            <Text size="small" color="color.text.subtlest">{`· ${h.at.slice(0, 16).replace('T', ' ')} UTC`}</Text>
+            {h.by ? <User accountId={h.by} /> : null}
+          </Inline>
+        ))}
+      </Stack>
+    </Section>
+  );
+}
+
+// ---------- the panel ----------
+
+function App() {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState(null); // { kind, ... } for the confirmation modal
+  const tries = useRef(0);
+
+  const load = useCallback(async () => {
+    const res = await invoke('getReport');
+    if (res?.error) { setError(res.error); return; }
+    setError(null);
+    setData(res);
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  // A new report is read in the background; check again every few seconds for a minute and a half.
+  useEffect(() => {
+    if (data?.state !== 'reading' || tries.current >= 30) return undefined;
+    const t = setTimeout(() => { tries.current += 1; load(); }, 3000);
+    return () => clearTimeout(t);
+  }, [data, load]);
+
+  const run = async (name, payload, done) => {
+    setBusy(true);
+    try {
+      const res = await invoke(name, payload);
+      if (res?.error) {
+        flag('That did not work', res.error, 'error');
+      } else {
+        setData(res);
+        if (done) done(res);
+      }
+    } finally {
+      setBusy(false);
+      setConfirm(null);
+    }
+  };
+
+  if (error) return <SectionMessage appearance="error" title="Yield could not load this report"><Text>{error}</Text></SectionMessage>;
+  if (!data) return <Inline space="space.100" alignBlock="center"><Spinner size="small" /><Text>Loading</Text></Inline>;
+  if (data.state === 'no-desk') {
+    return <SectionMessage appearance="information" title="Yield is not set up yet"><Text>An admin creates the report desk from Apps &gt; Yield setup.</Text></SectionMessage>;
+  }
+  if (data.state === 'not-desk') {
+    return <Text color="color.text.subtle">{`Yield reads reports in the ${data.projectKey} desk. This work item is in another project.`}</Text>;
+  }
+  if (data.state === 'reading') {
+    return tries.current < 30 ? (
+      <Inline space="space.100" alignBlock="center"><Spinner size="small" /><Text>Reading the report and checking the fleet records…</Text></Inline>
+    ) : (
+      <SectionMessage appearance="warning" title="Not read yet">
+        <Stack space="space.100">
+          <Text>Yield has not finished reading this report.</Text>
+          <LoadingButton isLoading={busy} onClick={() => run('readAgain')}>Read it now</LoadingButton>
+        </Stack>
+      </SectionMessage>
+    );
+  }
+
+  const r = data.report;
+  const toFile = r.duties.filter((d) => d.status === 'required' && !d.filing);
+  const stateLozenge = r.vehicle ? <Lozenge appearance="success">{`Vehicle ${r.vehicle.fleetId}`}</Lozenge>
+    : r.candidates.length ? <Lozenge appearance="information">Needs confirmation</Lozenge>
+      : <Lozenge appearance="neutral">No vehicle found</Lozenge>;
+  const readBy = r.readBy === 'model and rules' ? 'Read by the language model, checked by rules' : r.readBy === 'rules' ? 'Read by rules' : 'From the City 311 record';
+
+  return (
+    <Stack space="space.300">
+      <Inline spread="space-between" alignBlock="center" shouldWrap>
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          {stateLozenge}
+          <Text size="small" color="color.text.subtle">{readBy}{r.modelNote ? ` (${r.modelNote})` : ''}</Text>
+        </Inline>
+        <LoadingButton appearance="subtle" spacing="compact" isLoading={busy} onClick={() => run('readAgain', {}, () => flag('Read again', 'The report was read again against the latest fleet records.', 'info'))}>Read again</LoadingButton>
+      </Inline>
+
+      <Reporter report={r} busy={busy} onCorrect={(key, value) => run('correct', { key, value }, () => flag('Fact updated', 'The vehicle match and the duties were worked out again.', 'info'))} />
+
+      <Vehicle
+        report={r}
+        busy={busy}
+        onConfirm={(c) => setConfirm({ kind: 'confirm', c })}
+        onReject={(c) => run('reject', { eventId: c.eventId }, () => flag('Vehicle ruled out', `${c.fleetId} will not be suggested for this report. You can restore it.`, 'info'))}
+        onUnconfirm={() => run('unconfirm', {}, () => flag('Confirmation undone', 'The filings that depend on the vehicle are back to Check.', 'info'))}
+        onRestore={(eventId) => run('restore', { eventId })}
+      />
+
+      <Requires
+        report={r}
+        busy={busy}
+        onCreate={() => setConfirm({ kind: 'file', duties: toFile })}
+        onFileOne={(d) => setConfirm({ kind: 'file', duties: [d] })}
+      />
+
+      <Reply report={r} busy={busy} onSend={(text) => setConfirm({ kind: 'send', text })} />
+
+      <History items={r.history} />
+
+      <ModalTransition>
+        {confirm?.kind === 'confirm' ? (
+          <Modal onClose={() => setConfirm(null)}>
+            <ModalHeader><ModalTitle>{`Confirm ${confirm.c.fleetId}?`}</ModalTitle></ModalHeader>
+            <ModalBody>
+              <Stack space="space.100">
+                <Text>{`This records that ${r.issueKey} is about ${confirm.c.fleetId}. Yield then works out the duties from the vehicle's own record, and adds an internal note.`}</Text>
+                <EventLine e={confirm.c.event} />
+                <Text size="small" color="color.text.subtle">You can undo this later.</Text>
+              </Stack>
+            </ModalBody>
+            <ModalFooter>
+              <Button appearance="subtle" onClick={() => setConfirm(null)}>Cancel</Button>
+              <LoadingButton appearance="primary" isLoading={busy} onClick={() => run('confirm', { eventId: confirm.c.eventId }, () => flag(`${confirm.c.fleetId} confirmed`, 'The duties now use the vehicle record.'))}>Confirm vehicle</LoadingButton>
+            </ModalFooter>
+          </Modal>
+        ) : null}
+        {confirm?.kind === 'file' ? (
+          <Modal onClose={() => setConfirm(null)}>
+            <ModalHeader><ModalTitle>{`Create ${confirm.duties.length} filing${confirm.duties.length === 1 ? '' : 's'}?`}</ModalTitle></ModalHeader>
+            <ModalBody>
+              <Stack space="space.100">
+                <Text>{`Each becomes a sub-task of ${r.issueKey} with its due date and the rule quoted. Where the regulator has a template, the prepared row is attached as CSV. A person still checks and submits each one.`}</Text>
+                <List type="unordered">
+                  {confirm.duties.map((d) => <ListItem key={d.id}>{`${d.title}${d.due ? `, ${d.due.label}` : ''}`}</ListItem>)}
+                </List>
+              </Stack>
+            </ModalBody>
+            <ModalFooter>
+              <Button appearance="subtle" onClick={() => setConfirm(null)}>Cancel</Button>
+              <LoadingButton appearance="primary" isLoading={busy} onClick={() => run('createFilings', { dutyIds: confirm.duties.map((d) => d.id) }, (res) => flag('Filings created', (res.created || []).map((c) => c.key).join(', ') || 'Nothing new to create.'))}>Create filings</LoadingButton>
+            </ModalFooter>
+          </Modal>
+        ) : null}
+        {confirm?.kind === 'send' ? (
+          <Modal onClose={() => setConfirm(null)}>
+            <ModalHeader><ModalTitle>Send this reply?</ModalTitle></ModalHeader>
+            <ModalBody>
+              <Text>The reporter gets it by email and sees it on their request in the portal. It is sent as you, as a normal reply.</Text>
+            </ModalBody>
+            <ModalFooter>
+              <Button appearance="subtle" onClick={() => setConfirm(null)}>Cancel</Button>
+              <LoadingButton appearance="primary" isLoading={busy} onClick={() => run('sendReply', { text: confirm.text }, () => flag('Reply sent', 'The reporter will get it by email.'))}>Send reply</LoadingButton>
+            </ModalFooter>
+          </Modal>
+        ) : null}
+      </ModalTransition>
+    </Stack>
+  );
+}
+
+ForgeReconciler.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);

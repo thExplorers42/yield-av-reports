@@ -225,15 +225,15 @@ function make(id, status, reasons, due = null, extra = {}) {
   return { id, status, regulator: rule.regulator, title: rule.title, reasons, due, quotes: rule.quotes, copies: [], template: null, ...extra };
 }
 
-function dueAt(date, tz, label, basis) {
-  return { date, at: endOfLocalDay(date, tz), label, basis };
+function dueAt(date, tz, label, basis, extra = {}) {
+  return { date, at: endOfLocalDay(date, tz), label, basis, ...extra };
 }
 
 function cpucDue(dateStr, tz) {
   const q = cpucQuarter(dateStr);
   const moved = q.date !== q.nominal ? ` ${humanDate(q.nominal)} is a weekend or federal holiday, so it moves to the next business day.` : '';
   return dueAt(q.date, tz, `Q${q.quarter} ${q.year} package, due ${humanDate(q.date)}`,
-    `The CPUC quarterly package for the quarter the event happened in.${moved}`);
+    `The CPUC quarterly package for the quarter the event happened in.${moved}`, { period: { year: q.year, quarter: q.quarter } });
 }
 
 const SEVERITY_TEXT = {
@@ -389,8 +389,10 @@ export function assessDuties({ facts, event = null, noticeAt, profile = DEFAULT_
         if (v('blockedFireStation') || v('emergencyVehicleDelayed')) reasons.push('Code 1: blocking an emergency vehicle or responder station');
         if (v('rail') || event.rail) reasons.push('Code 2: stopped on rail tracks');
         if (v('emergencyScene')) reasons.push('Code 3: interfering with an active emergency');
+        const [qy, qm] = date.split('-').map(Number);
         out.push(make('dmv-immobilization', 'required', reasons, dueAt(date, tz, `by ${humanDate(date)}`,
-          'Quarterly reports are due on 31 March, 30 June, 30 September and 31 December. The DMV has not said which quarter each date covers, so this is the earliest date that could apply. Confirm with the DMV.'), {
+          'Quarterly reports are due on 31 March, 30 June, 30 September and 31 December. The DMV has not said which quarter each date covers, so this is the earliest date that could apply. Confirm with the DMV.',
+          { period: { year: qy, quarter: Math.floor((qm - 1) / 3) + 1 } }), {
           copies: profile.cpucProgram ? [COPY_DMV] : [], template: 'dmv-immobilization',
         }));
       } else {
@@ -430,6 +432,14 @@ export function assessDuties({ facts, event = null, noticeAt, profile = DEFAULT_
     const on = ['nhtsa-5day', 'nhtsa-monthly', 'dmv-collision', 'dmv-ol325'].includes(d.id) ? noticeDate : incidentDate;
     if (from && on < from && d.status !== 'not-required') {
       Object.assign(d, { status: 'not-required', reasons: [`This rule applies from ${humanDate(from)}; this is dated ${humanDate(on)}.`], due: null, copies: [] });
+    }
+  }
+
+  // A deadline that had passed before the report reached us: say so rather than hide it.
+  for (const d of out) {
+    if (d.due && d.status !== 'not-required' && d.due.date < noticeDate) {
+      d.late = true;
+      d.reasons = [...d.reasons, `The report reached us on ${humanDate(noticeDate)}, after this was due. File it with a correction and say when the report arrived.`];
     }
   }
 

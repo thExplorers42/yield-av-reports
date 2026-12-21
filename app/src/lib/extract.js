@@ -91,7 +91,7 @@ const RESPONDER_UNIT = /\b(?:engine|truck|medic|rescue|ambulance|battalion|squad
 
 /**
  * @param {string} text the report (summary plus description)
- * @param {object} opts { receivedAt, tz, reporterRole }
+ * @param {object} opts { receivedAt, tz, reporterRole, reporterRoleSource }
  */
 export function extractFacts(text, opts = {}) {
   const src = String(text || '');
@@ -196,8 +196,8 @@ export function extractFacts(text, opts = {}) {
   }
 
   // Who is reporting: the request type says it best; otherwise look for words.
-  const role = opts.reporterRole ? { value: opts.reporterRole, quote: '' } : roleFromText(src);
-  if (role) facts.push({ key: 'reporterRole', value: role.value, quote: role.quote || '', source: role.quote ? 'reporter' : 'request type' });
+  const role = opts.reporterRole ? { value: opts.reporterRole, quote: '', source: opts.reporterRoleSource || 'request type' } : roleFromText(src);
+  if (role) facts.push({ key: 'reporterRole', value: role.value, quote: role.quote || '', source: role.quote ? 'reporter' : role.source });
 
   return { facts, place, places, when, duration: dur, extractor: 'rules' };
 }
@@ -207,7 +207,7 @@ function titleOp(op) {
 }
 
 function roleFromText(src) {
-  const fire = src.match(/\b(?:captain|lieutenant|firefighter|fire department|SFFD|AFD|engine company|battalion chief|our engine|our station)\b/i);
+  const fire = src.match(/\b(?:captain|lieutenant|firefighter|fire department|SFFD|AFD|engine company|battalion chief|our engine|our station|our apparatus)\b/i);
   if (fire) return { value: 'fire', quote: fire[0] };
   const police = src.match(/\b(?:officer|sergeant|SFPD|APD|police department|badge|patrol)\b/i);
   if (police) return { value: 'police', quote: police[0] };

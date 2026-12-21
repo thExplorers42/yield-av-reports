@@ -48,6 +48,14 @@ test('no vehicle found: the reply says what was searched', () => {
   assert.match(draftReply(a, { issueKey: 'AVR-9', now: NOW }).text, /none of our vehicles was there/);
 });
 
+test('the model can point at a place the rules missed, but the words must be in the text', () => {
+  const text = 'The robotaxi was stuck outside the Ferry Building for ages';
+  const a = analyzeReport({ text, receivedAt: NOW, events: [], now: NOW, modelRead: { facts: [{ key: 'stopped', value: true, quote: 'stuck' }], placeText: 'Ferry Building', timeText: '' } });
+  assert.equal(a.extractor, 'model and rules');
+  const b = analyzeReport({ text, receivedAt: NOW, events: [], now: NOW, modelRead: { facts: [], placeText: 'Pier 39', timeText: '', skipped: null } });
+  assert.equal(b.facts.find((f) => f.key === 'place'), undefined);
+});
+
 test('model facts are merged conservatively', () => {
   const text = 'It struck the hood with my fist after it nearly hit me';
   const rules = extractFacts(text, { receivedAt: NOW }).facts;

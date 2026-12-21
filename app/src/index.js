@@ -1,9 +1,151 @@
-import api, { route } from '@forge/api';
+// Entry points: the product trigger and queue consumer that read new reports, the resolver behind
+// the report panel, the Filings queue page and the setup page, and the Rovo actions / MCP tools.
+import Resolver from '@forge/resolver';
+import { Queue } from '@forge/events';
+import { getProperty } from './backend/jira.js';
+import { getDesk, getProfile, isDeskReport, saveProfile } from './backend/desk.js';
+import {
+  analyzeIssue, showPanelByDefault, confirmVehicle, rejectVehicle, unconfirmVehicle, restoreVehicle,
+  correctFact, createFilings, draftFor, sendReply, UserError,
+} from './backend/reports.js';
+import { listFilings, exportPackage, getFiling, saveCells, markSubmitted, FilingError } from './backend/filings.js';
+import {
+  setupStatus, createProject, createRequestTypes, createOrganizations, addDemoReporter, loadFleet, raiseSample, raise311,
+} from './backend/setup.js';
+import { panelView } from './backend/view.js';
 
-export const getDeskSummary = async (payload, context) => {
-  const projectKey = (payload?.projectKey || 'AVR').toUpperCase();
-  console.log('get-desk-summary called', JSON.stringify({ projectKey, accountId: context?.principal?.accountId ?? null }));
-  const res = await api.asUser().requestJira(route`/rest/api/3/search/jql?jql=${`project = ${projectKey} AND resolution = Unresolved`}&maxResults=0`);
-  const body = await res.json();
-  return { projectKey, openReports: body.total ?? null, status: res.status };
-};
+export {
+  getReportAnalysis, listDueFilings, draftReporterReply, confirmVehicleMatch, recordVehicleEvent, findReportsNear,
+} from './backend/actions.js';
+
+const reports = new Queue({ key: 'yield-reports' });
+
+// ---------- reading new reports ----------
+
+/** avi:jira:created:issue. Only the desk's own reports are queued; filings and other projects are not. */
+export async function onIssueCreated(event) {
+  const issue = event?.issue;
+  const desk = await getDesk();
+  if (!isDeskReport(issue, desk)) return;
+  await reports.push({ body: { issueKey: issue.key, reason: 'created' } });
+  console.log('yield report queued', JSON.stringify({ issueKey: issue.key }));
+}
+
+/** Queue consumer: read the report (model, with the rules as the fallback) and open the panel by default. */
+export async function onReportQueued(event) {
+  const { issueKey, reason } = event?.body || {};
+  if (!issueKey) return;
+  await analyzeIssue(issueKey, { reason: reason || 'created' });
+  await showPanelByDefault(issueKey);
+}
+
+// ---------- the UI resolver ----------
+
+const resolver = new Resolver();
+
+/** Run a resolver body; return person-readable errors instead of throwing into the UI. */
+function guarded(name, modules, fn) {
+  resolver.define(name, async (req) => {
+    const moduleKey = req.context?.moduleKey;
+    if (modules && moduleKey && !modules.includes(moduleKey)) return { error: 'Not available here.' };
+    try {
+      return await fn(req);
+    } catch (e) {
+      if (e instanceof UserError || e instanceof FilingError) return { error: e.message };
+      console.error(`yield ${name} failed`, String(e?.stack || e).slice(0, 800));
+      const status = e?.status ? ` (Jira said ${e.status})` : '';
+      return { error: `Something went wrong${status}. Try again; if it keeps failing, the app's logs have the details.`, detail: String(e?.message || e).slice(0, 300) };
+    }
+  });
+}
+
+const PANEL = ['yield-panel'];
+const SETUP = ['yield-setup'];
+const QUEUE = ['yield-filings'];
+
+function issueKeyOf(req) {
+  const key = req.context?.extension?.issue?.key;
+  if (!key) throw new UserError('Open this from a work item.');
+  return key;
+}
+
+async function reportView(issueKey, analysis) {
+  const profile = await getProfile();
+  const { text, basis } = await draftFor(issueKey).catch(() => ({ text: '', basis: [] }));
+  return { report: panelView(analysis, { issueKey, tz: profile.tz, draft: { text, basis }, profile }) };
+}
+
+guarded('getReport', PANEL, async (req) => {
+  const issueKey = issueKeyOf(req);
+  const desk = await getDesk();
+  if (!desk?.projectKey) return { state: 'no-desk' };
+  if (issueKey.split('-')[0] !== desk.projectKey) return { state: 'not-desk', projectKey: desk.projectKey };
+  const analysis = await getProperty(issueKey);
+  if (!analysis) return { state: 'reading', issueKey };
+  return { state: 'ready', ...(await reportView(issueKey, analysis)) };
+});
+
+guarded('readAgain', PANEL, async (req) => {
+  const issueKey = issueKeyOf(req);
+  const a = await analyzeIssue(issueKey, { reason: 'read-again', readAgain: true, log: { at: new Date().toISOString(), action: 'read-again', by: req.context.accountId, detail: null } });
+  return { state: 'ready', ...(await reportView(issueKey, a)) };
+});
+
+const who = (req) => ({ accountId: req.context?.accountId || null, via: 'panel' });
+
+guarded('confirm', PANEL, async (req) => {
+  const issueKey = issueKeyOf(req);
+  return { state: 'ready', ...(await reportView(issueKey, await confirmVehicle(issueKey, req.payload.eventId, who(req)))) };
+});
+
+guarded('reject', PANEL, async (req) => {
+  const issueKey = issueKeyOf(req);
+  return { state: 'ready', ...(await reportView(issueKey, await rejectVehicle(issueKey, req.payload.eventId, who(req)))) };
+});
+
+guarded('unconfirm', PANEL, async (req) => {
+  const issueKey = issueKeyOf(req);
+  return { state: 'ready', ...(await reportView(issueKey, await unconfirmVehicle(issueKey, who(req)))) };
+});
+
+guarded('restore', PANEL, async (req) => {
+  const issueKey = issueKeyOf(req);
+  return { state: 'ready', ...(await reportView(issueKey, await restoreVehicle(issueKey, req.payload.eventId, who(req)))) };
+});
+
+guarded('correct', PANEL, async (req) => {
+  const issueKey = issueKeyOf(req);
+  const { key, value } = req.payload || {};
+  return { state: 'ready', ...(await reportView(issueKey, await correctFact(issueKey, key, value, who(req)))) };
+});
+
+guarded('createFilings', PANEL, async (req) => {
+  const issueKey = issueKeyOf(req);
+  const { created, skipped, analysis } = await createFilings(issueKey, req.payload?.dutyIds || [], who(req));
+  return { state: 'ready', created, skipped, ...(await reportView(issueKey, analysis)) };
+});
+
+guarded('sendReply', PANEL, async (req) => {
+  const issueKey = issueKeyOf(req);
+  return { state: 'ready', sent: true, ...(await reportView(issueKey, await sendReply(issueKey, req.payload?.text, who(req)))) };
+});
+
+// Filings queue page
+guarded('listFilings', QUEUE, async (req) => listFilings({ includeDone: Boolean(req.payload?.includeDone), who: 'user' }));
+guarded('getFiling', QUEUE, async (req) => ({ filing: await getFiling(req.payload?.key, { who: 'user' }) }));
+guarded('saveCells', QUEUE, async (req) => ({ filing: await saveCells(req.payload?.key, req.payload?.values || {}, { accountId: req.context.accountId }) }));
+guarded('markSubmitted', QUEUE, async (req) => markSubmitted(req.payload?.key, req.payload?.reference, { accountId: req.context.accountId, who: 'user' }));
+guarded('exportPackage', QUEUE, async (req) => exportPackage(req.payload?.packageId, { who: 'user' }));
+
+// Setup page
+guarded('setupStatus', SETUP, async () => setupStatus());
+guarded('setupProject', SETUP, async (req) => ({ desk: await createProject({ ...req.payload, accountId: req.context.accountId }) }));
+guarded('setupRequestTypes', SETUP, async () => ({ desk: await createRequestTypes() }));
+guarded('setupOrganizations', SETUP, async () => ({ desk: await createOrganizations() }));
+guarded('setupReporter', SETUP, async (req) => ({ desk: await addDemoReporter(req.payload || {}) }));
+guarded('setupFleet', SETUP, async () => loadFleet());
+guarded('saveProfile', SETUP, async (req) => ({ profile: await saveProfile(req.payload?.profile) }));
+guarded('raiseSample', SETUP, async (req) => raiseSample(req.payload?.kind, { accountId: req.context.accountId }));
+guarded('raise311', SETUP, async (req) => raise311(req.payload?.caseId));
+
+export const handler = resolver.getDefinitions();

@@ -4,44 +4,358 @@ app:
     name: nodejs24.x
   rovo:
     tag: yield
-    description: Outside reports about driverless vehicles, matched to the vehicle
-      and answered
+    description: Outside reports about driverless vehicles, matched to the vehicle and answered
     keywords:
       - autonomous
       - incidents
       - jsm
+  storage:
+    entities:
+      - name: vehicle-event
+        attributes:
+          eventId:
+            type: string
+          fleetId:
+            type: string
+          type:
+            type: string
+          start:
+            type: string
+          end:
+            type: string
+          synthetic:
+            type: boolean
+          data:
+            type: any
+        indexes:
+          - fleetId
+          - name: by-start
+            range:
+              - start
+
 modules:
+  # New reports: a product trigger queues each one; the consumer reads it (Forge LLM with the rules
+  # extractor as the fallback) and stores the analysis on the work item.
+  trigger:
+    - key: yield-new-report
+      function: on-issue-created
+      events:
+        - avi:jira:created:issue
+      filter:
+        ignoreSelf: true
+  consumer:
+    - key: yield-report-reader
+      queue: yield-reports
+      function: read-report
+
+  jira:issuePanel:
+    - key: yield-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Vehicle report
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      displayConditions:
+        projectType: service_desk
+
+  jiraServiceManagement:queuePage:
+    - key: yield-filings
+      resource: filings
+      resolver:
+        function: resolver
+      render: native
+      title: Filings
+
+  jira:adminPage:
+    - key: yield-setup
+      resource: setup
+      resolver:
+        function: resolver
+      render: native
+      title: Yield setup
+
+  # The analysis and each filing are issue properties; these make them searchable in JQL,
+  # e.g. yieldVehicle = "TW-0412" or yieldFilingDue <= 7d.
+  jira:entityProperty:
+    - key: yield-report-index
+      entityType: issue
+      propertyKey: yield.analysis
+      values:
+        - path: index.vehicle
+          type: string
+          searchAlias: yieldVehicle
+        - path: index.state
+          type: string
+          searchAlias: yieldState
+        - path: index.nextDue
+          type: date
+          searchAlias: yieldNextDue
+    - key: yield-filing-index
+      entityType: issue
+      propertyKey: yield.filing
+      values:
+        - path: regulator
+          type: string
+          searchAlias: yieldRegulator
+        - path: due.date
+          type: date
+          searchAlias: yieldFilingDue
+
+  llm:
+    - key: yield-llm
+      model:
+        - claude
+
   rovo:agent:
     - key: yield-desk-agent
-      name: Yield report desk
-      description: Helps an autonomous fleet operator triage outside reports about its
-        vehicles.
-      prompt: You help an autonomous vehicle operator's public safety team. Use the
-        get-desk-summary action to answer questions about the report desk.
+      name: Vehicle report desk
+      description: Explains outside reports about the fleet's driverless vehicles, drafts replies to reporters and lists filings that are due.
+      prompt: resource:agent-prompts;agent.md
       conversationStarters:
-        - What needs attention on the report desk?
+        - Which vehicle was this, and how sure is the match?
+        - What does this report require, and by when?
+        - Draft a reply to the reporter
+        - What filings are due in the next 14 days?
       actions:
-        - get-desk-summary
+        - get-report-analysis
+        - confirm-vehicle-match
+        - draft-reporter-reply
+        - list-due-filings
+        - find-reports-near
+      skills:
+        - triage-vehicle-report
+        - prepare-regulator-filing
+
+  rovo:skill:
+    - key: triage-vehicle-report
+      source:
+        dir: skills/triage-vehicle-report
+      dependencies:
+        tools:
+          - get-report-analysis
+          - confirm-vehicle-match
+          - draft-reporter-reply
+          - find-reports-near
+    - key: prepare-regulator-filing
+      source:
+        dir: skills/prepare-regulator-filing
+      dependencies:
+        tools:
+          - get-report-analysis
+          - list-due-filings
+
   rovo:mcp:
     - key: yield-mcp
-      name: Yield AV reports
+      name: Yield vehicle reports
       tools:
-        - get-desk-summary
+        - record-vehicle-event
+        - find-reports-near
+        - get-report-analysis
+        - list-due-filings
+        - draft-reporter-reply
+
   action:
-    - key: get-desk-summary
-      name: Get desk summary
-      function: getDeskSummary
+    - key: get-report-analysis
+      name: Get report analysis
+      function: fn-report-analysis
       actionVerb: GET
-      description: Return a short summary of the report desk (skeleton check).
+      description: >-
+        For one vehicle report (a work item such as AVR-12): what the reporter said with their exact
+        words, which fleet vehicle it matches and the evidence, and which regulatory filings it requires,
+        with deadlines and the rules quoted.
       inputs:
-        projectKey:
-          title: Project key
+        issueKey:
+          title: Work item key
           type: string
           required: false
-          description: The key of the report desk project, for example AVR
+          description: The report's key, for example AVR-12. Leave empty when asked from inside the report.
+    - key: confirm-vehicle-match
+      name: Confirm vehicle match
+      function: fn-confirm-vehicle
+      actionVerb: UPDATE
+      description: >-
+        Record that a person confirmed which fleet vehicle a report is about. Only call this after the
+        person has explicitly said yes to the named vehicle. It recomputes the required filings.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The report's key, for example AVR-12. Leave empty when asked from inside the report.
+        fleetId:
+          title: Fleet number
+          type: string
+          required: true
+          description: The fleet number of the candidate the person confirmed, for example TW-0412.
+    - key: draft-reporter-reply
+      name: Draft reporter reply
+      function: fn-draft-reply
+      actionVerb: GET
+      description: >-
+        Draft a plain reply to the person who made the report, from confirmed facts only. It returns
+        text and never sends anything.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The report's key, for example AVR-12. Leave empty when asked from inside the report.
+    - key: list-due-filings
+      name: List due filings
+      function: fn-due-filings
+      actionVerb: GET
+      description: >-
+        List open regulatory filings (NHTSA, California DMV, CPUC) by deadline, with the report each
+        came from and how many cells a person still has to fill.
+      inputs:
+        withinDays:
+          title: Within days
+          type: integer
+          required: false
+          description: Only filings due within this many days, for example 14.
+        regulator:
+          title: Regulator
+          type: string
+          required: false
+          description: Only filings for this regulator, for example CPUC, DMV or NHTSA.
+    - key: find-reports-near
+      name: Find reports near
+      function: fn-reports-near
+      actionVerb: GET
+      description: >-
+        Find vehicle reports near a San Francisco place (a corner, an address or a fire station) or
+        coordinates, optionally around a time.
+      inputs:
+        place:
+          title: Place
+          type: string
+          required: false
+          description: A San Francisco place, for example "Valencia and 17th" or "Fire Station 7".
+        latitude:
+          title: Latitude
+          type: number
+          required: false
+          description: Latitude in decimal degrees, used with longitude instead of a place.
+        longitude:
+          title: Longitude
+          type: number
+          required: false
+          description: Longitude in decimal degrees, used with latitude instead of a place.
+        at:
+          title: Time
+          type: string
+          required: false
+          description: An ISO date-time; only reports whose time window is within an hour of it.
+        withinMetres:
+          title: Within metres
+          type: integer
+          required: false
+          description: Search radius in metres, 250 by default.
+        days:
+          title: Days back
+          type: integer
+          required: false
+          description: How many days of reports to search, 14 by default.
+    - key: record-vehicle-event
+      name: Record vehicle event
+      function: fn-record-event
+      actionVerb: CREATE
+      description: >-
+        For the fleet's own systems: record a vehicle event (a stop, remote assistance, a collision or
+        a yield to an emergency vehicle). Returns the open reports it may explain.
+      inputs:
+        fleetId:
+          title: Fleet number
+          type: string
+          required: true
+          description: The vehicle's fleet number, for example TW-0412.
+        type:
+          title: Event type
+          type: string
+          required: true
+          description: One of stop, remote-assistance, collision, emergency-yield, passed.
+        start:
+          title: Start
+          type: string
+          required: true
+          description: When it started, as an ISO date-time with an offset, for example 2026-12-21T14:03:00-08:00.
+        end:
+          title: End
+          type: string
+          required: false
+          description: When it ended, as an ISO date-time. Leave empty for a moment in time.
+        latitude:
+          title: Latitude
+          type: number
+          required: true
+          description: Where the vehicle was, latitude in decimal degrees.
+        longitude:
+          title: Longitude
+          type: number
+          required: true
+          description: Where the vehicle was, longitude in decimal degrees.
+        resolution:
+          title: Resolution
+          type: string
+          required: false
+          description: How a stop ended, one of resumed, remote-guidance, remote-driver, field-technician, first-responder, towed.
+        travelLane:
+          title: In a travel lane
+          type: boolean
+          required: false
+          description: Whether the vehicle stopped in an active travel lane.
+        inService:
+          title: In passenger service
+          type: boolean
+          required: false
+          description: Whether the vehicle was in passenger service.
+        note:
+          title: Note
+          type: string
+          required: false
+          description: A short note from the fleet system.
+
   function:
-    - key: getDeskSummary
-      handler: index.getDeskSummary
+    - key: on-issue-created
+      handler: index.onIssueCreated
+    - key: read-report
+      handler: index.onReportQueued
+      timeoutSeconds: 120
+    - key: resolver
+      handler: index.handler
+    - key: fn-report-analysis
+      handler: index.getReportAnalysis
+    - key: fn-confirm-vehicle
+      handler: index.confirmVehicleMatch
+    - key: fn-draft-reply
+      handler: index.draftReporterReply
+    - key: fn-due-filings
+      handler: index.listDueFilings
+    - key: fn-reports-near
+      handler: index.findReportsNear
+    - key: fn-record-event
+      handler: index.recordVehicleEvent
+
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: filings
+    path: src/frontend/filings.jsx
+  - key: setup
+    path: src/frontend/setup.jsx
+  - key: agent-prompts
+    path: prompts
+
 permissions:
   scopes:
     - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - manage:jira-configuration
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - manage:servicedesk-customer
+    - read:requesttype:jira-service-management
+    - write:requesttype:jira-service-management
+    - storage:app

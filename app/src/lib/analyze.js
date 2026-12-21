@@ -41,26 +41,53 @@ export function mergeFacts(rulesFacts, modelFacts, text) {
   return out;
 }
 
+// When the rules found no place or time, the model's pointer to the words can help; the
+// geocoder and the clock arithmetic still do the work, and the words must be in the text.
+function withModelHints(rulesFacts, modelRead, text, receivedAt, tz) {
+  if (!modelRead) return rulesFacts;
+  let facts = rulesFacts;
+  const placeText = (modelRead.placeText || '').trim();
+  if (placeText && text.includes(placeText) && !facts.some((f) => f.key === 'place')) {
+    const [p] = geocodeAll(placeText);
+    if (p) {
+      facts = [...facts, { key: 'place', value: p.label, quote: p.quote, source: 'reporter', kind: p.kind, point: p.point, precisionMetres: p.precisionMetres, streetKeys: p.streetKeys || null, readers: ['model'] }];
+    }
+  }
+  const timeText = (modelRead.timeText || '').trim();
+  const t = facts.find((f) => f.key === 'time');
+  if (timeText && text.includes(timeText) && t && t.basis === 'received') {
+    const w = parseTimeWindow(timeText, receivedAt, tz);
+    if (w.basis !== 'received') {
+      facts = facts.map((f) => (f.key === 'time' ? { ...f, value: w.label, quote: w.quote, start: w.start, end: w.end, basis: w.basis, confidence: w.confidence, source: 'reporter', readers: ['model'] } : f));
+    }
+  }
+  return facts;
+}
+
 /** Facts for a replayed City 311 record: published fields only, quoted from the description. */
 function factsFor311(text, receivedAt, tz) {
   const id = text.match(/City 311 record (\d+)/);
   const rec = id ? replayRecord(id[1]) : null;
   if (!rec) return null;
   const facts = [];
-  const line = (prefix) => text.split('\n').find((l) => l.startsWith(prefix)) || '';
+  // Quote the record's own lines when the text carries them; otherwise quote the published field.
+  const line = (prefix, fallback) => {
+    const l = text.split('\n').find((x) => x.startsWith(prefix));
+    return l ? l.replace(new RegExp(`^${prefix}\\s*`), '') : fallback;
+  };
   const filedMs = zonedFloating(rec.filed, tz);
-  const filedLine = line('Filed:');
   facts.push({
-    key: 'place', value: rec.place, quote: line('Location:').replace(/^Location:\s*/, ''), source: 'city 311 record',
+    key: 'place', value: rec.place, quote: line('Location:', rec.place), source: 'city 311 record',
     kind: rec.placeKind, point: [rec.lon, rec.lat], precisionMetres: 25, streetKeys: null,
   });
   const window = parseTimeWindow('', new Date(filedMs).toISOString(), tz); // the hours before it was filed
   facts.push({
-    key: 'time', value: window.label, quote: filedLine.replace(/^Filed:\s*/, ''), source: 'city 311 record',
+    key: 'time', value: window.label, quote: line('Filed:', `${rec.filed.replace('T', ' ').slice(0, 16)} San Francisco time`), source: 'city 311 record',
     start: window.start, end: new Date(filedMs).toISOString(), basis: 'filed', confidence: 'low',
   });
-  if (rec.category === 'stopped_improperly') facts.push({ key: 'stopped', value: true, quote: line('Category:'), source: 'city 311 record' });
-  if (rec.operator) facts.push({ key: 'operatorNamed', value: rec.operator, quote: line('Operator recorded:'), source: 'city 311 record' });
+  if (rec.category === 'stopped_improperly') facts.push({ key: 'stopped', value: true, quote: `Category: ${line('Category:', 'stopped improperly')}`, source: 'city 311 record' });
+  // "unknown" and "other" name nobody, so they are not an operator named by the reporter.
+  if (rec.operator && !['unknown', 'other'].includes(rec.operator.toLowerCase())) facts.push({ key: 'operatorNamed', value: rec.operator, quote: `Operator recorded: ${line('Operator recorded:', rec.operator)}`, source: 'city 311 record' });
   facts.push({ key: 'reporterRole', value: 'city-311', quote: '', source: 'request type' });
   return { facts, record: rec };
 }
@@ -75,10 +102,11 @@ function factsFor311(text, receivedAt, tz) {
  * @param {object[]} [input.modelFacts]  facts read by the language model, if it ran
  * @param {object} [input.previous]      the stored analysis (keeps confirmation, rejections and corrections)
  */
-export function analyzeReport({ text, receivedAt, requestType = null, reporterRole = null, events = [], modelFacts = null, previous = null, tz = DEFAULT_TZ, profile = DEFAULT_PROFILE, now = new Date().toISOString() }) {
+export function analyzeReport({ text, receivedAt, requestType = null, reporterRole = null, reporterRoleSource = null, events = [], modelRead = null, previous = null, tz = DEFAULT_TZ, profile = DEFAULT_PROFILE, now = new Date().toISOString() }) {
   const city = requestType === 'city-311' ? factsFor311(text, receivedAt, tz) : null;
-  const rules = city ? { facts: city.facts } : extractFacts(text, { receivedAt, tz, reporterRole: reporterRole || undefined });
-  let facts = city ? rules.facts : mergeFacts(rules.facts, modelFacts, text);
+  const rules = city ? { facts: city.facts } : extractFacts(text, { receivedAt, tz, reporterRole: reporterRole || undefined, reporterRoleSource: reporterRoleSource || undefined });
+  const modelFacts = modelRead?.facts || null;
+  let facts = city ? rules.facts : mergeFacts(withModelHints(rules.facts, modelRead, text, receivedAt, tz), modelFacts, text);
   const corrections = previous?.corrections || [];
   facts = [...facts, ...corrections];
 
@@ -98,6 +126,7 @@ export function analyzeReport({ text, receivedAt, requestType = null, reporterRo
     analysedAt: now,
     noticeAt: receivedAt,
     extractor: city ? 'city 311 record' : modelFacts?.length ? 'model and rules' : 'rules',
+    modelNote: modelRead?.skipped || null,
     facts,
     corrections,
     candidates,
