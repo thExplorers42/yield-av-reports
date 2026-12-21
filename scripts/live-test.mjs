@@ -10,6 +10,7 @@
 // .dev/test.env. Output redacts the site host. A run record is written to .dev/runs/.
 import fs from 'node:fs';
 import path from 'node:path';
+import { spokenTime } from '../app/src/lib/demo.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const ENV_FILE = process.env.CODEGEIST_ENV || '../../codegeist-context/.env';
@@ -309,6 +310,44 @@ const steps = {
     }
   },
 
+  async film() {
+    // The demo film's order (docs/demo/script.md): the fleet records a stop through the
+    // record-vehicle-event action (the function behind the MCP tool) first; then the captain writes
+    // one sentence on the emergency request type, and the product trigger finds the stop on its own.
+    const st = await setup('setupStatus');
+    const type = st.desk.requestTypes.find((t) => t.kind === 'emergency');
+    const minute = 60000;
+    const now = Math.floor(Date.now() / minute) * minute;
+    const start = now - 20 * minute;
+    const end = now - 11 * minute;
+    const rec = await action('record-vehicle-event', {
+      fleetId: 'TW-0412', type: 'stop', start: new Date(start).toISOString(), end: new Date(end).toISOString(),
+      latitude: 37.75999, longitude: -122.41535, // about 18 m from Fire Station 7, 2300 Folsom St
+      resolution: 'field-technician', travelLane: true, inService: true,
+    });
+    check('the fleet records the stop (record-vehicle-event)', rec?.eventId && !rec.error, rec?.error || `${rec?.eventId}, ${rec?.stored}`);
+    const sentence = `One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes ${spokenTime(start + 7 * minute, Date.now())}, and Engine 7 couldn't get out on a call.`;
+    const created = await rest('POST', '/rest/servicedeskapi/request', {
+      serviceDeskId: st.desk.serviceDeskId, requestTypeId: type.id, requestFieldValues: { summary: sentence },
+    });
+    check("the captain's sentence raised as a request", created.issueKey, `${created.issueKey}: ${sentence}`);
+    state.film = created.issueKey;
+    saveState();
+    let a = null;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 150000) {
+      await sleep(4000);
+      a = await issueProperty(created.issueKey, 'yield.analysis');
+      if (a) break;
+    }
+    check('read by the product trigger, no hook', a, a ? `after ${Math.round((Date.now() - t0) / 1000)} s` : 'no analysis after 150 s');
+    if (!a) return;
+    const rep = await panel(created.issueKey, 'getReport');
+    summarize(rep);
+    const top = rep.report?.candidates?.[0];
+    check('TW-0412 is the strong match', top?.fleetId === 'TW-0412' && top?.confidence === 'strong', top ? `${top.fleetId} (${top.strength}): ${top.reasons.join(' | ')}` : 'no candidate');
+  },
+
   async actions() {
     const key = state.golden;
     const g = await action('get-report-analysis', { issueKey: key });
@@ -340,7 +379,7 @@ const steps = {
 
 // ---------- run ----------
 
-const order = ['setup', 'golden', 'trigger', 'crash', 'notice', 'replay', 'undo', 'filings', 'actions'];
+const order = ['setup', 'golden', 'trigger', 'film', 'crash', 'notice', 'replay', 'undo', 'filings', 'actions'];
 let wanted = process.argv.slice(2);
 if (!wanted.length || wanted.includes('all')) wanted = order;
 me = await rest('GET', '/rest/api/3/myself');

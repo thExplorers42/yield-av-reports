@@ -27,6 +27,14 @@ test('the golden match is strong and explains itself', () => {
   assert.match(best.reasons[0], /^Stopped 14 m from Fire Station 7/);
   assert.ok(best.reasons.some((r) => r.includes('"this afternoon around 2:10"')));
   assert.ok(best.reasons.some((r) => r.includes('field technician')));
+  assert.equal(best.reasons.filter((r) => r.includes('Fire Station 7')).length, 1, 'the station is named once, not twice');
+});
+
+test('a station blocked from a nearby corner still gets the distance to the station', () => {
+  const report = extractFacts("A driverless car blocked our fire station's driveway at 19th and Shotwell for 6 minutes this afternoon around 2:10.", { receivedAt: RECEIVED, reporterRole: 'fire' });
+  const [best] = rankCandidates(report, [ev({ eventId: 'right', end: '2026-12-21T22:09:00Z' })]);
+  assert.ok(best, 'the stop is a candidate');
+  assert.ok(best.reasons.some((r) => /^The stop is \d+ m from Fire Station 7 \(DataSF\)$/.test(r)), best.reasons.join(' | '));
 });
 
 test('two equally good stops are both only possible', () => {
@@ -47,6 +55,19 @@ test('one line per vehicle: its best event, with its other events noted', () => 
   assert.deepEqual(out[0].otherEvents, ['again']);
   assert.equal(out[0].confidence, 'strong');
   assert.ok(out[0].reasons.some((r) => /TW-0412 also stopped nearby at 14:20/.test(r)), out[0].reasons.join(' | '));
+});
+
+test('two stops by one vehicle that both fit: the one nearer the stated time leads', () => {
+  // "around 2:10" is the window 13:55–14:25. Both stops overlap it and score the same.
+  const report = extractFacts(GOLDEN, { receivedAt: RECEIVED, reporterRole: 'fire' });
+  const out = rankCandidates(report, [
+    ev({ eventId: 'earlier', start: '2026-12-21T21:56:00Z', end: '2026-12-21T22:05:00Z' }),
+    ev({ eventId: 'nearer', start: '2026-12-21T22:05:00Z', end: '2026-12-21T22:14:00Z' }),
+  ]);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].eventId, 'nearer');
+  assert.deepEqual(out[0].otherEvents, ['earlier']);
+  assert.ok(out[0].reasons[1].startsWith('14:05–14:14;'), out[0].reasons.join(' | '));
 });
 
 test('a named fleet number breaks the tie', () => {

@@ -79,6 +79,8 @@ export function rankCandidates(report, events, { tz = DEFAULT_TZ, limits = MATCH
   const duration = factOf(facts, 'duration');
 
   const out = [];
+  // Breaks ties between equal scores: minutes from the middle of the event to the moment the reporter gave.
+  const fromSaid = new Map();
   for (const ev of events || []) {
     const point = [ev.lon, ev.lat];
     const eStart = Date.parse(ev.start);
@@ -131,7 +133,8 @@ export function rankCandidates(report, events, { tz = DEFAULT_TZ, limits = MATCH
     }
     if (ev.type === 'stop' && ev.resolution) reasons.push(`Afterwards ${resolutionText(ev.resolution)}`);
     const st = stationNear(point);
-    if (st && hasFact(facts, 'blockedFireStation')) reasons.push(`The stop is ${Math.round(st.d)} m from ${st.name} (DataSF)`);
+    // Worth saying only when the place in the report is not that station already.
+    if (st && hasFact(facts, 'blockedFireStation') && !reasons.some((r) => r.includes(st.name))) reasons.push(`The stop is ${Math.round(st.d)} m from ${st.name} (DataSF)`);
 
     let score = 0.45 * sPlace + 0.3 * sTime + 0.25 * sWhat;
     // A fleet number from the reporter lifts that vehicle and lowers the others (it may be misread, so not to zero).
@@ -142,13 +145,17 @@ export function rankCandidates(report, events, { tz = DEFAULT_TZ, limits = MATCH
       score *= 0.85;
       reasons.push(`The reporter named ${fleetHint}, not this vehicle`);
     }
-    out.push({
+    const candidate = {
       eventId: ev.eventId, fleetId: ev.fleetId, score: round2(score), distanceMetres: dist == null ? null : Math.round(dist),
       minutesApart: apart == null ? null : Math.round(apart), reasons, event: ev,
-    });
+    };
+    if (apart != null) fromSaid.set(candidate, Math.abs((eStart + eEnd) / 2 - (tStart + tEnd) / 2) / MIN);
+    out.push(candidate);
   }
 
-  out.sort((a, b) => b.score - a.score);
+  out.sort((a, b) => b.score - a.score
+    || (fromSaid.get(a) ?? 0) - (fromSaid.get(b) ?? 0)
+    || (a.distanceMetres ?? 0) - (b.distanceMetres ?? 0));
   // One line per vehicle: its best-fitting event, with its other events nearby noted. Ruling that
   // event out brings the vehicle's next event forward.
   const byVehicle = new Map();
