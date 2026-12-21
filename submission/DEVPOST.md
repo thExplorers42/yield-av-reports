@@ -1,6 +1,6 @@
 # Devpost submission text: Yield
 
-Paste each section into the matching field of the Codegeist 2026 form. Placeholders in angle brackets are filled once they exist: `<install link>`, `<video link>`, `<repository link>`.
+Paste each section into the matching field of the Codegeist 2026 form. Placeholders in angle brackets are filled once they exist: `<install link>`, `<video link>`. The finished pack, with the images to upload, is [SUBMIT-PACK.md](SUBMIT-PACK.md).
 
 The two diagrams are Mermaid, so they render here and on GitHub. Devpost does not render Mermaid: where a diagram block is, put the image named under it instead (drag it into the editor), and add both images to the gallery. The images are in [diagrams/](diagrams/), made from the `.mmd` files beside them with `npx -y @mermaid-js/mermaid-cli`.
 
@@ -26,7 +26,7 @@ A fire crew writes one sentence about a driverless car. Yield finds the car in t
 
 - Video: `<video link>`
 - Install link for judges: `<install link>`
-- Code: `<repository link>`
+- Code: https://github.com/thexplorers42/yield-av-reports
 
 ---
 
@@ -123,7 +123,7 @@ All on Forge, with state kept on the Jira site itself:
 - **UI Kit screens:** the report panel (`jira:issuePanel`, shown only on the desk's own requests), the Filings page (`jiraServiceManagement:queuePage`) and a one-minute setup page (`jira:adminPage`) that creates the service project, its four single-field request types (three for reports, one for City 311 records), three customer organizations and a labelled demo fleet.
 - **Rovo and MCP:** a `rovo:agent`, two `rovo:skill`s and six `action`s; five of the actions are also exposed through `rovo:mcp`.
 
-Tests: 82 unit tests (geocoder, time windows, reader, matcher, duty rules, regulator rows, fleet events), plus a live end-to-end suite that drives the same resolvers, actions and queue consumer on a real site, including a fresh install on a new project.
+Tests: 86 unit tests (geocoder, time windows, reader, matcher, duty rules, regulator rows, fleet events), plus a live end-to-end suite that drives the same resolvers, actions and queue consumer on a real site, including a fresh install on a new project.
 
 ### Challenges we ran into
 

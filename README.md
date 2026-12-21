@@ -59,7 +59,7 @@ Needs a Jira Cloud site with Jira Service Management. The Rovo agent needs Rovo 
 **From the install link** on the Devpost page, or **from source**:
 
 ```sh
-git clone <this repository> && cd robotaxi-reports/app
+git clone https://github.com/thexplorers42/yield-av-reports && cd yield-av-reports/app
 npm install
 forge register          # gives the app your own id
 forge deploy -e production
@@ -186,11 +186,13 @@ Details and measured accuracy (the geocoder places 531 house-number addresses wi
 ## Tests
 
 ```sh
-cd app && npm test     # 82 unit tests: geocoder, time windows, reader, matcher, duty rules, regulator rows and files, fleet events, activity wording, reply text, page links, who called an action
+cd app && npm test     # 86 unit tests: geocoder, time windows, reader, matcher, duty rules, regulator rows and files, fleet events, activity wording, reply text, page links, who called an action
 forge lint             # no issues
 ```
 
 Live tests on a development site run through the same resolver handler, actions and queue consumer the UI and the agent use ([scripts/live-test.mjs](scripts/live-test.mjs), via a development-only web trigger that is never in the shipped manifest: D14). Its `film` step rehearses the demo film's take: the fleet records the stop, the captain's sentence is read by the product trigger, the vehicle is confirmed, three filings are made and the stoppage row is complete from the fleet's record. [scripts/render-ui.mjs](scripts/render-ui.mjs) renders every screen state in Node from real resolver output to catch errors without a browser. [tools/ui-preview](tools/ui-preview/README.md) then draws those states with the Atlaskit components UI Kit is built on and screenshots them at panel and page widths. That is how spacing, long text, empty and error states, and narrow widths were checked. Then every screen was looked at in Jira itself, in a real browser on the demo site, and fixed where it looked off; [DONE.md](DONE.md) lists what was found and what changed.
+
+The development scripts that talk to a site (`scripts/`, `tools/ui-preview/look-live.mjs`) read `FORGE_EMAIL`, `FORGE_API_TOKEN` and `FORGE_TEST_SITE` from a file outside this repository, named by `CODEGEIST_ENV`; [.env.example](.env.example) shows the three lines. Installing and using the app needs none of them.
 
 ## AI assistance
 
@@ -201,3 +203,7 @@ This project was built with an AI coding assistant (Claude, by Anthropic) workin
 - Built and tested for California rules and San Francisco places. Other cities need their own geocoder data; other states need their own rules.
 - Request types made through the API are not on the help center until an admin adds them to a portal group.
 - Yield never submits to a regulator and never controls a vehicle.
+
+## Licence
+
+Code: MIT ([LICENSE](LICENSE)). Data: as listed under [Data](#data).

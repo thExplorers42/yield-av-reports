@@ -11,3 +11,15 @@ data/raw/
 tools/ui-preview/shots/
 tools/ui-preview/bundle.js
 tools/ui-preview/bundle.css
+
+# Film and audio stay out of the repository until the video is published
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.m4v
+*.wav
+*.mp3
+*.m4a
+*.aac
+submission/film/
