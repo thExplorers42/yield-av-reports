@@ -143,6 +143,8 @@ async function render(screen, caseName, fixture, clicks = []) {
   const buttons = findAll(doc, (n) => ['Button', 'LoadingButton'].includes(n.type)).map((b) => textOf(b));
   const suffix = clicks.length ? `+${clicks.map((c) => c.toLowerCase().replace(/[^a-z0-9]+/g, '-')).join('+')}` : '';
   fs.writeFileSync(path.join(OUT, `${screen}-${caseName}${suffix}.txt`), lines.join('\n'));
+  // The component tree itself, for drawing the screen with Atlaskit components (.dev/atlaskit).
+  fs.writeFileSync(path.join(OUT, `${screen}-${caseName}${suffix}.json`), JSON.stringify(doc || null));
   return { lines, errors, invoked, buttons, renders: docs.length };
 }
 

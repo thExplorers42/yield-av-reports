@@ -1,6 +1,6 @@
 # STATUS.md
 
-**Phase:** 7 of 8, UI/UX pass done; submission kit started (2026-12-21 04:05 UTC). The backend runs end to end on the demo site. The three screens render without errors in a Node harness with real resolver output; nobody has seen them in a browser yet.
+**Phase:** 7 of 8 (2026-12-21 04:20 UTC). Fresh install verified: 59/59 live checks on a new desk (AVR2). Visual UX pass under way; submission kit started. The backend runs end to end on the demo site. The three screens render without errors in a Node harness with real resolver output; nobody has seen them in a browser yet.
 
 ## Works (verified live on the demo site, development environment)
 - **Setup** (the setup page's resolver calls): creates the AVR desk (JSM project, 4 request types, 3 customer organizations), loads the demo fleet (24 vehicles, 63 events), raises the golden, crash and police-notice samples, replays real 311 records.
@@ -31,12 +31,17 @@
 - The reason a cell needed changing ("The officer's own words; replace with the form text") was hidden, and prepared cells could not be edited at all. Both fixed.
 - Tests run straight after a deploy can hit the previous version for a few seconds; the deploy script now waits 20 s.
 
+## Fresh install (verified 2026-12-21 04:15 UTC)
+- `scripts/fresh-install.sh` uninstalled the development app (its storage starts empty: no desk, no fleet), deployed and installed it again. Then `YIELD_DESK_KEY=AVR2 node scripts/live-test.mjs setup golden trigger crash notice replay undo filings actions`: **59/59**. Setup created the AVR2 service desk, 4 request types, 3 organizations and the demo fleet; the golden report AVR2-1 was read in 2.8 s, TW-0412 matched strongly, three filings AVR2-2 to AVR2-4 with their CSVs, the reply reached the reporter.
+- It found one bug: project names are unique on a site, so a second desk with the default name failed with a raw "Jira said 400". Setup now says "A project named ... already exists on this site. Choose another name." (and the same for keys).
+- AVR (the earlier test desk) is renamed "Tollwind vehicle reports (test runs)"; AVR2 is the clean demo desk.
+
 ## Not verified yet
-- **The UI in a browser.** No signed-in browser is available to this agent (the Playwright profile is not signed in, the Chrome bridge extension is not installed, and Forge's GraphQL invoke needs a session-signed context token). Human step in BLOCKERS.md.
+- **The UI in a browser on the demo site.** The agent browser profile is signed in to an account without access to the demo site, and the only credential available is an API token, which cannot sign in to the web UI. Human step 1 in BLOCKERS.md. Until then the screens are drawn with real Atlaskit components locally (`.dev/atlaskit/`).
 - Rovo chat with the agent (needs the browser) and MCP from an external client (needs the admin to enable tools).
 
 ## Next
-1. Fresh-install test: uninstall the development app, delete my scratch project AVR2, reinstall, create the desk as AVR2 and run the golden journey (`YIELD_DESK_KEY=AVR2 node scripts/live-test.mjs setup golden ...`).
+1. Visual UX pass with real Atlaskit components (`.dev/atlaskit/`: the screens' component trees drawn with the Atlaskit components UI Kit uses, screenshotted at real widths), then fix what looks off.
 2. Submission kit: README and architecture diagram drafted (README.md, docs/architecture.svg and .png). Still to write: Devpost text, the 3-minute story-first script. Then DONE.md.
 
 ## Blockers

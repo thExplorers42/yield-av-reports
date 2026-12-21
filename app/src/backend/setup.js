@@ -53,7 +53,16 @@ export async function createProject({ projectKey, projectName, accountId }) {
       leadAccountId: accountId,
       assigneeType: 'UNASSIGNED',
       description: `Reports about the fleet's driverless vehicles from the public, first responders and the city. ${MARKER}`,
-    }, 'user');
+    }, 'user').catch((e) => {
+      // Jira explains a refused project per field: a name already in use (names are unique on a
+      // site), a key held by another project or by one in the trash. Say it in the setup's words.
+      const errors = e.status === 400 && e.body && typeof e.body === 'object' ? e.body.errors || {} : {};
+      if (errors.projectName) throw new UserError(`A project named "${name}" already exists on this site. Choose another name.`);
+      if (errors.projectKey) throw new UserError(`${String(errors.projectKey).replace(/\.?$/, '.')} Choose another key.`);
+      const messages = Object.values(errors).map(String);
+      if (messages.length) throw new UserError(messages.join(' '));
+      throw e;
+    });
     project = await jira.get(route`/rest/api/3/project/${key}?expand=description,issueTypes`, 'user');
   }
   const serviceDesk = await jira.get(route`/rest/servicedeskapi/servicedesk/${`projectKey:${key}`}`, 'user');

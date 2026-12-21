@@ -100,7 +100,7 @@ const steps = {
     if (!st.steps.project) {
       // The desk key: AVR normally; the fresh-install test uses AVR2 (YIELD_DESK_KEY=AVR2).
       const projectKey = process.env.YIELD_DESK_KEY || 'AVR';
-      const r = await setup('setupProject', { projectKey, projectName: 'Tollwind vehicle reports' });
+      const r = await setup('setupProject', { projectKey, projectName: process.env.YIELD_DESK_NAME || 'Tollwind vehicle reports' });
       check('desk project created', r.desk?.serviceDeskId, `${projectKey} service desk ${r.desk?.serviceDeskId} in ${r._ms} ms`);
     }
     st = await setup('setupStatus');
