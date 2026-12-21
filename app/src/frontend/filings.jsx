@@ -53,6 +53,13 @@ function daysLeft(due) {
   return Math.round((Date.UTC(y, m - 1, d) - t) / 86400000);
 }
 
+// Filings with no regulator template to fill: what the person does instead.
+const NO_TEMPLATE = {
+  'nhtsa-5day': "On NHTSA's web form",
+  'nhtsa-monthly': "On NHTSA's web form",
+  'dmv-collision': 'The NHTSA report, sent to the DMV',
+};
+
 function DueCell({ f }) {
   if (!f.due) return <Text color="color.text.subtle">No fixed date</Text>;
   const left = daysLeft(f.due);
@@ -243,7 +250,7 @@ function App() {
         key: String(f.openCells),
         content: f.template
           ? (f.openCells ? <Lozenge appearance="warning">{`${f.openCells} to fill`}</Lozenge> : <Lozenge appearance="success">Complete</Lozenge>)
-          : <Text size="small" color="color.text.subtle">Portal form</Text>,
+          : <Text size="small" color="color.text.subtle">{NO_TEMPLATE[f.dutyId] || 'Prepared by a person'}</Text>,
       },
       {
         key: 'actions',
