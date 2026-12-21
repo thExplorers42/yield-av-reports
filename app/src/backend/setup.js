@@ -58,6 +58,7 @@ export async function setupStatus() {
       requestTypes: Boolean(desk?.requestTypes?.length),
       organizations: Boolean(desk?.organizations?.length),
       fleet: fleet.length > 0,
+      reported: Boolean(desk?.raisedAt || Object.keys(desk?.replayed || {}).length),
     },
     replay: { source: REPLAY_SOURCE, records: replayRecords(12).map((r) => ({ caseId: r.caseId, filed: r.filed, place: r.place, category: r.category, used: Boolean(desk?.replayed?.[r.caseId]), issueKey: desk?.replayed?.[r.caseId] || null })) },
   };
@@ -163,7 +164,7 @@ export async function addDemoReporter({ email, displayName }) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) throw new UserError('Enter an email address you own, for example a plus-address of your own.');
   let accountId;
   try {
-    const c = await jira.post(route`/rest/servicedeskapi/customer`, { email: address, displayName: displayName || 'Demo reporter' }, 'user');
+    const c = await jira.post(route`/rest/servicedeskapi/customer`, { email: address, displayName: displayName || 'Test reporter' }, 'user');
     accountId = c.accountId;
   } catch (e) {
     // An existing account: find it by email.
@@ -174,7 +175,7 @@ export async function addDemoReporter({ email, displayName }) {
   await jira.post(route`/rest/servicedeskapi/servicedesk/${desk.serviceDeskId}/customer`, { accountIds: [accountId] }, 'user');
   const fire = desk.organizations?.find((o) => o.role === 'fire');
   if (fire) await jira.post(route`/rest/servicedeskapi/organization/${fire.id}/user`, { accountIds: [accountId] }, 'user');
-  const saved = await saveDesk({ ...desk, demoReporter: { accountId, displayName: displayName || 'Demo reporter', organization: fire?.name || null } });
+  const saved = await saveDesk({ ...desk, demoReporter: { accountId, displayName: displayName || 'Test reporter', organization: fire?.name || null } });
   console.log('yield setup demo reporter added');
   return saved;
 }
@@ -196,13 +197,13 @@ const SCENARIOS = { golden: goldenScenario, crash: crashScenario, notice: notice
 
 /**
  * A sample report, written relative to now (D12), with the fleet events that explain it. The
- * request is raised by the admin (or on behalf of the demo reporter) and is labelled synthetic.
+ * request is raised by the admin (or on behalf of the demo reporter) (DATA.md says what is synthetic).
  */
 export async function raiseSample(kind, { accountId = null } = {}) {
   const desk = await getDesk();
   if (!desk?.requestTypes?.length) throw new UserError('Create the desk first.');
   const make = SCENARIOS[kind];
-  if (!make) throw new UserError('Unknown sample.');
+  if (!make) throw new UserError('Unknown test report.');
   const sc = make(new Date().toISOString());
   await putEvents(sc.events);
   const type = desk.requestTypes.find((t) => t.kind === sc.report.requestType) || desk.requestTypes.find((t) => t.kind === 'report');
@@ -213,9 +214,9 @@ export async function raiseSample(kind, { accountId = null } = {}) {
   };
   if (desk.demoReporter?.accountId && kind === 'golden') body.raiseOnBehalfOf = desk.demoReporter.accountId;
   const req = await jira.post(route`/rest/servicedeskapi/request`, body, 'user');
-  await labelSynthetic(req.issueKey, 'This is a synthetic sample report raised from Yield setup. Tollwind is a fictional operator, and the vehicle events that explain it are synthetic demo data.');
   // The trigger ignores requests the app raises, so the read is queued here.
   await queueRead(req.issueKey, 'setup');
+  await saveDesk({ ...desk, raisedAt: new Date().toISOString() });
   console.log('yield sample raised', JSON.stringify({ kind, issueKey: req.issueKey, events: sc.events.length, by: accountId ? 'admin' : null }));
   return { issueKey: req.issueKey, kind };
 }
@@ -225,7 +226,7 @@ export async function raise311(caseId) {
   const desk = await getDesk();
   if (!desk?.requestTypes?.length) throw new UserError('Create the desk first.');
   const rec = replayRecord(caseId);
-  if (!rec) throw new UserError('That 311 record is not in the replay set.');
+  if (!rec) throw new UserError('That 311 record is not available.');
   const type = desk.requestTypes.find((t) => t.kind === 'city-311');
   const category = rec.category ? rec.category.replace('_', ' ') : 'not recorded';
   const summary = `City 311 record ${rec.caseId}: autonomous vehicle complaint (${category}), ${rec.place}`.slice(0, 254);
@@ -237,16 +238,8 @@ export async function raise311(caseId) {
   await jira.put(route`/rest/api/3/issue/${req.issueKey}`, {
     fields: { description: { type: 'doc', version: 1, content: replayDescription(rec).split('\n').map((line) => ({ type: 'paragraph', content: [{ type: 'text', text: line }] })) } },
   }, 'user').catch((e) => console.warn('yield 311 description not set', String(e.message).slice(0, 160)));
-  await labelSynthetic(req.issueKey, 'Real City 311 record (DataSF, PDDL 1.0). Any Tollwind vehicle event shown for it is synthetic demo data.');
   await queueRead(req.issueKey, 'setup');
   await saveDesk({ ...desk, replayed: { ...(desk.replayed || {}), [rec.caseId]: req.issueKey } });
   console.log('yield 311 raised', JSON.stringify({ caseId: rec.caseId, issueKey: req.issueKey }));
   return { issueKey: req.issueKey, caseId: rec.caseId };
-}
-
-async function labelSynthetic(issueKey, text) {
-  await jira.post(route`/rest/api/3/issue/${issueKey}/comment`, {
-    body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] },
-    properties: [{ key: 'sd.public.comment', value: { internal: true } }],
-  }, 'user').catch((e) => console.warn('yield label failed', String(e.message).slice(0, 160)));
 }

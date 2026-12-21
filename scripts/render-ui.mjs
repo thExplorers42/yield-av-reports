@@ -101,6 +101,7 @@ async function render(screen, caseName, fixture, clicks = []) {
   const raw = [];
   const errors = [];
   const invoked = [];
+  let picture = null;
   globalThis.self = globalThis;
   globalThis.__bridge = {
     callBridge: async (cmd, data) => {
@@ -111,6 +112,8 @@ async function render(screen, caseName, fixture, clicks = []) {
         if (!(data.functionKey in fixture)) return { error: `no fixture for ${data.functionKey}` };
         return JSON.parse(JSON.stringify(fixture[data.functionKey]));
       }
+      if (cmd === 'emit') { if (data?.event === 'yield.picture' || data?.eventName === 'yield.picture') picture = data.payload; return undefined; }
+      if (cmd === 'on') return { unsubscribe() {} };
       if (cmd === 'getContext') return { extension: { issue: { key: 'AVR-1' } }, moduleKey: `yield-${screen}`, timezone: 'America/Los_Angeles', locale: 'en-US' };
       return undefined;
     },
@@ -145,6 +148,8 @@ async function render(screen, caseName, fixture, clicks = []) {
   fs.writeFileSync(path.join(OUT, `${screen}-${caseName}${suffix}.txt`), lines.join('\n'));
   // The component tree itself, for drawing the screen with Atlaskit components (.dev/atlaskit).
   fs.writeFileSync(path.join(OUT, `${screen}-${caseName}${suffix}.json`), JSON.stringify(doc || null));
+  const pictureFile = path.join(OUT, `${screen}-${caseName}${suffix}.picture.json`);
+  if (picture) fs.writeFileSync(pictureFile, JSON.stringify(picture)); else fs.rmSync(pictureFile, { force: true });
   return { lines, errors, invoked, buttons, renders: docs.length };
 }
 

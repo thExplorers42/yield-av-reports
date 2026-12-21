@@ -14,6 +14,7 @@ import {
   setupStatus, createProject, createRequestTypes, createOrganizations, addDemoReporter, loadFleet, raiseSample, raise311,
 } from './backend/setup.js';
 import { panelView } from './backend/view.js';
+import { tourSeen, markTourSeen } from './backend/tour.js';
 
 export {
   getReportAnalysis, listDueFilings, draftReporterReply, confirmVehicleMatch, recordVehicleEvent, findReportsNear,
@@ -163,5 +164,13 @@ guarded('setupFleet', SETUP, async () => loadFleet());
 guarded('saveProfile', SETUP, async (req) => ({ profile: await saveProfile(req.payload?.profile) }));
 guarded('raiseSample', SETUP, async (req) => raiseSample(req.payload?.kind, { accountId: req.context.accountId }));
 guarded('raise311', SETUP, async (req) => raise311(req.payload?.caseId));
+
+// The first-run tour, on every screen. The screen is the module that asks, never a value it sends.
+const screenOf = (req) => String(req.context?.moduleKey || '').replace(/^yield-/, '');
+guarded('tourState', null, async (req) => ({ seen: await tourSeen(req.context?.accountId, screenOf(req)) }));
+guarded('tourDone', null, async (req) => {
+  await markTourSeen(req.context?.accountId, screenOf(req));
+  return { seen: true };
+});
 
 export const handler = makeResolver(definitions);

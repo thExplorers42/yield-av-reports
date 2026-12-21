@@ -14,7 +14,7 @@ const require = createRequire(path.join(HERE, 'package.json'));
 const { chromium } = require('playwright-core');
 
 const bundle = path.join(HERE, 'bundle.js');
-execFileSync(path.join(HERE, 'node_modules/.bin/esbuild'), [path.join(HERE, 'host.jsx'), '--bundle', '--format=iife', '--platform=browser',
+execFileSync(path.join(HERE, 'node_modules/.bin/esbuild'), [path.join(HERE, 'host.jsx'), '--bundle', `--alias:react=${path.join(HERE, 'node_modules/react')}`, '--format=iife', '--platform=browser',
   `--outfile=${bundle}`, '--define:process.env.NODE_ENV="production"', '--log-level=error', '--jsx=automatic', '--loader:.js=jsx'], { cwd: HERE, stdio: 'inherit' });
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -30,6 +30,8 @@ try {
       page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
       await page.setContent(`<!doctype html><html data-color-mode="light" data-theme="light:light spacing:spacing typography:typography shape:shape"><head><meta charset="utf-8"></head><body><div id="root" style="width:${w}px;padding:16px;box-sizing:content-box"></div></body></html>`);
       await page.evaluate((d) => { window.__DOC__ = d; }, doc);
+      const picture = path.join(UI, `${state}.picture.json`);
+      if (fs.existsSync(picture)) await page.evaluate((d) => { window.__PICTURE__ = d; }, JSON.parse(fs.readFileSync(picture, 'utf8')));
       await page.addStyleTag({ path: bundle.replace(/\.js$/, '.css') });
       await page.addScriptTag({ path: bundle });
       await page.waitForTimeout(1200);

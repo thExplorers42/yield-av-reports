@@ -1,42 +1,29 @@
 // The report panel on a desk work item: which vehicle, what the report requires, what the reporter
 // said, and the reply. Every suggestion shows its source and can be changed or undone; nothing
 // consequential happens without a person's click.
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ForgeReconciler, {
   Box, Stack, Inline, Heading, Text, Lozenge, Button, LoadingButton, SectionMessage, Spinner, TextArea, Link,
-  Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, List, ListItem, User, Pressable, xcss,
+  Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, List, ListItem, User, ProgressTracker,
+  Tabs, TabList, Tab, TabPanel, xcss,
 } from '@forge/react';
-import { invoke, showFlag } from '@forge/bridge';
+import { invoke } from '@forge/bridge';
+import { matchHeight } from '../frame/draw.js';
+import { card, Columns, flag, plural, TextAction, useTour, TourCard, TourButton, Spot, Picture } from './kit.jsx';
 
-const card = xcss({
-  padding: 'space.150',
-  borderRadius: 'radius.medium',
-  borderWidth: 'border.width',
-  borderStyle: 'solid',
-  borderColor: 'color.border',
-  backgroundColor: 'elevation.surface',
-});
+const ruleBox = xcss({ padding: 'space.150', borderRadius: 'radius.medium', backgroundColor: 'color.background.neutral' });
+const row = xcss({ paddingBlock: 'space.150', borderBottomWidth: 'border.width', borderBottomStyle: 'solid', borderBottomColor: 'color.border' });
+const tabBody = xcss({ paddingBlockStart: 'space.200', width: '100%' });
 
-const ruleBox = xcss({
-  padding: 'space.100',
-  borderRadius: 'radius.small',
-  backgroundColor: 'color.background.neutral',
-});
-
-// A plain button, no fill and no padding, so the text inside lines up with the text around it.
-const textAction = xcss({
-  backgroundColor: 'color.background.neutral.subtle',
-  padding: 'space.0',
-  borderRadius: 'radius.small',
-});
-
-const DUTY_LOZENGE = { required: 'information', check: 'warning', note: 'neutral', 'not-required': 'neutral' };
-const DUTY_WORD = { required: 'Required', check: 'Check', note: 'Note', 'not-required': 'Not required' };
 const MATCH_LOZENGE = { strong: 'success', possible: 'information', weak: 'neutral' };
+const TABS = ['vehicle', 'filings', 'reply', 'report', 'activity'];
 
-function eventsText(n, kind = '') {
-  return `${n} ${kind}${n === 1 ? 'event' : 'events'}`;
-}
+const TOUR = [
+  { tab: 'vehicle', spot: 'vehicle', title: 'See which vehicle it was', text: 'The map and timeline compare the reported place and time with the fleet\'s own records.' },
+  { tab: 'vehicle', spot: 'match', title: 'Confirm the match', text: 'Confirming links the vehicle to this report and works out what has to be filed. You can undo it.' },
+  { tab: 'filings', spot: 'filings', title: 'Create the filings', text: 'Every filing the report requires, with its deadline and the rule behind it. Each becomes a sub-task.' },
+  { tab: 'reply', spot: 'reply', title: 'Reply to the reporter', text: 'The draft uses confirmed facts only. Edit it and send it as a public reply.' },
+];
 
 /** Enough rows to show the whole draft at the panel's usual width. */
 function rowsFor(text) {
@@ -44,37 +31,9 @@ function rowsFor(text) {
   return Math.min(16, Math.max(6, rows + 1));
 }
 
-function flag(title, description, type = 'success') {
-  showFlag({ id: `yield-${Date.now()}`, title, description, type, isAutoDismiss: true });
-}
-
-function Section({ title, children, aside }) {
-  return (
-    <Stack space="space.100">
-      <Inline spread="space-between" alignBlock="center">
-        <Heading size="xsmall" as="h3">{title}</Heading>
-        {aside || null}
-      </Inline>
-      {children}
-    </Stack>
-  );
-}
-
-// A small action that reads as a link: show more, correct a fact, restore. It is a real button
-// underneath (Pressable), so it works with the keyboard and screen readers.
-function TextAction({ children, onClick, isDisabled = false, size = 'medium' }) {
-  return (
-    <Pressable xcss={textAction} onClick={onClick} isDisabled={isDisabled}>
-      <Text size={size} color={isDisabled ? 'color.text.disabled' : 'color.link'}>{children}</Text>
-    </Pressable>
-  );
-}
-
-function Synthetic({ show }) {
-  return show ? <Lozenge appearance="discovery">Synthetic data</Lozenge> : null;
-}
-
 // ---------- what the reporter said ----------
+
+const READ_BY = { 'model and rules': 'Read by AI, checked by rules', rules: 'Read by rules', city: 'From the City 311 record' };
 
 function FactRow({ f, busy, onCorrect, showWords }) {
   let action = null;
@@ -111,222 +70,234 @@ function FactRow({ f, busy, onCorrect, showWords }) {
 
 function Reporter({ report, busy, reading, onCorrect, onReadAgain }) {
   const [showWords, setShowWords] = useState(false);
-  const facts = report.facts.filter((f) => !(f.value === false && !f.corrected && f.key !== 'injury'));
-  const denied = report.facts.filter((f) => f.value === false && !f.corrected && f.key !== 'injury');
+  const isDenied = (f) => f.value === false && !f.corrected && f.key !== 'injury';
+  const facts = [...report.facts.filter((f) => !isDenied(f)), ...report.facts.filter(isDenied)];
   const quoted = report.facts.filter((f) => f.quote).length;
   return (
-    <Section
-      title="What the reporter said"
-      aside={<LoadingButton appearance="default" spacing="compact" isDisabled={busy} isLoading={reading} onClick={onReadAgain}>Read again</LoadingButton>}
-    >
-      <Text size="small" color="color.text.subtle">
-        {[report.report.requestType, report.report.organization, `received ${report.receivedText}`].filter(Boolean).join(' · ')}
-      </Text>
-      {quoted ? (
-        <Inline>
-          <TextAction onClick={() => setShowWords(!showWords)}>
-            {showWords ? "Hide the reporter's words" : `Show the reporter's words (${quoted})`}
-          </TextAction>
-        </Inline>
-      ) : null}
-      <Stack space={showWords ? 'space.250' : 'space.050'}>
+    <Stack space="space.200">
+      <Inline spread="space-between" alignBlock="center" space="space.100">
+        <Text size="small" color="color.text.subtle">{[`Received ${report.receivedText}`, report.report.organization, READ_BY[report.readBy] || READ_BY.city].filter(Boolean).join(' · ')}</Text>
+        <LoadingButton appearance="default" spacing="compact" isDisabled={busy} isLoading={reading} onClick={onReadAgain}>Read again</LoadingButton>
+      </Inline>
+      <Stack space={showWords ? 'space.200' : 'space.075'}>
         {facts.map((f) => <FactRow key={f.key} f={f} busy={busy} onCorrect={onCorrect} showWords={showWords} />)}
-        {denied.map((f) => <FactRow key={f.key} f={f} busy={busy} onCorrect={onCorrect} showWords={showWords} />)}
       </Stack>
-    </Section>
+      {quoted ? (
+        <Inline><TextAction onClick={() => setShowWords(!showWords)}>{showWords ? "Hide the reporter's words" : "Show the reporter's words"}</TextAction></Inline>
+      ) : null}
+    </Stack>
   );
 }
 
 // ---------- the vehicle ----------
 
-function EventLine({ e }) {
-  if (!e) return null;
-  const parts = [e.typeText, e.when, e.lengthText, e.afterwards].filter(Boolean);
-  return <Text>{parts.join(' · ')}</Text>;
+/** Where, when and what: the match in three short facts. */
+function matchFacts(c) {
+  const e = c.event || {};
+  return [
+    ['Where', c.metres != null ? `${c.metres} m from the reported place` : 'On the reported street'],
+    ['When', c.minutesApart == null ? e.when : c.minutesApart === 0 ? 'At the reported time' : `${c.minutesApart} min from the reported time`],
+    ['What', [e.typeText, e.lengthText].filter(Boolean).join(' for ')],
+  ];
 }
 
-function Candidate({ c, primary, busy, onConfirm, onReject }) {
+function Evidence({ facts }) {
+  return (
+    <Columns per={3}>
+      {facts.map(([k, v]) => (
+        <Stack key={k} space="space.0">
+          <Text size="small" color="color.text.subtlest">{k}</Text>
+          <Text weight="medium">{v || 'Not recorded'}</Text>
+        </Stack>
+      ))}
+    </Columns>
+  );
+}
+
+function Candidate({ c, busy, onConfirm, onReject }) {
+  const [showWhy, setShowWhy] = useState(false);
   return (
     <Box xcss={card}>
-      <Stack space="space.100">
-        <Inline space="space.100" alignBlock="center" shouldWrap>
-          <Heading size="xsmall" as="h4">{c.fleetId}</Heading>
-          <Lozenge appearance={MATCH_LOZENGE[c.confidence] || 'neutral'}>{c.strength}</Lozenge>
-          <Synthetic show={c.event?.synthetic} />
+      <Stack space="space.150">
+        <Inline spread="space-between" alignBlock="center" space="space.100" shouldWrap>
+          <Inline space="space.100" alignBlock="center">
+            <Heading size="small" as="h3">{c.fleetId}</Heading>
+            <Lozenge appearance={MATCH_LOZENGE[c.confidence] || 'neutral'}>{c.strength}</Lozenge>
+          </Inline>
+          <Inline space="space.050">
+            <Button appearance="subtle" isDisabled={busy} onClick={() => onReject(c)}>Not this vehicle</Button>
+            <Button appearance="primary" isDisabled={busy} onClick={() => onConfirm(c)}>Confirm vehicle</Button>
+          </Inline>
         </Inline>
-        <EventLine e={c.event} />
-        <List type="unordered">
-          {c.reasons.map((r, i) => <ListItem key={`${c.eventId}-${i}`}>{r}</ListItem>)}
-        </List>
-        <Inline space="space.100">
-          <Button appearance={primary ? 'primary' : 'default'} isDisabled={busy} onClick={() => onConfirm(c)}>Confirm vehicle</Button>
-          <Button appearance="subtle" isDisabled={busy} onClick={() => onReject(c)}>Not this vehicle</Button>
+        <Evidence facts={matchFacts(c)} />
+        {showWhy ? <List type="unordered">{c.reasons.map((r, i) => <ListItem key={`${c.eventId}-${i}`}>{r}</ListItem>)}</List> : null}
+        <Inline><TextAction onClick={() => setShowWhy(!showWhy)}>{showWhy ? 'Hide the evidence' : 'Show the evidence'}</TextAction></Inline>
+      </Stack>
+    </Box>
+  );
+}
+
+function Confirmed({ report, busy, onReject, onUnconfirm }) {
+  const v = report.vehicle;
+  const same = report.candidates.find((c) => c.eventId === v.event?.eventId);
+  const facts = same ? matchFacts(same) : [['When', v.event?.when], ['What', [v.event?.typeText, v.event?.lengthText].filter(Boolean).join(' for ')]];
+  return (
+    <Box xcss={card}>
+      <Stack space="space.150">
+        <Inline spread="space-between" alignBlock="center" space="space.100" shouldWrap>
+          <Inline space="space.100" alignBlock="center">
+            <Heading size="small" as="h3">{v.fleetId}</Heading>
+            <Lozenge appearance="success">Confirmed</Lozenge>
+          </Inline>
+          <Inline space="space.050">
+            <Button appearance="subtle" spacing="compact" isDisabled={busy} onClick={() => onReject({ eventId: v.event?.eventId, fleetId: v.fleetId })}>Not this vehicle</Button>
+            <Button appearance="default" spacing="compact" isDisabled={busy} onClick={onUnconfirm}>Undo confirmation</Button>
+          </Inline>
+        </Inline>
+        <Evidence facts={facts} />
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          {v.registry ? <Text size="small" color="color.text.subtle">{`${v.registry.make} ${v.registry.model} · ${v.registry.year} · plate ${v.registry.plate}`}</Text> : null}
+          <Text size="small" color="color.text.subtle">{v.via === 'rovo' ? 'Confirmed through Rovo by' : 'Confirmed by'}</Text>
+          {v.by ? <User accountId={v.by} /> : <Text size="small">a person</Text>}
         </Inline>
       </Stack>
     </Box>
   );
 }
 
-function Vehicle({ report, busy, onConfirm, onReject, onUnconfirm, onRestore }) {
-  const [showOthers, setShowOthers] = useState(false);
-  const v = report.vehicle;
-  if (v) {
-    return (
-      <Section title="Vehicle">
-        <Box xcss={card}>
-          <Stack space="space.100">
-            <Inline space="space.100" alignBlock="center" shouldWrap>
-              <Heading size="xsmall" as="h4">{v.fleetId}</Heading>
-              <Lozenge appearance="success">Confirmed</Lozenge>
-              <Synthetic show={v.event?.synthetic || v.registry?.synthetic} />
-            </Inline>
-            <EventLine e={v.event} />
-            {v.registry ? (
-              <Text size="small" color="color.text.subtle">
-                {`${v.registry.make} ${v.registry.model} (${v.registry.year}) · plate ${v.registry.plate} · VIN ${v.registry.vin}`}
-              </Text>
-            ) : null}
-            <Inline space="space.050" alignBlock="center" shouldWrap>
-              <Text size="small" color="color.text.subtle">Confirmed by</Text>
-              {v.by ? <User accountId={v.by} /> : <Text size="small">a person</Text>}
-              {v.via === 'rovo' ? <Text size="small" color="color.text.subtle">through the Rovo agent</Text> : null}
-            </Inline>
-            <Inline space="space.100">
-              <Button appearance="default" spacing="compact" isDisabled={busy} onClick={onUnconfirm}>Undo confirmation</Button>
-              <Button appearance="default" spacing="compact" isDisabled={busy} onClick={() => onReject({ eventId: v.event?.eventId, fleetId: v.fleetId })}>Not this vehicle</Button>
-            </Inline>
-          </Stack>
-        </Box>
-      </Section>
-    );
-  }
-  const [top, ...others] = report.candidates;
+function Vehicle({ report, busy, tour, onConfirm, onReject, onUnconfirm, onRestore, onNext }) {
+  const [picked, setPicked] = useState(null);
+  const confirmedId = report.vehicle?.event?.eventId || null;
+  const chosen = report.candidates.find((c) => c.eventId === picked) || report.candidates[0] || null;
+  const selected = confirmedId || chosen?.eventId || null;
+  const picture = useMemo(() => ({ kind: 'match', data: report.scene, selected }), [report.scene, selected]);
+  const others = confirmedId ? [] : report.candidates.filter((c) => c !== chosen);
   return (
-    <Section title="Vehicle">
-      {top ? (
-        <Stack space="space.100">
-          <Text size="small" color="color.text.subtle">
-            {`Found in the fleet's own records: ${eventsText(report.searched.events)} checked within ${report.searched.metres} m and ${report.searched.minutes} minutes of the place and time in the report. A person confirms the match.`}
-          </Text>
-          <Candidate c={top} primary busy={busy} onConfirm={onConfirm} onReject={onReject} />
-          {others.length ? (
-            <Inline>
-              <TextAction onClick={() => setShowOthers(!showOthers)}>
-                {showOthers ? 'Hide the other candidates' : `Other candidates (${others.length})`}
-              </TextAction>
-            </Inline>
-          ) : null}
-          {showOthers ? others.map((c) => <Candidate key={c.eventId} c={c} busy={busy} onConfirm={onConfirm} onReject={onReject} />) : null}
-        </Stack>
-      ) : (
-        <SectionMessage appearance="information" title="No vehicle of ours found">
-          <Text>
-            {`We checked ${eventsText(report.searched.events, 'fleet ')} within ${report.searched.metres} m and ${report.searched.minutes} minutes of the place and time in the report, and none fits. That is an answer too: the reply below says so and asks for the number on the vehicle or a photo.`}
-          </Text>
-        </SectionMessage>
-      )}
+    <Stack space="space.200">
+      {report.scene ? <Spot tour={tour} name="vehicle"><Picture picture={picture} height={matchHeight(report.scene)} onPick={setPicked} /></Spot> : null}
+      <Spot tour={tour} name="match">
+        {report.vehicle ? <Confirmed report={report} busy={busy} onReject={onReject} onUnconfirm={onUnconfirm} />
+          : chosen ? <Candidate key={chosen.eventId} c={chosen} busy={busy} onConfirm={onConfirm} onReject={onReject} />
+            : (
+              <Box xcss={card}>
+                <Inline spread="space-between" alignBlock="center" space="space.200">
+                  <Stack space="space.050">
+                    <Heading size="small" as="h3">No fleet vehicle was there</Heading>
+                    <Text color="color.text.subtle">{`${plural(report.searched.events, 'fleet event')} checked; none within ${report.searched.metres} m and ${report.searched.minutes} minutes.`}</Text>
+                  </Stack>
+                  {report.next?.step ? <Button appearance="primary" onClick={onNext}>{report.next.step === 'filings' ? 'View filings' : 'Review the reply'}</Button> : null}
+                </Inline>
+              </Box>
+            )}
+      </Spot>
+      {others.length ? (
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Text size="small" color="color.text.subtle">Also nearby</Text>
+          {others.map((c) => <Button key={c.eventId} spacing="compact" onClick={() => setPicked(c.eventId)}>{c.fleetId}</Button>)}
+        </Inline>
+      ) : null}
       {report.rejected.length ? (
         <Inline space="space.100" alignBlock="center" shouldWrap>
-          <Text size="small" color="color.text.subtle">{`Ruled out by a person: ${report.rejected.length}`}</Text>
+          <Text size="small" color="color.text.subtle">Ruled out</Text>
           {report.rejected.map((id) => (
             <TextAction key={id} size="small" isDisabled={busy} onClick={() => onRestore(id)}>{`Restore ${id.split('-').slice(0, 2).join('-')}`}</TextAction>
           ))}
-        </Inline>
-      ) : null}
-    </Section>
-  );
-}
-
-// ---------- what the report requires ----------
-
-function dueText(d) {
-  if (!d.due) return null;
-  const left = d.due.daysLeft;
-  const when = left == null ? '' : left < 0 ? ` (${-left} day${left === -1 ? '' : 's'} ago)` : left === 0 ? ' (today)' : ` (in ${left} day${left === 1 ? '' : 's'})`;
-  return `Due ${d.due.label.replace(/^by /, '')}${when}${d.due.package ? ` · ${d.due.package}` : ''}`;
-}
-
-// Two lines per duty: what it is, then when it is due and its filing. Why it applies and the rule's own
-// words are one click away, so the panel's first screen shows the vehicle and every duty.
-function Duty({ d, busy, onFileOne }) {
-  const [showWhy, setShowWhy] = useState(false);
-  const urgent = d.late || (d.due?.daysLeft != null && d.due.daysLeft <= 7);
-  return (
-    <Stack space="space.050">
-      <Inline space="space.100" alignBlock="center" shouldWrap>
-        <Lozenge appearance={DUTY_LOZENGE[d.status]}>{DUTY_WORD[d.status]}</Lozenge>
-        <Text weight="semibold">{d.title}</Text>
-        {d.late ? <Lozenge appearance="danger">Late</Lozenge> : null}
-      </Inline>
-      <Inline space="space.150" alignBlock="center" shouldWrap>
-        {d.due ? <Text color={urgent && d.status === 'required' ? 'color.text.danger' : 'color.text'}>{dueText(d)}</Text> : null}
-        {d.filing ? (
-          <Inline space="space.050" alignBlock="center">
-            <Lozenge appearance="success">Filing created</Lozenge>
-            <Link href={`/browse/${d.filing.key}`}>{d.filing.key}</Link>
-          </Inline>
-        ) : null}
-        <TextAction onClick={() => setShowWhy(!showWhy)}>{showWhy ? 'Hide why' : 'Show why'}</TextAction>
-      </Inline>
-      {showWhy ? (
-        <Box xcss={ruleBox}>
-          <Stack space="space.100">
-            <List type="unordered">
-              {d.reasons.map((r, i) => <ListItem key={`${d.id}-r${i}`}>{r}</ListItem>)}
-            </List>
-            {d.copies.length ? <Text size="small" color="color.text.subtle">{d.copies.join(' ')}</Text> : null}
-            {d.quotes.map((q, i) => (
-              <Stack key={`${d.id}-q${i}`} space="space.050">
-                <Text as="em">{q.text}</Text>
-                <Inline space="space.100">
-                  <Text size="small" color="color.text.subtle">{q.cite}</Text>
-                  {q.url ? <Link href={q.url} openNewTab>Source</Link> : null}
-                </Inline>
-              </Stack>
-            ))}
-          </Stack>
-        </Box>
-      ) : null}
-      {!d.filing && d.status === 'check' && d.due ? (
-        <Inline>
-          <Button appearance="default" spacing="compact" isDisabled={busy} onClick={() => onFileOne(d)}>Create filing anyway</Button>
         </Inline>
       ) : null}
     </Stack>
   );
 }
 
+// ---------- what the report requires ----------
+
+function Deadline({ d }) {
+  if (!d.due) return null;
+  const left = d.due.daysLeft;
+  const words = left == null ? null : left < 0 ? `${plural(-left, 'day')} ago` : left === 0 ? 'Today' : `In ${plural(left, 'day')}`;
+  const tone = d.late || (left != null && left < 0) ? 'danger' : left != null && left <= 7 ? 'warning' : 'neutral';
+  return (
+    <Inline space="space.075" alignBlock="center">
+      <Text>{d.due.label.replace(/^by /, '')}</Text>
+      {words ? <Lozenge appearance={tone}>{words}</Lozenge> : null}
+    </Inline>
+  );
+}
+
+// One row per duty: what, when, and its filing. Why it applies and the rule's own words are one click away.
+function Duty({ d, busy, onFileOne }) {
+  const [showWhy, setShowWhy] = useState(false);
+  const [, name, detail] = d.title.match(/^(.*?)(?: \((.*)\))?$/) || [null, d.title, null];
+  const kind = detail ? detail[0].toUpperCase() + detail.slice(1) : null;
+  return (
+    <Box xcss={row}>
+      <Stack space="space.100">
+        <Inline spread="space-between" alignBlock="start" space="space.200">
+          <Stack space="space.025">
+            <Text weight="semibold">{name}</Text>
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              {kind ? <Text size="small" color="color.text.subtle">{kind}</Text> : null}
+              <TextAction size="small" onClick={() => setShowWhy(!showWhy)}>{showWhy ? 'Hide the rule' : 'Show the rule'}</TextAction>
+            </Inline>
+          </Stack>
+          <Stack space="space.050" alignInline="end">
+            <Deadline d={d} />
+            {d.filing ? <Link href={`/browse/${d.filing.key}`}>{d.filing.key}</Link>
+              : d.status === 'check' && d.due ? <Button spacing="compact" isDisabled={busy} onClick={() => onFileOne(d)}>Create anyway</Button>
+                : d.status === 'check' ? <Lozenge appearance="warning">Check</Lozenge>
+                  : d.status === 'note' ? <Lozenge>Note</Lozenge> : null}
+          </Stack>
+        </Inline>
+        {showWhy ? (
+          <Box xcss={ruleBox}>
+            <Stack space="space.100">
+              <List type="unordered">{d.reasons.map((r, i) => <ListItem key={`${d.id}-r${i}`}>{r}</ListItem>)}</List>
+              {d.copies.length ? <Text size="small" color="color.text.subtle">{d.copies.join(' ')}</Text> : null}
+              {d.quotes.map((q, i) => (
+                <Stack key={`${d.id}-q${i}`} space="space.050">
+                  <Text as="em">{q.text}</Text>
+                  <Inline space="space.100">
+                    <Text size="small" color="color.text.subtle">{q.cite}</Text>
+                    {q.url ? <Link href={q.url} openNewTab>Source</Link> : null}
+                  </Inline>
+                </Stack>
+              ))}
+            </Stack>
+          </Box>
+        ) : null}
+      </Stack>
+    </Box>
+  );
+}
+
 function Requires({ report, busy, onCreate, onFileOne }) {
   const [showNot, setShowNot] = useState(false);
-  const active = report.duties.filter((d) => d.status !== 'not-required');
-  const notRequired = report.duties.filter((d) => d.status === 'not-required');
-  const toFile = report.duties.filter((d) => d.status === 'required' && !d.filing);
+  const required = report.duties.filter((d) => d.status === 'required');
+  const maybe = report.duties.filter((d) => d.status === 'check' || d.status === 'note');
+  const not = report.duties.filter((d) => d.status === 'not-required');
+  const toFile = required.filter((d) => !d.filing);
+  const waiting = !report.vehicle && report.candidates.length > 0;
   return (
-    <Section
-      title="What this report requires"
-      aside={toFile.length ? <Button appearance="primary" isDisabled={busy} onClick={onCreate}>{`Create filings (${toFile.length})`}</Button> : null}
-    >
-      {!report.vehicle && report.candidates.length ? (
-        <Text size="small" color="color.text.subtle">Some duties depend on the vehicle's own record. Confirm the vehicle to settle them.</Text>
-      ) : null}
-      <Stack space="space.200">
-        {active.map((d) => <Duty key={d.id} d={d} busy={busy} onFileOne={onFileOne} />)}
-      </Stack>
-      {notRequired.length ? (
-        <Stack space="space.100">
-          <Inline>
-            <TextAction onClick={() => setShowNot(!showNot)}>
-              {showNot ? 'Hide what is not required' : `Not required (${notRequired.length}), and why`}
-            </TextAction>
-          </Inline>
-          {showNot ? (
-            <List type="unordered">
-              {notRequired.map((d) => <ListItem key={d.id}>{`${d.title}: ${d.reasons[0]}`}</ListItem>)}
-            </List>
-          ) : null}
+    <Stack space="space.200">
+      <Inline spread="space-between" alignBlock="center" space="space.200">
+        <Heading size="small" as="h3">{required.length ? `${plural(required.length, 'filing')} required` : 'No filings required'}</Heading>
+        {toFile.length ? <Button appearance={waiting ? 'default' : 'primary'} isDisabled={busy} onClick={onCreate}>{`Create filings (${toFile.length})`}</Button>
+          : required.length ? <Lozenge appearance="success">All created</Lozenge> : null}
+      </Inline>
+      {waiting ? <Text size="small" color="color.text.subtle">Confirm the vehicle to settle the rest.</Text> : null}
+      {required.length ? <Stack>{required.map((d) => <Duty key={d.id} d={d} busy={busy} onFileOne={onFileOne} />)}</Stack> : null}
+      {maybe.length ? (
+        <Stack>
+          <Heading size="xsmall" as="h4">To check</Heading>
+          {maybe.map((d) => <Duty key={d.id} d={d} busy={busy} onFileOne={onFileOne} />)}
         </Stack>
       ) : null}
-    </Section>
+      {not.length ? (
+        <Stack space="space.100">
+          <Inline><TextAction onClick={() => setShowNot(!showNot)}>{showNot ? 'Hide what is not required' : `Not required (${not.length})`}</TextAction></Inline>
+          {showNot ? <List type="unordered">{not.map((d) => <ListItem key={d.id}>{`${d.title}: ${d.reasons[0]}`}</ListItem>)}</List> : null}
+        </Stack>
+      ) : null}
+    </Stack>
   );
 }
 
@@ -340,54 +311,69 @@ function Reply({ report, busy, onSend }) {
   }, [report.reply.draft]);
   if (report.reply.sent) {
     return (
-      <Section title="Reply to reporter">
-        <SectionMessage appearance="success" title="Reply sent">
-          <Stack space="space.100">
-            <Text>{`Sent ${report.reply.sent.when} as a public reply, so the reporter got it by email.`}</Text>
-            {report.reply.sent.by ? (
-              <Inline space="space.075" alignBlock="center">
-                <Text size="small" color="color.text.subtle">By</Text>
-                <User accountId={report.reply.sent.by} />
-              </Inline>
-            ) : null}
-          </Stack>
-        </SectionMessage>
-      </Section>
+      <SectionMessage appearance="success" title="Reply sent">
+        <Inline space="space.075" alignBlock="center" shouldWrap>
+          <Text>{`Sent to the reporter on ${report.reply.sent.when}${report.reply.sent.by ? ' by' : ''}`}</Text>
+          {report.reply.sent.by ? <User accountId={report.reply.sent.by} /> : null}
+        </Inline>
+      </SectionMessage>
     );
   }
+  const early = !report.vehicle && report.candidates.length > 0;
   return (
-    <Section title="Reply to reporter">
-      <Text size="small" color="color.text.subtle">A draft from the confirmed facts only. Edit it, then send it as a normal reply.</Text>
+    <Stack space="space.150">
       <TextArea value={text} minimumRows={rowsFor(report.reply.draft)} resize="vertical" onChange={(e) => { setText(e.target.value); setEdited(true); }} />
-      {report.reply.basis.length ? (
-        <Text size="small" color="color.text.subtle">{`Based on: ${report.reply.basis.join('; ')}`}</Text>
-      ) : null}
+      {report.reply.basis.length ? <Text size="small" color="color.text.subtle">{`Based on: ${report.reply.basis.join('; ')}`}</Text> : null}
       <Inline space="space.100">
-        <Button appearance="primary" isDisabled={busy || text.trim().length < 20} onClick={() => onSend(text)}>Send reply</Button>
+        <Button appearance={early ? 'default' : 'primary'} isDisabled={busy || text.trim().length < 20} onClick={() => onSend(text)}>Send reply</Button>
         {edited ? <Button appearance="subtle" isDisabled={busy} onClick={() => { setText(report.reply.draft); setEdited(false); }}>Back to the draft</Button> : null}
       </Inline>
-    </Section>
+    </Stack>
   );
 }
 
-// ---------- history ----------
+// ---------- activity ----------
 
-function History({ items }) {
-  if (!items.length) return null;
+function Activity({ items }) {
+  if (!items.length) return <Text color="color.text.subtle">No activity yet.</Text>;
   return (
-    <Section title="History">
-      <Stack space="space.200">
-        {items.map((h, i) => (
-          <Stack key={`h${i}`} space="space.0">
-            <Text size="small">{h.text}</Text>
-            <Inline space="space.075" alignBlock="center" shouldWrap>
+    <Stack>
+      {items.map((h, i) => (
+        <Box key={`h${i}`} xcss={row}>
+          <Inline spread="space-between" alignBlock="center" space="space.200">
+            <Stack space="space.025">
+              <Text>{h.text}</Text>
               <Text size="small" color="color.text.subtlest">{h.when}</Text>
-              {h.by ? <User accountId={h.by} /> : null}
-            </Inline>
-          </Stack>
-        ))}
-      </Stack>
-    </Section>
+            </Stack>
+            {h.by ? <User accountId={h.by} /> : null}
+          </Inline>
+        </Box>
+      ))}
+    </Stack>
+  );
+}
+
+// ---------- the journey ----------
+
+const JOURNEY = [['report', 'Report'], ['vehicle', 'Vehicle'], ['filings', 'Filings'], ['reply', 'Reply']];
+
+/** Report read, vehicle settled, filings created, reply sent: what is done, and which is next. */
+function Journey({ report, onOpen }) {
+  const toFile = report.duties.some((d) => d.status === 'required' && !d.filing);
+  const vehicleSettled = Boolean(report.vehicle) || !report.candidates.length;
+  const done = { report: true, vehicle: vehicleSettled, filings: vehicleSettled && !toFile, reply: Boolean(report.reply.sent) };
+  return (
+    <ProgressTracker
+      label="Progress of this report"
+      spacing="cosy"
+      items={JOURNEY.map(([id, label]) => ({
+        id,
+        label,
+        percentageComplete: done[id] ? 100 : 0,
+        status: done[id] ? 'visited' : report.next?.step === id ? 'current' : 'unvisited',
+        onClick: () => onOpen(id),
+      }))}
+    />
   );
 }
 
@@ -399,7 +385,10 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [doing, setDoing] = useState(null); // the action in progress, so only its button spins
   const [confirm, setConfirm] = useState(null); // { kind, ... } for the confirmation modal
+  const [tab, setTab] = useState(null); // null: the tab of the next step
   const tries = useRef(0);
+  const showStep = useCallback((step) => setTab(step.tab), []);
+  const tour = useTour(TOUR, data?.state === 'ready', showStep);
 
   const load = useCallback(async () => {
     let res;
@@ -437,6 +426,7 @@ function App() {
         flag('That did not work', res.error, 'error');
       } else {
         setData(res);
+        if (name !== 'correct' && name !== 'readAgain') setTab(null);
         if (done) done(res);
       }
     } finally {
@@ -458,7 +448,7 @@ function App() {
   }
   if (!data) return <Inline space="space.100" alignBlock="center"><Spinner size="small" /><Text>Loading</Text></Inline>;
   if (data.state === 'no-desk') {
-    return <SectionMessage appearance="information" title="Yield is not set up yet"><Text>An admin creates the report desk from Apps &gt; Yield setup.</Text></SectionMessage>;
+    return <SectionMessage appearance="information" title="Yield is not set up yet"><Text>A Jira admin creates the report desk in Yield setup.</Text></SectionMessage>;
   }
   if (data.state === 'not-desk') {
     return <Text color="color.text.subtle">{`Yield reads reports in the ${data.projectKey} desk. This work item is in another project.`}</Text>;
@@ -473,7 +463,7 @@ function App() {
   }
   if (data.state === 'reading') {
     return tries.current < 30 ? (
-      <Inline space="space.100" alignBlock="center"><Spinner size="small" /><Text>Reading the report and checking the fleet records…</Text></Inline>
+      <Inline space="space.100" alignBlock="center"><Spinner size="small" /><Text>Reading the report…</Text></Inline>
     ) : (
       <SectionMessage appearance="warning" title="Not read yet">
         <Stack space="space.100">
@@ -486,49 +476,66 @@ function App() {
 
   const r = data.report;
   const toFile = r.duties.filter((d) => d.status === 'required' && !d.filing);
-  const stateLozenge = r.vehicle ? <Lozenge appearance="success">{`Vehicle ${r.vehicle.fleetId}`}</Lozenge>
-    : r.candidates.length ? <Lozenge appearance="information">Needs confirmation</Lozenge>
-      : <Lozenge appearance="neutral">No vehicle found</Lozenge>;
-  const readBy = r.readBy === 'model and rules' ? 'Read by the language model, checked by rules' : r.readBy === 'rules' ? 'Read by rules' : 'From the City 311 record';
+  const current = tab || (r.next?.step === 'filings' && !r.vehicle ? 'vehicle' : r.next?.step === 'reply' && !r.vehicle ? 'vehicle' : r.next?.step) || 'vehicle';
+  const open = r.duties.filter((d) => d.status === 'required').length;
 
   return (
-    <Stack space="space.300">
-      <Stack space="space.100">
+    <Stack space="space.200">
+      <Inline spread="space-between" alignBlock="center" space="space.200">
         <Inline space="space.100" alignBlock="center" shouldWrap>
-          {stateLozenge}
-          <Text size="small" color="color.text.subtle">{readBy}{r.modelNote ? ` (${r.modelNote})` : ''}</Text>
+          {r.next?.done ? <Lozenge appearance="success">Done</Lozenge> : <Lozenge appearance="information">Next</Lozenge>}
+          <Text weight="semibold">{r.next?.text}</Text>
         </Inline>
-        {r.next ? <Text weight="semibold" color={r.next.done ? 'color.text.success' : 'color.text'}>{r.next.text}</Text> : null}
-      </Stack>
+        <TourButton tour={tour} />
+      </Inline>
+      <Journey report={r} onOpen={setTab} />
+      <TourCard tour={tour} />
 
-      {/* The answer first: which vehicle, and what the report requires. Then the facts it rests on. */}
-      <Vehicle
-        report={r}
-        busy={busy}
-        onConfirm={(c) => setConfirm({ kind: 'confirm', c })}
-        onReject={(c) => run('reject', { eventId: c.eventId }, () => flag('Vehicle ruled out', `${c.fleetId} will not be suggested for this report. You can restore it.`, 'info'))}
-        onUnconfirm={() => run('unconfirm', {}, () => flag('Confirmation undone', 'The filings that depend on the vehicle are back to Check.', 'info'))}
-        onRestore={(eventId) => run('restore', { eventId })}
-      />
-
-      <Requires
-        report={r}
-        busy={busy}
-        onCreate={() => setConfirm({ kind: 'file', duties: toFile })}
-        onFileOne={(d) => setConfirm({ kind: 'file', duties: [d] })}
-      />
-
-      <Reporter
-        report={r}
-        busy={busy}
-        reading={doing === 'readAgain'}
-        onCorrect={(key, value) => run('correct', { key, value }, () => flag('Fact updated', 'The vehicle match and the duties were worked out again.', 'info'))}
-        onReadAgain={() => run('readAgain', {}, () => flag('Read again', 'The report was read again against the latest fleet records.', 'info'))}
-      />
-
-      <Reply report={r} busy={busy} onSend={(text) => setConfirm({ kind: 'send', text })} />
-
-      <History items={r.history} />
+      <Tabs id="yield-report" selected={TABS.indexOf(current)} onChange={(i) => setTab(TABS[i])}>
+        <TabList>
+          <Tab>Vehicle</Tab>
+          <Tab>{open ? `Filings (${open})` : 'Filings'}</Tab>
+          <Tab>Reply</Tab>
+          <Tab>Report</Tab>
+          <Tab>Activity</Tab>
+        </TabList>
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Vehicle
+              report={r}
+              busy={busy}
+              tour={tour}
+              onNext={() => setTab(r.next.step)}
+              onConfirm={(c) => setConfirm({ kind: 'confirm', c })}
+              onReject={(c) => run('reject', { eventId: c.eventId }, () => flag('Vehicle ruled out', `${c.fleetId} is no longer suggested for this report.`, 'info'))}
+              onUnconfirm={() => run('unconfirm', {}, () => flag('Confirmation undone', 'The filings that depend on the vehicle are open again.', 'info'))}
+              onRestore={(eventId) => run('restore', { eventId })}
+            />
+          </Box>
+        </TabPanel>
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Spot tour={tour} name="filings">
+              <Requires report={r} busy={busy} onCreate={() => setConfirm({ kind: 'file', duties: toFile })} onFileOne={(d) => setConfirm({ kind: 'file', duties: [d] })} />
+            </Spot>
+          </Box>
+        </TabPanel>
+        <TabPanel>
+          <Box xcss={tabBody}><Spot tour={tour} name="reply"><Reply report={r} busy={busy} onSend={(text) => setConfirm({ kind: 'send', text })} /></Spot></Box>
+        </TabPanel>
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Reporter
+              report={r}
+              busy={busy}
+              reading={doing === 'readAgain'}
+              onCorrect={(key, value) => run('correct', { key, value }, () => flag('Fact updated', 'The match and the filings are up to date.', 'info'))}
+              onReadAgain={() => run('readAgain', {}, () => flag('Report read again', 'The match and the filings are up to date.', 'info'))}
+            />
+          </Box>
+        </TabPanel>
+        <TabPanel><Box xcss={tabBody}><Activity items={r.history} /></Box></TabPanel>
+      </Tabs>
 
       <ModalTransition>
         {confirm?.kind === 'confirm' ? (
@@ -536,14 +543,13 @@ function App() {
             <ModalHeader><ModalTitle>{`Confirm ${confirm.c.fleetId}?`}</ModalTitle></ModalHeader>
             <ModalBody>
               <Stack space="space.100">
-                <Text>{`This records that ${r.issueKey} is about ${confirm.c.fleetId}. Yield then works out the duties from the vehicle's own record, and adds an internal note.`}</Text>
-                <EventLine e={confirm.c.event} />
-                <Text size="small" color="color.text.subtle">You can undo this later.</Text>
+                <Text>{`Links ${confirm.c.fleetId} to ${r.issueKey}, works out the required filings and adds an internal note.`}</Text>
+                <Text color="color.text.subtle">{[confirm.c.event?.typeText, confirm.c.event?.when, confirm.c.event?.lengthText].filter(Boolean).join(' · ')}</Text>
               </Stack>
             </ModalBody>
             <ModalFooter>
               <Button appearance="subtle" onClick={() => setConfirm(null)}>Cancel</Button>
-              <LoadingButton appearance="primary" isLoading={busy} onClick={() => run('confirm', { eventId: confirm.c.eventId }, () => flag(`${confirm.c.fleetId} confirmed`, 'The duties now use the vehicle record.'))}>Confirm vehicle</LoadingButton>
+              <LoadingButton appearance="primary" isLoading={busy} onClick={() => run('confirm', { eventId: confirm.c.eventId }, () => flag(`${confirm.c.fleetId} confirmed`, 'Required filings are up to date.'))}>Confirm vehicle</LoadingButton>
             </ModalFooter>
           </Modal>
         ) : null}
@@ -552,7 +558,7 @@ function App() {
             <ModalHeader><ModalTitle>{`Create ${confirm.duties.length} filing${confirm.duties.length === 1 ? '' : 's'}?`}</ModalTitle></ModalHeader>
             <ModalBody>
               <Stack space="space.100">
-                <Text>{`Each becomes a sub-task of ${r.issueKey} with its due date and the rule quoted. Where the regulator has a template, the prepared row is attached as CSV. A person still checks and submits each one.`}</Text>
+                <Text>{`Each becomes a sub-task of ${r.issueKey} with its due date, the rule and the prepared CSV row.`}</Text>
                 <List type="unordered">
                   {confirm.duties.map((d) => <ListItem key={d.id}>{`${d.title}${d.due ? `, ${d.due.label}` : ''}`}</ListItem>)}
                 </List>
@@ -568,7 +574,7 @@ function App() {
           <Modal onClose={() => setConfirm(null)}>
             <ModalHeader><ModalTitle>Send this reply?</ModalTitle></ModalHeader>
             <ModalBody>
-              <Text>The reporter gets it by email and sees it on their request in the portal. It is sent as you, as a normal reply.</Text>
+              <Text>The reporter gets it by email and on the portal, from you.</Text>
             </ModalBody>
             <ModalFooter>
               <Button appearance="subtle" onClick={() => setConfirm(null)}>Cancel</Button>

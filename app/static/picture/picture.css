@@ -1,0 +1,63 @@
+/* Colours come from the Atlassian theme tokens. The fallbacks are the light theme's values, used
+   until the theme has loaded. */
+html, body { margin: 0; padding: 0; background: transparent; }
+body { font-family: var(--ds-font-family-body, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif); font-size: 12px; overflow: hidden; }
+#picture { width: 100%; }
+svg { display: block; }
+text { fill: var(--ds-text, #292A2E); font-size: 12px; }
+
+.land { fill: var(--ds-surface-sunken, #F8F8F8); }
+.road, .road-edge { fill: none; stroke-linecap: round; }
+.road-edge { stroke: var(--ds-border, rgba(11, 18, 14, 0.14)); }
+.road { stroke: var(--ds-surface, #FFFFFF); }
+.map-border { fill: none; stroke: var(--ds-border, rgba(11, 18, 14, 0.14)); }
+.street-name { fill: var(--ds-text-subtlest, #6B6E76); font-size: 11px; paint-order: stroke; stroke: var(--ds-surface, #FFFFFF); stroke-width: 3px; stroke-linejoin: round; }
+.credit { fill: var(--ds-text-subtlest, #6B6E76); font-size: 10px; }
+.scale path { fill: none; stroke: var(--ds-text-subtle, #505258); }
+.scale text { fill: var(--ds-text-subtle, #505258); font-size: 11px; }
+
+.searched { fill: none; stroke: var(--ds-border-discovery, #AF59E1); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.precision { fill: var(--ds-background-discovery-bold, #964AC0); fill-opacity: 0.12; }
+.place { fill: var(--ds-background-discovery-bold, #964AC0); stroke: var(--ds-surface, #FFFFFF); stroke-width: 2; }
+
+.chip rect { fill: var(--ds-surface-overlay, #FFFFFF); stroke: var(--ds-border, rgba(11, 18, 14, 0.14)); }
+.chip text { font-weight: 600; }
+.chip.is-place text { fill: var(--ds-text-discovery, #803FA5); }
+.chip.is-best text { fill: var(--ds-text-information, #1558BC); }
+.chip.is-confirmed text { fill: var(--ds-text-success, #4C6B1F); }
+.chip.is-other text { fill: var(--ds-text-subtle, #505258); font-weight: 500; }
+
+.vehicle, .lane { cursor: pointer; }
+.vehicle:focus { outline: none; }
+.vehicle .ring { fill: none; stroke: none; stroke-width: 2; }
+.vehicle.is-selected .ring, .vehicle:focus-visible .ring { stroke: var(--ds-border-focused, #4688EC); }
+.vehicle .dot { stroke: var(--ds-surface, #FFFFFF); stroke-width: 2; }
+.vehicle .car { fill: var(--ds-text-inverse, #FFFFFF); fill-rule: evenodd; }
+.is-best .dot, .is-best .bar { fill: var(--ds-background-information-bold, #1868DB); }
+.is-confirmed .dot, .is-confirmed .bar { fill: var(--ds-background-success-bold, #5B7F24); }
+.is-other .dot, .is-other .bar { fill: var(--ds-icon-subtlest, #8C8F97); }
+
+.tick { stroke: var(--ds-border, rgba(11, 18, 14, 0.14)); fill: none; }
+.tick-label { fill: var(--ds-text-subtlest, #6B6E76); font-size: 11px; }
+.said-band { fill: var(--ds-background-discovery-bold, #964AC0); fill-opacity: 0.08; }
+.said { fill: var(--ds-background-discovery-bold, #964AC0); fill-opacity: 0.55; }
+.lane .hit { fill: transparent; }
+.lane:hover .hit { fill: var(--ds-background-neutral-subtle-hovered, rgba(5, 21, 36, 0.06)); }
+.lane-name { font-size: 12px; font-weight: 500; }
+.is-other .lane-name { fill: var(--ds-text-subtle, #505258); font-weight: 400; }
+.lane.is-selected .lane-name { font-weight: 700; }
+.lane-time { fill: var(--ds-text-subtle, #505258); font-size: 11px; }
+
+.axis { stroke: var(--ds-border-bold, #7D818A); fill: none; }
+.today { fill: var(--ds-icon, #292A2E); }
+.is-today { fill: var(--ds-text, #292A2E); font-weight: 600; }
+.stem { stroke: var(--ds-border-bold, #7D818A); fill: none; }
+.card { fill: var(--ds-surface-raised, #FFFFFF); stroke: var(--ds-border, rgba(11, 18, 14, 0.14)); }
+.date { font-weight: 600; font-size: 13px; }
+.left, .line { fill: var(--ds-text-subtle, #505258); }
+.is-late .dot, .is-late .stripe { fill: var(--ds-background-danger-bold, #C9372C); }
+.is-late .left { fill: var(--ds-text-danger, #AE2E24); font-weight: 600; }
+.is-soon .dot, .is-soon .stripe { fill: var(--ds-icon-warning, #E06C00); }
+.is-soon .left { fill: var(--ds-text-warning, #9E4C00); font-weight: 600; }
+.is-open .dot, .is-open .stripe { fill: var(--ds-background-information-bold, #1868DB); }
+.deadline .dot { stroke: var(--ds-surface, #FFFFFF); stroke-width: 2; }

@@ -359,3 +359,24 @@ export function fireStation(number) {
 export function fireStations() {
   return Object.entries(gazetteer.fireStations).map(([number, s]) => ({ number: Number(number), ...s }));
 }
+
+/**
+ * The streets within a box around a point, for drawing: [name, x1, y1, x2, y2] in whole metres
+ * east and north of the point.
+ */
+export function streetsNear(point, halfWidth, halfHeight) {
+  const kx = 111320 * Math.cos((point[1] * Math.PI) / 180);
+  const ky = 110540;
+  const out = [];
+  for (const [key, segments] of Object.entries(gazetteer.segments)) {
+    for (const s of segments) {
+      const x1 = (s[2] - point[0]) * kx;
+      const y1 = (s[3] - point[1]) * ky;
+      const x2 = (s[4] - point[0]) * kx;
+      const y2 = (s[5] - point[1]) * ky;
+      if (Math.min(x1, x2) > halfWidth || Math.max(x1, x2) < -halfWidth || Math.min(y1, y2) > halfHeight || Math.max(y1, y2) < -halfHeight) continue;
+      out.push([streetName(key), Math.round(x1), Math.round(y1), Math.round(x2), Math.round(y2)]);
+    }
+  }
+  return out;
+}

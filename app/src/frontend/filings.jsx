@@ -1,28 +1,25 @@
-// Filings (a page in the service project's queues): every open filing by deadline, the regulator
-// files they add up to, and the record of what a person submitted. Yield never files anything.
-import React, { useEffect, useState } from 'react';
+// Filings (a page in the service project's queues): what is due and when, how much of each
+// regulator's row is filled, the files to upload, and the record of what a person submitted.
+import React, { useEffect, useMemo, useState } from 'react';
 import ForgeReconciler, {
   Box, Stack, Inline, Heading, Text, Lozenge, Button, LoadingButton, SectionMessage, Spinner, Textfield, Label, Link,
-  DynamicTable, EmptyState, FileCard, Toggle, Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, LinkButton, xcss,
-  useProductContext,
+  DynamicTable, EmptyState, FileCard, Toggle, Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, LinkButton,
+  ProgressBar, Tabs, TabList, Tab, TabPanel, xcss, useProductContext,
 } from '@forge/react';
-import { invoke, showFlag } from '@forge/bridge';
+import { invoke } from '@forge/bridge';
 import { deskFilingsHref } from '../lib/links.js';
+import { DEADLINES_HEIGHT } from '../frame/draw.js';
+import { card, Columns, flag, plural, useTour, TourCard, TourButton, Spot, Picture } from './kit.jsx';
 
-const card = xcss({
-  padding: 'space.200',
-  borderRadius: 'radius.medium',
-  borderWidth: 'border.width',
-  borderStyle: 'solid',
-  borderColor: 'color.border',
-  backgroundColor: 'elevation.surface',
-});
+const tabBody = xcss({ paddingBlockStart: 'space.200', width: '100%' });
+const bar = xcss({ width: '120px' });
 
-const fileBox = xcss({ width: '320px' });
-
-function flag(title, description, type = 'success') {
-  showFlag({ id: `yield-filings-${Date.now()}`, title, description, type, isAutoDismiss: true });
-}
+const TOUR = [
+  { tab: 0, spot: 'deadlines', title: 'See what is due', text: 'Every filing created from a report, on its regulator\'s deadline.' },
+  { tab: 0, spot: 'table', title: 'Finish the row', text: 'Review row shows every column and where its value came from. Fill the ones only a person can answer.' },
+  { tab: 2, spot: 'files', title: 'Download the file', text: 'Rows are grouped into the file each regulator accepts, with its own headers and file name.' },
+  { tab: 0, spot: 'table', title: 'Record the submission', text: 'After you submit on the regulator\'s portal, record its reference here to close the filing.' },
+];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -49,29 +46,86 @@ const yesNoColumn = (c) => c.choices || (/\(Yes\/No\)/.test(c.column) ? ['Yes', 
 
 // Filings with no regulator template to fill: what the person does instead.
 const NO_TEMPLATE = {
-  'nhtsa-5day': "On NHTSA's web form",
-  'nhtsa-monthly': "On NHTSA's web form",
-  'dmv-collision': 'The NHTSA report, sent to the DMV',
+  'nhtsa-5day': 'NHTSA web form',
+  'nhtsa-monthly': 'NHTSA web form',
+  'dmv-collision': 'Copy of the NHTSA report',
 };
+
+/** "DMV vehicle immobilization (quarterly report row)" -> its name, and the part in brackets. */
+function splitTitle(title) {
+  const m = String(title).match(/^(.*?)(?: \((.*)\))?$/);
+  return { name: m?.[1] || title, detail: m?.[2] ? m[2][0].toUpperCase() + m[2].slice(1) : null };
+}
+
+const leftText = (left) => (left == null ? '' : left < 0 ? `${plural(-left, 'day')} ago` : left === 0 ? 'Today' : `In ${plural(left, 'day')}`);
+
+/** One group per date, for the timeline. */
+function deadlineGroups(filings) {
+  const byDate = new Map();
+  for (const f of filings) {
+    if (!f.due?.date) continue;
+    if (!byDate.has(f.due.date)) byDate.set(f.due.date, { date: f.due.date, left: f.daysLeft, regulators: new Map() });
+    const r = byDate.get(f.due.date).regulators;
+    const reg = f.regulator.replace('California ', '');
+    r.set(reg, (r.get(reg) || 0) + 1);
+  }
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6).map((g) => ({
+    date: g.date,
+    label: shortDate(g.date).replace(/ \d{4}$/, ''),
+    leftText: leftText(g.left),
+    lines: [...g.regulators.entries()].map(([reg, count]) => `${reg}: ${plural(count, 'filing')}`),
+    tone: g.left < 0 ? 'late' : g.left <= 7 ? 'soon' : 'open',
+  }));
+}
+
+/** Today on the desk's calendar, worked back from a due date and the days left to it. */
+function todayFrom(filings) {
+  const f = filings.find((x) => x.due?.date && x.daysLeft != null);
+  const t = f ? Date.parse(`${f.due.date}T00:00:00Z`) - f.daysLeft * 86400000 : Date.now();
+  return new Date(t).toISOString().slice(0, 10);
+}
 
 function DueCell({ f }) {
   if (!f.due) return <Text color="color.text.subtle">No fixed date</Text>;
   const left = f.daysLeft ?? null; // counted on the server, in the desk's time zone
-  const urgent = left != null && left <= 7 && !f.done;
-  const when = left == null ? '' : left < 0 ? `${-left} days ago` : left === 0 ? 'today' : `in ${left} day${left === 1 ? '' : 's'}`;
   return (
-    <Stack space="space.0">
-      <Text color={urgent ? 'color.text.danger' : 'color.text'}>{shortDate(f.due.date)}</Text>
-      <Text size="small" color="color.text.subtle">{when}</Text>
+    <Stack space="space.025" alignInline="start">
+      <Text>{shortDate(f.due.date)}</Text>
+      {f.done || left == null ? null : left <= 7 ? <Lozenge appearance={left < 0 ? 'danger' : 'warning'}>{leftText(left)}</Lozenge> : <Text size="small" color="color.text.subtle">{leftText(left)}</Text>}
     </Stack>
   );
 }
 
+function RowCell({ f }) {
+  if (!f.template) return <Text size="small" color="color.text.subtle">{NO_TEMPLATE[f.dutyId] || "Regulator's form"}</Text>;
+  const filled = f.cells - f.openCells;
+  return (
+    <Stack space="space.075">
+      <Text size="small">{f.openCells ? `${f.openCells} of ${f.cells} to fill` : 'Complete'}</Text>
+      <Box xcss={bar}><ProgressBar ariaLabel={`${filled} of ${f.cells} columns filled`} value={f.cells ? filled / f.cells : 0} appearance={f.openCells ? 'default' : 'success'} /></Box>
+    </Stack>
+  );
+}
+
+function Figure({ label, value, note, tone }) {
+  return (
+    <Box xcss={card}>
+      <Stack space="space.025">
+        <Text size="small" color="color.text.subtle">{label}</Text>
+        <Inline space="space.100" alignBlock="baseline" shouldWrap>
+          <Heading size="medium" as="h3">{value}</Heading>
+          {note ? <Text size="small" color={tone || 'color.text.subtle'}>{note}</Text> : null}
+        </Inline>
+      </Stack>
+    </Box>
+  );
+}
+
 function sourceText(c) {
-  if (c.state === 'needs-person') return c.note || 'A person fills this';
+  if (c.state === 'needs-person') return c.note || 'To fill';
   if (c.state === 'not-applicable') return c.note || 'Not applicable';
   if (c.from === 'Entered by a person') {
-    const was = c.original?.value ? `Yield prepared "${c.original.value}"` : null;
+    const was = c.original?.value ? `Prepared value: "${c.original.value}"` : null;
     return ['Entered by a person', was].filter(Boolean).join(' · ');
   }
   return [FROM_WORDS[c.from] || c.from, c.note].filter(Boolean).join(' · ');
@@ -91,7 +145,7 @@ function RowReview({ filingKey, onClose, onSaved }) {
     const res = await invoke('saveCells', { key: filingKey, values });
     setBusy(false);
     if (res?.error) { flag('Not saved', res.error, 'error'); return; }
-    flag('Row saved', `${res.filing.changed.length} column${res.filing.changed.length === 1 ? '' : 's'} updated; the CSV on ${filingKey} was replaced.`);
+    flag('Row saved', `${res.filing.changed.length} column${res.filing.changed.length === 1 ? '' : 's'} updated; the CSV on ${filingKey} is up to date.`);
     onSaved();
   };
   return (
@@ -102,15 +156,15 @@ function RowReview({ filingKey, onClose, onSaved }) {
         {!filing && !error ? <Spinner /> : null}
         {filing?.row ? (
           <Stack space="space.100">
-            <Text>{`Every column of the ${filing.fileName} row, with where its value came from. Fill the columns only a person can answer; Yield never guesses them.`}</Text>
-            {filing.done ? <SectionMessage appearance="information"><Text>{`${filingKey} is done, so this row is what was submitted. To change it, reopen ${filingKey} in Jira first.`}</Text></SectionMessage> : (
+            <Text size="small" color="color.text.subtle">{filing.fileName}</Text>
+            {filing.done ? <SectionMessage appearance="information"><Text>{`This row was submitted. Reopen ${filingKey} to change it.`}</Text></SectionMessage> : (
               <Inline space="space.050" alignBlock="center">
                 <Toggle id="edit-all" isChecked={editAll} onChange={() => setEditAll(!editAll)} />
-                <Label labelFor="edit-all">Also edit the values Yield prepared</Label>
+                <Label labelFor="edit-all">Edit prepared values</Label>
               </Inline>
             )}
             <DynamicTable
-              head={{ cells: [{ key: 'c', content: 'Column', width: 30 }, { key: 'v', content: 'Value', width: 35 }, { key: 'f', content: 'Where it came from', width: 35 }] }}
+              head={{ cells: [{ key: 'c', content: 'Column', width: 30 }, { key: 'v', content: 'Value', width: 35 }, { key: 'f', content: 'Source', width: 35 }] }}
               rows={filing.row.map((c, i) => {
                 const choices = yesNoColumn(c);
                 const editable = !filing.done && (editAll || c.state === 'needs-person' || c.from === 'Entered by a person' || c.column in values);
@@ -139,7 +193,7 @@ function RowReview({ filingKey, onClose, onSaved }) {
             />
           </Stack>
         ) : null}
-        {filing && !filing.row ? <Text>This filing is made on the regulator's own form or portal; there is no template row.</Text> : null}
+        {filing && !filing.row ? <Text>This filing is made on the regulator's own form.</Text> : null}
       </ModalBody>
       <ModalFooter>
         <Button appearance="subtle" onClick={onClose}>Close</Button>
@@ -165,8 +219,8 @@ function SubmitModal({ f, onClose, onDone }) {
       <ModalHeader><ModalTitle>{`Record the ${f.regulator} submission`}</ModalTitle></ModalHeader>
       <ModalBody>
         <Stack space="space.100">
-          <Text>{`Submit ${f.title} on the ${f.regulator}'s own portal first. Then enter the reference it gave you. This closes ${f.key} and notes the reference on it.`}</Text>
-          {f.openCells ? <SectionMessage appearance="warning"><Text>{`${f.openCells} column${f.openCells === 1 ? '' : 's'} of the row still need a person. Check the row before you submit.`}</Text></SectionMessage> : null}
+          <Text>{`Enter the reference from the ${f.regulator} portal. This closes ${f.key}.`}</Text>
+          {f.openCells ? <SectionMessage appearance="warning"><Text>{`${plural(f.openCells, 'column')} of the row still to fill.`}</Text></SectionMessage> : null}
           <Label labelFor="ref">Regulator's reference</Label>
           <Textfield id="ref" value={ref} onChange={(e) => setRef(e.target.value)} />
         </Stack>
@@ -183,16 +237,17 @@ function App() {
   const context = useProductContext();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const [includeDone, setIncludeDone] = useState(false);
+  const [tab, setTab] = useState(0);
+  const [submitted, setSubmitted] = useState(null);
   const [review, setReview] = useState(null);
   const [submit, setSubmit] = useState(null);
 
   const [retrying, setRetrying] = useState(false);
 
-  const load = async (done = includeDone) => {
+  const load = async () => {
     let res;
     try {
-      res = await invoke('listFilings', { includeDone: done });
+      res = await invoke('listFilings', { includeDone: false });
     } catch (e) {
       setError('Yield did not answer in time. Try again in a moment.');
       return;
@@ -201,7 +256,14 @@ function App() {
     setError(null);
     setData(res);
   };
+  const loadSubmitted = async () => {
+    const res = await invoke('listFilings', { includeDone: true }).catch(() => null);
+    setSubmitted((res?.filings || []).filter((f) => f.done));
+  };
   useEffect(() => { load(); }, []);
+  const open = (i) => { setTab(i); if (i === 1) loadSubmitted(); };
+  const tour = useTour(TOUR, Boolean(data?.projectKey && !data.elsewhere), (step) => setTab(step.tab));
+  const picture = useMemo(() => (data?.filings?.length ? { kind: 'deadlines', data: { today: todayFrom(data.filings), groups: deadlineGroups(data.filings) } } : null), [data]);
 
   const retry = async () => {
     setRetrying(true);
@@ -219,120 +281,143 @@ function App() {
     );
   }
   if (!data) return <Inline space="space.100" alignBlock="center"><Spinner size="small" /><Text>Loading filings</Text></Inline>;
-  if (!data.projectKey) return <EmptyState header="Yield is not set up yet" description="An admin creates the report desk from Apps > Yield setup." />;
+  if (!data.projectKey) return <EmptyState header="Yield is not set up yet" description="A Jira admin creates the report desk in Yield setup." />;
   if (data.elsewhere) {
     return (
       <EmptyState
         header={`Filings are in the ${data.projectKey} desk`}
-        description={`Yield prepares filings from the reports in ${data.projectKey}. ${data.elsewhere} is another service project, so it has none.`}
+        description={`${data.elsewhere} has no vehicle reports.`}
         primaryAction={<LinkButton appearance="primary" href={deskFilingsHref(context?.extension?.location, data.elsewhere, data.projectKey)}>{`Open ${data.projectKey} filings`}</LinkButton>}
       />
     );
   }
 
-  const rows = data.filings.map((f) => ({
-    key: f.key,
-    cells: [
-      { key: f.due?.date || '9999', content: <DueCell f={f} /> },
-      {
-        key: f.title,
-        content: (
-          <Stack space="space.050">
-            <Text weight="semibold">{f.title}</Text>
-            <Inline space="space.100" alignBlock="center" shouldWrap>
-              <Link href={`/browse/${f.key}`}>{f.key}</Link>
-              {f.late ? <Lozenge appearance="danger">Late on arrival</Lozenge> : null}
-              {f.done ? <Lozenge appearance="success">{f.submitted ? `Submitted · ${f.submitted.reference}` : 'Done'}</Lozenge> : null}
-              {f.synthetic ? <Lozenge appearance="discovery">Synthetic data</Lozenge> : null}
+  const rowOf = (f) => {
+    const t = splitTitle(f.title);
+    return {
+      key: f.key,
+      cells: [
+        { key: f.due?.date || '9999', content: <DueCell f={f} /> },
+        {
+          key: f.title,
+          content: (
+            <Stack space="space.025">
+              <Text weight="semibold">{t.name}</Text>
+              <Inline space="space.100" alignBlock="center" shouldWrap>
+                <Link href={`/browse/${f.key}`}>{f.key}</Link>
+                {t.detail ? <Text size="small" color="color.text.subtle">{t.detail}</Text> : null}
+                {f.late && !f.done ? <Lozenge appearance="danger">Late on arrival</Lozenge> : null}
+              </Inline>
+            </Stack>
+          ),
+        },
+        { key: f.regulator, content: <Text>{f.regulator}</Text> },
+        { key: f.parent || '', content: <Stack space="space.025"><Link href={`/browse/${f.parent}`}>{f.parent}</Link>{f.fleetId ? <Text size="small" color="color.text.subtle">{f.fleetId}</Text> : null}</Stack> },
+        { key: String(f.openCells), content: f.done ? <Lozenge appearance="success">{f.submitted ? f.submitted.reference : 'Done'}</Lozenge> : <RowCell f={f} /> },
+        {
+          key: 'actions',
+          content: (
+            <Inline space="space.050" alignInline="end">
+              {f.template ? <Button spacing="compact" appearance={f.openCells && !f.done ? 'primary' : 'default'} onClick={() => setReview(f.key)}>Review row</Button> : null}
+              {!f.done ? <Button spacing="compact" onClick={() => setSubmit(f)}>Record submission</Button> : null}
             </Inline>
-          </Stack>
-        ),
-      },
-      { key: f.regulator, content: <Text>{f.regulator}</Text> },
-      { key: f.parent || '', content: <Stack space="space.0"><Link href={`/browse/${f.parent}`}>{f.parent}</Link>{f.fleetId ? <Text size="small" color="color.text.subtle">{f.fleetId}</Text> : null}</Stack> },
-      {
-        key: String(f.openCells),
-        content: f.template
-          ? (f.openCells ? <Lozenge appearance="warning">{`${f.openCells} to fill`}</Lozenge> : <Lozenge appearance="success">Complete</Lozenge>)
-          : <Text size="small" color="color.text.subtle">{NO_TEMPLATE[f.dutyId] || 'Prepared by a person'}</Text>,
-      },
-      {
-        key: 'actions',
-        content: (
-          <Inline space="space.050">
-            {f.template ? <Button spacing="compact" appearance={f.openCells && !f.done ? 'primary' : 'default'} onClick={() => setReview(f.key)}>Review row</Button> : null}
-            {!f.done ? <Button spacing="compact" appearance={f.openCells ? 'default' : 'primary'} onClick={() => setSubmit(f)}>Record submission</Button> : null}
-          </Inline>
-        ),
-      },
-    ],
-  }));
+          ),
+        },
+      ],
+    };
+  };
+  const table = (filings, last) => (
+    <DynamicTable
+      head={{
+        cells: [
+          { key: 'due', content: 'Due', isSortable: true, width: 12 },
+          { key: 'filing', content: 'Filing', isSortable: true, width: 30 },
+          { key: 'reg', content: 'Regulator', isSortable: true, width: 13 },
+          { key: 'report', content: 'Report', width: 10 },
+          { key: 'row', content: last, width: 13 },
+          { key: 'act', content: '', width: 22 },
+        ],
+      }}
+      rows={filings.map(rowOf)}
+      rowsPerPage={20}
+    />
+  );
+  const list = data.filings;
+  const next = list.find((f) => f.due);
+  const toFill = list.reduce((sum, f) => sum + f.openCells, 0);
+  const overdue = list.filter((f) => f.late || f.daysLeft < 0).length;
 
   return (
-    <Stack space="space.300">
-      <Stack space="space.100">
-        <Text>Regulatory filings prepared from reports, soonest deadline first. A person checks each row, submits it on the regulator's portal and records the reference here. Yield never files anything itself.</Text>
-      </Stack>
+    <Stack space="space.250">
+      <Inline spread="space-between" alignBlock="center">
+        <Text color="color.text.subtle">Regulatory filings created from vehicle reports</Text>
+        <TourButton tour={tour} />
+      </Inline>
+      <TourCard tour={tour} />
+      {list.length ? (
+        <Spot tour={tour} name="deadlines">
+          <Stack space="space.200">
+            <Columns>
+              <Figure label="Open filings" value={String(list.length)} />
+              <Figure label="Next deadline" value={next ? shortDate(next.due.date).replace(/ \d{4}$/, '') : 'None'} note={next ? leftText(next.daysLeft) : null} tone={next?.daysLeft <= 7 ? 'color.text.warning' : undefined} />
+              <Figure label="Columns to fill" value={String(toFill)} />
+              <Figure label="Late" value={String(overdue)} tone="color.text.danger" />
+            </Columns>
+            {picture.data.groups.length ? <Picture picture={picture} height={DEADLINES_HEIGHT} /> : null}
+          </Stack>
+        </Spot>
+      ) : null}
 
-      <Box xcss={card}>
-        <Stack space="space.150">
-          <Heading size="small" as="h2">Regulator files</Heading>
-          <Text size="small" color="color.text.subtle">The files to upload to each regulator, built from the rows below: one per quarter for the quarterly reports and one per notice. Each uses the regulator's own column headers and file name.</Text>
-          {data.packages.length ? (
-            <Stack space="space.100">
-              {data.packages.map((p) => (
-                <Inline key={p.id} space="space.200" alignBlock="center" shouldWrap>
-                  <Box xcss={fileBox}>
-                    <FileCard
-                      fileName={p.fileName}
-                      fileType="text/csv"
-                      onDownload={async () => {
-                        const res = await invoke('exportPackage', { packageId: p.id });
-                        if (res?.error) { flag('Export failed', res.error, 'error'); return undefined; }
-                        flag(`Downloaded ${res.fileName}`, `${res.rows} row${res.rows === 1 ? '' : 's'}${res.openCells ? `; ${res.openCells} cells still need a person` : ''}.`, res.openCells ? 'warning' : 'success');
-                        return new Blob([res.csv], { type: 'text/csv' });
-                      }}
-                    />
-                  </Box>
-                  <Stack space="space.0">
-                    <Text weight="medium">{`${p.name}, ${p.label}`}</Text>
-                    <Text size="small" color="color.text.subtle">{[`${p.filings.length} filing${p.filings.length === 1 ? '' : 's'}`, p.due?.label].filter(Boolean).join(' · ')}</Text>
-                    <Text size="small" color={p.openCells ? 'color.text.warning' : 'color.text.subtle'}>{p.openCells ? `${p.openCells} cell${p.openCells === 1 ? '' : 's'} still need a person` : 'Every cell filled'}</Text>
-                  </Stack>
-                </Inline>
-              ))}
-            </Stack>
-          ) : <Text color="color.text.subtle">No template rows yet.</Text>}
-        </Stack>
-      </Box>
-
-      <Stack space="space.100">
-        <Inline spread="space-between" alignBlock="center">
-          <Heading size="small" as="h2">{includeDone ? 'All filings' : 'Open filings'}</Heading>
-          <Inline space="space.050" alignBlock="center">
-            <Label labelFor="done">Show submitted</Label>
-            <Toggle id="done" isChecked={includeDone} onChange={() => { const v = !includeDone; setIncludeDone(v); load(v); }} />
-          </Inline>
-        </Inline>
-        {rows.length ? (
-          <DynamicTable
-            head={{
-              cells: [
-                { key: 'due', content: 'Due', isSortable: true, width: 12 },
-                { key: 'filing', content: 'Filing', isSortable: true, width: 34 },
-                { key: 'reg', content: 'Regulator', isSortable: true, width: 10 },
-                { key: 'report', content: 'Report', width: 12 },
-                { key: 'row', content: 'Row', width: 12 },
-                { key: 'act', content: '', width: 20 },
-              ],
-            }}
-            rows={rows}
-            rowsPerPage={20}
-          />
-        ) : (
-          <EmptyState header="No open filings" description="Filings appear here when someone creates them from a report's panel." />
-        )}
-      </Stack>
+      <Tabs id="yield-filings" selected={tab} onChange={open}>
+        <TabList>
+          <Tab>{`Open (${list.length})`}</Tab>
+          <Tab>Submitted</Tab>
+          <Tab>{`Regulator files (${data.packages.length})`}</Tab>
+        </TabList>
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Spot tour={tour} name="table">
+              {list.length ? table(list, 'Row') : <EmptyState header="No open filings" description="Create filings from a vehicle report and they appear here by deadline." primaryAction={<LinkButton appearance="primary" href={`/jira/servicedesk/projects/${data.projectKey}/queues`}>View reports</LinkButton>} />}
+            </Spot>
+          </Box>
+        </TabPanel>
+        <TabPanel>
+          <Box xcss={tabBody}>
+            {submitted === null ? <Spinner /> : submitted.length ? table(submitted, 'Reference') : <EmptyState header="Nothing submitted yet" description="Filings move here when their submission is recorded." />}
+          </Box>
+        </TabPanel>
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Spot tour={tour} name="files">
+              {data.packages.length ? (
+                <Columns per={3} space="space.200">
+                  {data.packages.map((p) => (
+                    <Box key={p.id} xcss={card}>
+                      <Stack space="space.150">
+                        <Inline spread="space-between" alignBlock="center" space="space.100">
+                          <Text weight="semibold">{p.name}</Text>
+                          {p.openCells ? <Lozenge appearance="warning">{`${p.openCells} to fill`}</Lozenge> : <Lozenge appearance="success">Ready</Lozenge>}
+                        </Inline>
+                        <Text size="small" color="color.text.subtle">{[p.label, plural(p.filings.length, 'filing'), p.due?.label ? `due ${p.due.label}` : null].filter(Boolean).join(' · ')}</Text>
+                        <FileCard
+                          fileName={p.fileName}
+                          fileType="text/csv"
+                          onDownload={async () => {
+                            const res = await invoke('exportPackage', { packageId: p.id });
+                            if (res?.error) { flag('Export failed', res.error, 'error'); return undefined; }
+                            flag(`Downloaded ${res.fileName}`, `${plural(res.rows, 'row')}${res.openCells ? `, ${plural(res.openCells, 'column')} still to fill` : ''}.`, res.openCells ? 'warning' : 'success');
+                            return new Blob([res.csv], { type: 'text/csv' });
+                          }}
+                        />
+                      </Stack>
+                    </Box>
+                  ))}
+                </Columns>
+              ) : <EmptyState header="No files yet" description="Each regulator's file is built from the open filings." />}
+            </Spot>
+          </Box>
+        </TabPanel>
+      </Tabs>
 
       <ModalTransition>
         {review ? <RowReview filingKey={review} onClose={() => setReview(null)} onSaved={() => { setReview(null); load(); }} /> : null}

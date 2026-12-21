@@ -1,25 +1,26 @@
-// Yield setup (Jira admin page): create the report desk, load the demo fleet, raise sample reports.
-// Every step says what it creates, and can be run again safely.
+// Yield setup (Jira admin page): create the report desk, load the fleet, raise a first report.
+// Every step can be run again safely.
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, Stack, Inline, Heading, Text, Lozenge, Button, LoadingButton, SectionMessage, Spinner, Textfield, Label, Link,
-  DynamicTable, List, ListItem, HelperMessage, xcss,
+  Box, Stack, Inline, Heading, Text, Lozenge, Button, LoadingButton, SectionMessage, Spinner, Textfield, Label, Link, LinkButton,
+  DynamicTable, EmptyState, List, ListItem, ProgressTracker, Tabs, TabList, Tab, TabPanel, xcss,
 } from '@forge/react';
-import { invoke, showFlag } from '@forge/bridge';
-
-const card = xcss({
-  padding: 'space.200',
-  borderRadius: 'radius.medium',
-  borderWidth: 'border.width',
-  borderStyle: 'solid',
-  borderColor: 'color.border',
-  backgroundColor: 'elevation.surface',
-});
+import { invoke } from '@forge/bridge';
+import { card, flag, plural, useTour, TourCard, TourButton, Spot } from './kit.jsx';
 
 // Form fields: full width on a narrow screen, never wider than the value needs.
 const fieldS = xcss({ width: '100%', maxWidth: '120px' });
 const fieldM = xcss({ width: '100%', maxWidth: '240px' });
 const fieldL = xcss({ width: '100%', maxWidth: '320px' });
+const tabBody = xcss({ paddingBlockStart: 'space.200', width: '100%' });
+const trackerBox = xcss({ width: '100%', maxWidth: '640px' });
+
+const TABS = ['desk', 'fleet', 'report', 'city', 'operator', 'agent'];
+const TOUR = [
+  { tab: 'desk', spot: 'desk', title: 'Create the report desk', text: 'One click makes a service project with the request types reporters use.' },
+  { tab: 'fleet', spot: 'fleet', title: 'Load the fleet', text: 'Vehicles and their events are what reports are matched against.' },
+  { tab: 'report', spot: 'report', title: 'Raise a report', text: 'Pick one, open the new work item and look for the Vehicle report panel.' },
+];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -30,17 +31,23 @@ function filedText(local) {
 }
 
 const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
-function flag(title, description, type = 'success') {
-  showFlag({ id: `yield-setup-${Date.now()}`, title, description, type, isAutoDismiss: true });
-}
 
-function Step({ n, title, done, children }) {
+const REPORTS = [
+  { kind: 'golden', title: 'Blocked fire station', text: 'A fire captain reports a vehicle across the bay doors.' },
+  { kind: 'crash', title: 'Crash with a cyclist', text: 'A member of the public reports an injury.' },
+  { kind: 'notice', title: 'Police notice (OL 325)', text: 'An officer sends a Notice of AV Noncompliance.' },
+];
+
+function Card({ title, done, aside, children }) {
   return (
     <Box xcss={card}>
-      <Stack space="space.150">
-        <Inline space="space.100" alignBlock="center">
-          <Heading size="small" as="h2">{`${n}. ${title}`}</Heading>
-          {done ? <Lozenge appearance="success">Done</Lozenge> : null}
+      <Stack space="space.200">
+        <Inline spread="space-between" alignBlock="center" space="space.100">
+          <Inline space="space.100" alignBlock="center">
+            <Heading size="small" as="h2">{title}</Heading>
+            {done ? <Lozenge appearance="success">Ready</Lozenge> : null}
+          </Inline>
+          {aside || null}
         </Inline>
         {children}
       </Stack>
@@ -52,12 +59,14 @@ function App() {
   const [status, setStatus] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(null);
+  const [tab, setTab] = useState(null); // null: the first step that is not done
   const [key, setKey] = useState('AVR');
-  const [name, setName] = useState('Tollwind vehicle reports');
+  const [name, setName] = useState('Vehicle reports');
   const [email, setEmail] = useState('');
-  const [reporterName, setReporterName] = useState('Demo captain (synthetic)');
+  const [reporterName, setReporterName] = useState('');
   const [raised, setRaised] = useState([]);
   const [profile, setProfile] = useState(null);
+  const tour = useTour(TOUR, Boolean(status), (step) => setTab(step.tab));
 
   const load = async () => {
     const res = await invoke('setupStatus');
@@ -68,10 +77,10 @@ function App() {
   };
   useEffect(() => { load(); }, []);
 
-  const call = async (label, name2, payload) => {
+  const call = async (label, fn, payload) => {
     setBusy(label);
     try {
-      const res = await invoke(name2, payload);
+      const res = await invoke(fn, payload);
       if (res?.error) { flag('That did not work', res.error, 'error'); return null; }
       return res;
     } finally {
@@ -82,19 +91,23 @@ function App() {
   const createDesk = async () => {
     const p = await call('desk', 'setupProject', { projectKey: key, projectName: name });
     if (!p) return;
-    const t = await call('desk', 'setupRequestTypes');
-    if (!t) return;
-    const o = await call('desk', 'setupOrganizations');
-    if (!o) return;
-    flag('Report desk ready', `${p.desk.projectKey}: request types and customer organizations are in place.`);
+    if (!(await call('desk', 'setupRequestTypes'))) return;
+    if (!(await call('desk', 'setupOrganizations'))) return;
+    flag('Report desk ready', `${p.desk.projectKey} has its request types and organizations.`);
     await load();
+  };
+
+  const loadFleet = async () => {
+    const r = await call('fleet', 'setupFleet');
+    if (r) { flag('Fleet loaded', `${plural(r.vehicles, 'vehicle')}, ${plural(r.events, 'event')}.`); await load(); }
   };
 
   const raise = async (label, fn, payload) => {
     const res = await call(label, fn, payload);
     if (res?.issueKey) {
+      setTab(fn === 'raise311' ? 'city' : 'report');
       setRaised((r) => [{ key: res.issueKey, what: label }, ...r]);
-      flag(`${res.issueKey} raised`, 'Yield reads it within a few seconds. Open it to see the report panel.');
+      flag(`${res.issueKey} raised`, 'Open it to see the vehicle report.');
       await load();
     }
   };
@@ -104,125 +117,179 @@ function App() {
 
   const desk = status.desk;
   const deskReady = status.steps.project && status.steps.requestTypes && status.steps.organizations;
-  const portalNote = desk?.requestTypes?.some((t) => !t.onPortal);
+  const portalNote = deskReady && desk?.requestTypes?.some((t) => !t.onPortal);
+  const steps = [['desk', 'Report desk', deskReady], ['fleet', 'Fleet', status.steps.fleet], ['report', 'First report', deskReady && status.steps.fleet && (raised.length > 0 || status.steps.reported)]];
+  const next = steps.find(([, , done]) => !done)?.[0] || null;
+  const current = tab || next || 'report';
 
   return (
-    <Stack space="space.300">
-      <Stack space="space.100">
-        <Text>
-          Yield turns outside reports about a driverless fleet into a confirmed vehicle, the regulatory filings the report requires, and an answer for the reporter. This page creates a Jira Service Management desk for those reports and loads a demo fleet.
-        </Text>
-        <SectionMessage appearance="information" title="Demo data is labelled">
-          <Text>Tollwind is a fictional operator. Its vehicles and their events are synthetic and are marked Synthetic data wherever they appear. The City 311 complaints are real public records from DataSF.</Text>
-        </SectionMessage>
-      </Stack>
-
-      <Step n={1} title="Create the report desk" done={deskReady}>
-        <Text>Creates a service project with three one-sentence request types (a vehicle blocked an emergency response; report a problem with a vehicle; Notice of AV Noncompliance), a City 311 request type, and customer organizations for the fire department, the police and the city 311 feed.</Text>
-        <Inline space="space.200" shouldWrap>
-          <Box xcss={fieldS}><Stack space="space.050">
-            <Label labelFor="key">Project key</Label>
-            <Textfield id="key" value={key} isDisabled={Boolean(desk?.projectKey)} onChange={(e) => setKey(e.target.value.toUpperCase())} width={120} />
-          </Stack></Box>
-          <Box xcss={fieldL}><Stack space="space.050">
-            <Label labelFor="name">Project name</Label>
-            <Textfield id="name" value={name} isDisabled={Boolean(desk?.projectKey)} onChange={(e) => setName(e.target.value)} width={320} />
-          </Stack></Box>
+    <Stack space="space.250">
+      <Inline spread="space-between" alignBlock="center" space="space.200">
+        <Text color="color.text.subtle">{next ? 'Three steps to your first vehicle report' : 'Yield is ready'}</Text>
+        <Inline space="space.050">
+          <TourButton tour={tour} />
+          {deskReady ? <LinkButton spacing="compact" href={`/jira/servicedesk/projects/${desk.projectKey}/queues`}>{`Open ${desk.projectKey} queues`}</LinkButton> : null}
         </Inline>
-        <Inline space="space.100" alignBlock="center">
-          <LoadingButton appearance={deskReady ? 'default' : 'primary'} isLoading={busy === 'desk'} isDisabled={Boolean(busy)} onClick={createDesk}>{deskReady ? 'Check the desk again' : 'Create the desk'}</LoadingButton>
-          {desk?.projectKey ? <Link href={`/jira/servicedesk/projects/${desk.projectKey}/queues`}>{`Open ${desk.projectKey} queues`}</Link> : null}
-        </Inline>
-        {deskReady && portalNote ? (
-          <SectionMessage appearance="warning" title="One manual step for the portal">
-            <Text>Request types created through the API are not on the help center yet. In Project settings &gt; Request types, move the four Yield request types into a portal group. Reports raised here, by email or through the API work without this step.</Text>
-          </SectionMessage>
-        ) : null}
-      </Step>
-
-      <Step n={2} title="Load the demo fleet" done={status.steps.fleet}>
-        <Text>{`Stores the fleet registry (24 synthetic Tollwind vehicles) and a day of synthetic vehicle events: stops, remote assistance and yields to emergency vehicles, plus synthetic events near ${status.replay.records.length ? 'the real' : ''} City 311 complaints. In a real deployment the fleet's systems send these through the record-vehicle-event tool.`}</Text>
-        <Inline space="space.100" alignBlock="center">
-          <LoadingButton appearance={deskReady && !status.steps.fleet ? 'primary' : 'default'} isLoading={busy === 'fleet'} isDisabled={Boolean(busy)} onClick={async () => { const r = await call('fleet', 'setupFleet'); if (r) { flag('Demo fleet loaded', `${r.vehicles} vehicles, ${r.events} events.`); load(); } }}>
-            {status.steps.fleet ? 'Load again' : 'Load the demo fleet'}
-          </LoadingButton>
-          {status.fleet.vehicles ? <Text size="small" color="color.text.subtle">{`${status.fleet.vehicles} vehicles in the registry`}</Text> : null}
-        </Inline>
-      </Step>
-
-      <Step n={3} title="Raise a sample report" done={raised.length > 0}>
-        <Text>Each sample is written for the current time, with the synthetic fleet events that explain it, and raised as a request on the desk. An internal note on it says it is synthetic.</Text>
-        <Inline space="space.100" shouldWrap>
-          <LoadingButton appearance="primary" isLoading={busy === 'Fire station blocked'} isDisabled={!deskReady || Boolean(busy)} onClick={() => raise('Fire station blocked', 'raiseSample', { kind: 'golden' })}>A vehicle blocked a fire station</LoadingButton>
-          <LoadingButton isLoading={busy === 'Bike crash'} isDisabled={!deskReady || Boolean(busy)} onClick={() => raise('Bike crash', 'raiseSample', { kind: 'crash' })}>A crash with a cyclist</LoadingButton>
-          <LoadingButton isLoading={busy === 'Police notice'} isDisabled={!deskReady || Boolean(busy)} onClick={() => raise('Police notice', 'raiseSample', { kind: 'notice' })}>A police notice (OL 325)</LoadingButton>
-        </Inline>
-        {!status.steps.fleet ? <HelperMessage>Load the demo fleet first, so the background events are there too.</HelperMessage> : null}
-        {raised.length ? (
-          <List type="unordered">
-            {raised.map((r) => <ListItem key={r.key}><Inline space="space.050"><Link href={`/browse/${r.key}`}>{r.key}</Link><Text>{r.what}</Text></Inline></ListItem>)}
-          </List>
-        ) : null}
-      </Step>
-
-      <Step n={4} title="Replay a real City 311 complaint">
-        <Text>Real complaints about driverless vehicles made to San Francisco 311 where no operator was recorded. Addresses are shown to the block. Some have a synthetic Tollwind event nearby; some have none, which is the "not one of ours" answer.</Text>
-        <Text size="small" color="color.text.subtle">{`Source: ${status.replay.source}`}</Text>
-        {status.replay.records.length ? (
-        <DynamicTable
-          head={{ cells: [{ key: 'case', content: 'Case' }, { key: 'filed', content: 'Filed' }, { key: 'place', content: 'Place' }, { key: 'cat', content: 'Category' }, { key: 'act', content: '' }] }}
-          rows={status.replay.records.map((r) => ({
-            key: r.caseId,
-            cells: [
-              { key: 'case', content: r.caseId },
-              { key: 'filed', content: filedText(r.filed) },
-              { key: 'place', content: r.place },
-              { key: 'cat', content: sentence((r.category || 'not recorded').replace(/_/g, ' ')) },
-              { key: 'act', content: r.used ? (r.issueKey ? <Link href={`/browse/${r.issueKey}`}>{`Raised as ${r.issueKey}`}</Link> : <Lozenge appearance="success">Raised</Lozenge>) : <Button spacing="compact" isDisabled={!deskReady || Boolean(busy)} onClick={() => raise(`311 case ${r.caseId}`, 'raise311', { caseId: r.caseId })}>Raise</Button> },
-            ],
-          }))}
-          rowsPerPage={6}
+      </Inline>
+      <Box xcss={trackerBox}>
+        <ProgressTracker
+          label="Setup progress"
+          spacing="cosy"
+          items={steps.map(([id, label, done]) => ({ id, label, percentageComplete: done ? 100 : 0, status: done ? 'visited' : id === next ? 'current' : 'unvisited', onClick: () => setTab(id) }))}
         />
-        ) : <Text color="color.text.subtle">No City 311 records came with this version of Yield.</Text>}
-      </Step>
+      </Box>
+      <TourCard tour={tour} />
 
-      <Step n={5} title="Optional: a demo reporter who gets the replies" done={Boolean(desk?.demoReporter)}>
-        <Text>Add an email address you own (for example a plus-address of your own). Yield adds it as a customer in the fire department organization and raises the fire-station sample on its behalf, so the reply arrives in your inbox. Never use someone else's address.</Text>
-        <Inline space="space.200" shouldWrap>
-          <Box xcss={fieldL}><Stack space="space.050">
-            <Label labelFor="email">Email you own</Label>
-            <Textfield id="email" value={email} onChange={(e) => setEmail(e.target.value)} width={320} />
-          </Stack></Box>
-          <Box xcss={fieldM}><Stack space="space.050">
-            <Label labelFor="rname">Display name</Label>
-            <Textfield id="rname" value={reporterName} onChange={(e) => setReporterName(e.target.value)} width={240} />
-          </Stack></Box>
-        </Inline>
-        <Inline><LoadingButton isLoading={busy === 'reporter'} isDisabled={!deskReady || !email || Boolean(busy)} onClick={async () => { const r = await call('reporter', 'setupReporter', { email, displayName: reporterName }); if (r) { flag('Demo reporter added', 'The fire-station sample is now raised on their behalf.'); setEmail(''); load(); } }}>Add demo reporter</LoadingButton></Inline>
-      </Step>
+      <Tabs id="yield-setup" selected={TABS.indexOf(current)} onChange={(i) => setTab(TABS[i])}>
+        <TabList>
+          <Tab>Report desk</Tab>
+          <Tab>Fleet</Tab>
+          <Tab>Raise a report</Tab>
+          <Tab>City 311</Tab>
+          <Tab>Operator</Tab>
+          <Tab>Agent and tools</Tab>
+        </TabList>
 
-      <Step n={6} title="Operator profile">
-        <Text>Used to fill the regulator templates. The defaults are demo identifiers, clearly not real permits.</Text>
-        {profile ? (
-          <Inline space="space.200" shouldWrap>
-            {[['operator', 'Operator name'], ['tcpId', 'CPUC TCP ID'], ['dmvPermitId', 'DMV permit ID']].map(([k, l]) => (
-              <Box key={k} xcss={fieldM}><Stack space="space.050">
-                <Label labelFor={k}>{l}</Label>
-                <Textfield id={k} value={profile[k] || ''} onChange={(e) => setProfile({ ...profile, [k]: e.target.value })} width={240} />
-              </Stack></Box>
-            ))}
-          </Inline>
-        ) : null}
-        <Inline><LoadingButton isLoading={busy === 'profile'} isDisabled={Boolean(busy)} onClick={async () => { const r = await call('profile', 'saveProfile', { profile }); if (r) { setProfile(r.profile); flag('Profile saved', 'New filings use these values.'); } }}>Save profile</LoadingButton></Inline>
-      </Step>
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Spot tour={tour} name="desk">
+              <Card title={deskReady ? desk.projectName || 'Report desk' : 'Create the report desk'} done={deskReady}>
+                <Inline space="space.200" shouldWrap>
+                  <Box xcss={fieldS}><Stack space="space.050">
+                    <Label labelFor="key">Project key</Label>
+                    <Textfield id="key" value={key} isDisabled={Boolean(desk?.projectKey)} onChange={(e) => setKey(e.target.value.toUpperCase())} width={120} />
+                  </Stack></Box>
+                  <Box xcss={fieldL}><Stack space="space.050">
+                    <Label labelFor="name">Project name</Label>
+                    <Textfield id="name" value={name} isDisabled={Boolean(desk?.projectKey)} onChange={(e) => setName(e.target.value)} width={320} />
+                  </Stack></Box>
+                </Inline>
+                {deskReady ? <Text size="small" color="color.text.subtle">{`${plural(desk.requestTypes.length, 'request type')} · ${plural(desk.organizations.length, 'organization')}`}</Text> : null}
+                <Inline><LoadingButton appearance={deskReady ? 'default' : 'primary'} isLoading={busy === 'desk'} isDisabled={Boolean(busy)} onClick={createDesk}>{deskReady ? 'Check the desk again' : 'Create the desk'}</LoadingButton></Inline>
+                {portalNote ? (
+                  <SectionMessage appearance="information" title="Show the request types on the portal">
+                    <Text>In Project settings &gt; Request types, add the four request types to a portal group.</Text>
+                  </SectionMessage>
+                ) : null}
+              </Card>
+            </Spot>
+          </Box>
+        </TabPanel>
 
-      <Step n={7} title="Rovo agent and MCP tools">
-        <List type="unordered">
-          <ListItem>The Vehicle report desk agent is in Rovo chat and on each report. Ask it "Which vehicle was this?" or "What filings are due in the next 14 days?"</ListItem>
-          <ListItem>MCP tools are off until a site admin turns them on: admin.atlassian.com &gt; Apps &gt; Sites &gt; this site &gt; Connected apps &gt; Yield AV reports &gt; View app details &gt; Tools &gt; Expose tools to MCP-compatible apps.</ListItem>
-          <ListItem>Fleet systems then record vehicle events with record-vehicle-event; Yield adds each event as a candidate to the open reports it may explain.</ListItem>
-        </List>
-      </Step>
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Spot tour={tour} name="fleet">
+              <Card title={status.fleet.vehicles ? `Tollwind fleet: ${plural(status.fleet.vehicles, 'vehicle')}` : 'Load the Tollwind fleet'} done={status.steps.fleet}>
+                <Text color="color.text.subtle">The vehicle registry and recent vehicle events. Fleet systems add new events with the record-vehicle-event tool.</Text>
+                <Inline><LoadingButton appearance={deskReady && !status.steps.fleet ? 'primary' : 'default'} isLoading={busy === 'fleet'} isDisabled={Boolean(busy)} onClick={loadFleet}>{status.steps.fleet ? 'Load again' : 'Load the fleet'}</LoadingButton></Inline>
+              </Card>
+            </Spot>
+          </Box>
+        </TabPanel>
+
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Spot tour={tour} name="report">
+              <Card title="Raise a report">
+                <Stack space="space.150">
+                  {REPORTS.map((r, i) => (
+                    <Inline key={r.kind} spread="space-between" alignBlock="center" space="space.200">
+                      <Stack space="space.0">
+                        <Text weight="semibold">{r.title}</Text>
+                        <Text size="small" color="color.text.subtle">{r.text}</Text>
+                      </Stack>
+                      <LoadingButton appearance={i === 0 ? 'primary' : 'default'} isLoading={busy === r.title} isDisabled={!deskReady || Boolean(busy)} onClick={() => raise(r.title, 'raiseSample', { kind: r.kind })}>Raise</LoadingButton>
+                    </Inline>
+                  ))}
+                </Stack>
+                {raised.length ? (
+                  <SectionMessage appearance="success" title="Raised">
+                    <Stack space="space.050">
+                      {raised.map((r) => <Inline key={r.key} space="space.100"><Link href={`/browse/${r.key}`}>{r.key}</Link><Text>{r.what}</Text></Inline>)}
+                    </Stack>
+                  </SectionMessage>
+                ) : null}
+              </Card>
+            </Spot>
+            <Box xcss={tabBody}>
+              <Card title="Reporter" done={Boolean(desk?.demoReporter)}>
+                <Text color="color.text.subtle">Send the fire station report from an address you own, and the reply arrives there.</Text>
+                <Inline space="space.200" shouldWrap alignBlock="end">
+                  <Box xcss={fieldL}><Stack space="space.050">
+                    <Label labelFor="email">Email address</Label>
+                    <Textfield id="email" value={email} onChange={(e) => setEmail(e.target.value)} width={320} />
+                  </Stack></Box>
+                  <Box xcss={fieldM}><Stack space="space.050">
+                    <Label labelFor="rname">Name</Label>
+                    <Textfield id="rname" value={reporterName} onChange={(e) => setReporterName(e.target.value)} width={240} />
+                  </Stack></Box>
+                  <LoadingButton isLoading={busy === 'reporter'} isDisabled={!deskReady || !email || Boolean(busy)} onClick={async () => { const r = await call('reporter', 'setupReporter', { email, displayName: reporterName }); if (r) { flag('Reporter added', 'The fire station report is now sent on their behalf.'); setEmail(''); load(); } }}>Add reporter</LoadingButton>
+                </Inline>
+              </Card>
+            </Box>
+          </Box>
+        </TabPanel>
+
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Stack space="space.150">
+              {status.replay.records.length ? (
+                <DynamicTable
+                  head={{ cells: [{ key: 'case', content: 'Case', width: 16 }, { key: 'filed', content: 'Filed', width: 20 }, { key: 'place', content: 'Place', width: 34 }, { key: 'cat', content: 'Category', width: 18 }, { key: 'act', content: '', width: 12 }] }}
+                  rows={status.replay.records.map((r) => ({
+                    key: r.caseId,
+                    cells: [
+                      { key: 'case', content: r.caseId },
+                      { key: 'filed', content: filedText(r.filed) },
+                      { key: 'place', content: r.place },
+                      { key: 'cat', content: sentence((r.category || 'not recorded').replace(/_/g, ' ')) },
+                      { key: 'act', content: r.used ? (r.issueKey ? <Link href={`/browse/${r.issueKey}`}>{r.issueKey}</Link> : <Lozenge appearance="success">Raised</Lozenge>) : <LoadingButton spacing="compact" isLoading={busy === `311 case ${r.caseId}`} isDisabled={!deskReady || Boolean(busy)} onClick={() => raise(`311 case ${r.caseId}`, 'raise311', { caseId: r.caseId })}>Raise</LoadingButton> },
+                    ],
+                  }))}
+                  rowsPerPage={8}
+                />
+              ) : <EmptyState header="No City 311 records" description="Complaints about driverless vehicles made to San Francisco 311 appear here." />}
+              <Text size="small" color="color.text.subtlest">Source: San Francisco 311, DataSF</Text>
+            </Stack>
+          </Box>
+        </TabPanel>
+
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Card title="Operator">
+              <Text color="color.text.subtle">These identifiers go into every regulator file.</Text>
+              {profile ? (
+                <Inline space="space.200" shouldWrap>
+                  {[['operator', 'Operator name'], ['tcpId', 'CPUC TCP ID'], ['dmvPermitId', 'DMV permit ID']].map(([k, l]) => (
+                    <Box key={k} xcss={fieldM}><Stack space="space.050">
+                      <Label labelFor={k}>{l}</Label>
+                      <Textfield id={k} value={profile[k] || ''} onChange={(e) => setProfile({ ...profile, [k]: e.target.value })} width={240} />
+                    </Stack></Box>
+                  ))}
+                </Inline>
+              ) : null}
+              <Inline><LoadingButton isLoading={busy === 'profile'} isDisabled={Boolean(busy)} onClick={async () => { const r = await call('profile', 'saveProfile', { profile }); if (r) { setProfile(r.profile); flag('Operator saved', 'New filings use these values.'); } }}>Save</LoadingButton></Inline>
+            </Card>
+          </Box>
+        </TabPanel>
+
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Stack space="space.200">
+              <Card title="Rovo agent">
+                <Text color="color.text.subtle">Vehicle report desk answers in Rovo chat and on each report.</Text>
+                <List type="unordered">
+                  <ListItem>Which vehicle was this?</ListItem>
+                  <ListItem>What filings are due in the next 14 days?</ListItem>
+                </List>
+              </Card>
+              <Card title="MCP tools">
+                <Text color="color.text.subtle">A site admin turns these on in Atlassian Administration: Apps &gt; Sites &gt; Connected apps &gt; Yield AV reports &gt; View app details &gt; Tools &gt; Expose tools to MCP-compatible apps.</Text>
+              </Card>
+            </Stack>
+          </Box>
+        </TabPanel>
+      </Tabs>
     </Stack>
   );
 }

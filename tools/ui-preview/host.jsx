@@ -19,6 +19,12 @@ import TextArea from '@atlaskit/textarea';
 import Textfield from '@atlaskit/textfield';
 import Toggle from '@atlaskit/toggle';
 import Avatar from '@atlaskit/avatar';
+import Tabs, { Tab, TabList, TabPanel } from '@atlaskit/tabs';
+import { ProgressTracker } from '@atlaskit/progress-tracker';
+import ProgressBar, { SuccessProgressBar } from '@atlaskit/progress-bar';
+import { Grid } from '@atlaskit/primitives';
+import { drawMatch, drawDeadlines } from '../../app/src/frame/draw.js';
+import '../../app/static/picture/picture.css';
 import light from '@atlaskit/tokens/dist/esm/artifacts/themes/atlassian-light.js';
 import spacing from '@atlaskit/tokens/dist/esm/artifacts/themes/atlassian-spacing.js';
 import typography from '@atlaskit/tokens/dist/esm/artifacts/themes/atlassian-typography.js';
@@ -52,6 +58,16 @@ function FileCard({ fileName }) {
       <Button appearance="subtle" spacing="compact">Download</Button>
     </div>
   );
+}
+
+// The Frame's page, drawn in place with the same code and stylesheet.
+function Picture({ height }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const p = window.__PICTURE__;
+    if (p) ref.current.innerHTML = p.kind === 'deadlines' ? drawDeadlines(p.data, ref.current.clientWidth) : drawMatch(p.data, ref.current.clientWidth, p.selected);
+  }, []);
+  return <div ref={ref} style={{ height }} />;
 }
 
 function table(node, key) {
@@ -88,6 +104,15 @@ function draw(node, key) {
     case 'Pressable': return <Pressable key={key} isDisabled={p.isDisabled} onClick={noop} xcss={p.xcss ? xcss(typeof p.xcss === 'string' ? JSON.parse(p.xcss) : p.xcss) : undefined}>{kids}</Pressable>;
     case 'Lozenge': return <Lozenge key={key} {...pick(p, ['appearance', 'isBold', 'maxWidth'])}>{kids}</Lozenge>;
     case 'SectionMessage': return <SectionMessage key={key} {...pick(p, ['appearance', 'title'])}>{kids}</SectionMessage>;
+    case 'Grid': return <Grid key={key} {...pick(p, ['templateColumns', 'gap', 'columnGap', 'rowGap', 'alignItems'])}>{kids}</Grid>;
+    case 'Tabs': return <Tabs key={key} id={p.id} selected={p.selected} onChange={noop}>{kids}</Tabs>;
+    case 'TabList': return <TabList key={key}>{kids}</TabList>;
+    case 'Tab': return <Tab key={key}>{kids}</Tab>;
+    case 'TabPanel': return <TabPanel key={key}>{kids}</TabPanel>;
+    case 'ProgressTracker': return <ProgressTracker key={key} items={p.items} spacing={p.spacing} label={p.label} animated={false} />;
+    case 'ProgressBar': return p.appearance === 'success' ? <SuccessProgressBar key={key} value={p.value} /> : <ProgressBar key={key} value={p.value} />;
+    case 'Frame': return <Picture key={key} height={p.height} />;
+    case 'LinkButton': return <Button key={key} {...pick(p, ['appearance', 'spacing'])}>{kids}</Button>;
     case 'Spinner': return <Spinner key={key} size={p.size} />;
     case 'Textfield': return <Textfield key={key} {...pick(p, ['isCompact', 'placeholder', 'width', 'isDisabled', 'isInvalid', 'id'])} value={p.value ?? ''} onChange={noop} />;
     case 'TextArea': return <TextArea key={key} {...pick(p, ['placeholder', 'isDisabled', 'resize', 'minimumRows', 'maxHeight', 'id'])} value={p.value ?? ''} onChange={noop} />;

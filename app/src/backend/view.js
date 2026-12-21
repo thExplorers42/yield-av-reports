@@ -4,6 +4,7 @@ import { FACT_LABELS, CORRECTABLE } from '../lib/analyze.js';
 import { clock, localDate, daysUntil } from '../lib/time.js';
 import { resolutionText } from '../lib/match.js';
 import { humanDate } from '../lib/duties.js';
+import { matchScene } from '../lib/scene.js';
 
 const TYPE_WORDS = {
   stop: 'Stopped',
@@ -217,10 +218,12 @@ export function panelView(a, { issueKey, tz, draft, profile }) {
       strength: strengthText(c),
       reasons: c.reasons,
       metres: c.distanceMetres,
+      minutesApart: c.minutesApart ?? null,
       event: eventView(c.summary, tz),
     })),
     rejected: a.rejected || [],
     searched: a.searched,
+    scene: matchScene(a, tz),
     duties: (a.duties || []).map(duty),
     reply: { draft: draft?.text || '', basis: draft?.basis || [], sent: a.reply ? { ...a.reply, when: whenText(a.reply.at, tz) } : null },
     history: (a.history || []).slice(-12).reverse().map((h) => ({ ...h, when: shortWhen(h.at, tz), text: historyText(h) })),
@@ -229,20 +232,17 @@ export function panelView(a, { issueKey, tz, draft, profile }) {
   return view;
 }
 
-/** The one thing to do next on this report, so nobody has to work it out from the sections. */
+/** The one thing to do next on this report, and the step of the journey it belongs to. */
 function nextStep(v) {
-  const required = v.duties.filter((d) => d.status === 'required');
-  const toFile = required.filter((d) => !d.filing);
+  const toFile = v.duties.filter((d) => d.status === 'required' && !d.filing);
   const firstDue = toFile.filter((d) => d.due).sort((x, y) => (x.due.date < y.due.date ? -1 : 1))[0];
   if (!v.vehicle && v.candidates.length) {
     const top = v.candidates[0];
-    return { done: false, text: `Next: confirm the vehicle. ${top.fleetId} is the ${top.confidence === 'strong' ? 'strong' : 'best'} match.` };
+    return { step: 'vehicle', done: false, text: `Confirm the vehicle: ${top.fleetId} is ${top.confidence === 'strong' ? 'a strong' : 'the best'} match` };
   }
   if (toFile.length) {
-    return { done: false, text: `Next: create ${toFile.length === 1 ? 'the filing' : `${toFile.length} filings`}${firstDue ? `, the first due ${firstDue.due.label.replace(/^by /, '')}` : ''}.` };
+    return { step: 'filings', done: false, text: `Create ${toFile.length === 1 ? 'the filing' : `${toFile.length} filings`}${firstDue ? `, first due ${firstDue.due.label.replace(/^by /, '')}` : ''}` };
   }
-  if (!v.reply.sent) {
-    return { done: false, text: v.vehicle || !v.candidates.length ? 'Next: send the reply to the reporter.' : 'Next: send the reply.' };
-  }
-  return { done: true, text: required.length ? `Done here: ${required.length === 1 ? 'the filing is' : 'the filings are'} on the Filings page, and the reply is sent.` : 'Done here: nothing to file, and the reply is sent.' };
+  if (!v.reply.sent) return { step: 'reply', done: false, text: 'Reply to the reporter' };
+  return { step: null, done: true, text: v.duties.some((d) => d.filing) ? 'All done: filings created and reply sent' : 'All done: reply sent, nothing to file' };
 }

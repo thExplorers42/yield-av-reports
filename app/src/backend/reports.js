@@ -242,7 +242,7 @@ function filingSummary(duty, analysis) {
 
 function filingDescription(duty, analysis, issueKey, row, fileName) {
   const blocks = [
-    adf.panel('info', adf.p(`Prepared by Yield from ${issueKey}. A person checks it, submits it to the ${duty.regulator} and records the reference here. Yield never files anything itself.`)),
+    adf.panel('info', adf.p(`Prepared from ${issueKey}. Check it, submit it to the ${duty.regulator}, then record the reference on the Filings page.`)),
     adf.h(3, 'Due'),
     adf.p(duty.due ? `${duty.due.label}. ${duty.due.basis || ''}`.trim() : 'No fixed date.'),
     adf.h(3, 'Why this report needs it'),
@@ -268,7 +268,6 @@ function filingDescription(duty, analysis, issueKey, row, fileName) {
   } else {
     blocks.push(adf.p('This report is filed on the regulator\'s own form or portal; there is no template row to prepare.'));
   }
-  if (analysis.confirmedEvent?.synthetic) blocks.push(adf.panel('warning', adf.p('The vehicle record is synthetic demo data (Tollwind is a fictional operator).')));
   return adf.doc(blocks);
 }
 

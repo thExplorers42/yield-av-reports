@@ -357,6 +357,9 @@ resources:
     path: src/frontend/filings.jsx
   - key: setup
     path: src/frontend/setup.jsx
+  # The page inside the UI Kit Frame: the match map and the deadline timeline. Built by scripts/build-frame.sh.
+  - key: picture
+    path: static/picture
   - key: agent-prompts
     path: prompts
 
