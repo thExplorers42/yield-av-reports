@@ -1,10 +1,12 @@
 # STATUS.md
 
-**Phase:** 7 of 8 (2026-12-21 04:50 UTC).
+**Phase:** 8 of 8, submission kit (2026-12-21 05:40 UTC).
 - Fresh install verified: 59/59 live checks on a new desk (AVR2).
-- Visual UX pass done with the real Atlaskit components: every screen state at real widths, fixes below. The live run after it passed 57/57.
+- Visual UX pass done with the real Atlaskit components: every screen state at real widths, fixes below.
+- Submission kit drafted: README, docs/DEVPOST.md, the film's story brief and timed script (docs/demo/), scripts/film-prep.mjs, an open SKILL.md for outside MCP agents (mcp-skill/), the architecture diagram.
+- Scripting the film found two real bugs, both fixed and deployed (see "Found while scripting the film").
 - Still missing: a look in a real browser on the demo site. That needs a person to sign the agent browser in (BLOCKERS.md, step 1).
-- Next: the rest of the submission kit.
+- Next: the one-command real-site screenshot script, a full live run, DONE.md.
 
 ## Works (verified live on the demo site, development environment)
 - **Setup** (the setup page's resolver calls): creates the AVR desk (JSM project, 4 request types, 3 customer organizations), loads the demo fleet (24 vehicles, 63 events), raises the golden, crash and police-notice samples, replays real 311 records.
@@ -18,8 +20,9 @@
   - `node scripts/live-test.mjs all` runs the live checks through the same resolver handler, action functions and queue consumer the UI and Rovo use.
   - `node scripts/render-ui.mjs capture` then `node scripts/render-ui.mjs` renders every screen state in Node from real resolver output and writes an outline per state to `.dev/ui/`. `--click "<label>"` presses a button first, for modals.
   - `node tools/ui-preview/shoot.mjs <state>:<width>` draws those states with the Atlaskit components UI Kit is built on and screenshots them (tools/ui-preview/README.md).
-  - Last full live run, after the visual pass (golden, trigger, crash, notice, replay, undo, filings, actions on AVR2): 57/57.
-  - Unit tests: 67 (`cd app && npm test`).
+  - Last full live run, after the visual pass (golden, trigger, crash, notice, replay, undo, filings, actions on AVR2): 57/57. Since then `film actions`: 16/16 (05:10 UTC).
+  - `node scripts/live-test.mjs film` rehearses the film's take: the stop recorded through record-vehicle-event, the captain's sentence read by the product trigger (9 s), TW-0412 strong, confirmed, three filings, the CPUC stoppage row complete from the fleet's record, the reply draft.
+  - Unit tests: 76 (`cd app && npm test`).
   - `forge lint`: no issues.
   - A TypeScript check of the UI Kit props: no errors. It caught `appearance="link"`, which UI Kit's Button does not take.
 
@@ -67,6 +70,11 @@
 - The Review row modal puts focus on its first control, which is Atlaskit's accessible default.
 - Older test data on AVR has free text in Yes/No cells. The current version refuses such text.
 
+## Found while scripting the film (all fixed, deployed, tested)
+- **A regulator row stated a guess.** An event sent through the MCP tool was stored as "no passenger", so the CPUC stoppage row said PassengerPresent = N "from the vehicle record". Unknown now stays unknown and the row asks a person; `record-vehicle-event` takes `trip` and `response` (ISO 8601 interval) so the fleet can say what it knows. Parsing moved to `lib/fleet-event.js` with tests. Forge allows 10 inputs per action, so `trip` replaces `inService` and `note` is dropped (D22). The string "false" is now read as false.
+- **The station was named twice in the reasons** ("Stopped 18 m from Fire Station 7, 2300 Folsom St" and "The stop is 18 m from Fire Station 7 (DataSF)"). The second line now appears only when the report's place is not that station.
+- **On a tie, the wrong stop led.** Two stops by TW-0412 that both fit "around 8:41": the earlier one led. The stop nearest the reported moment now leads (D23). Verified live on AVR2-22 with Read again; the golden sample AVR2-1 was read again too.
+
 ## Bugs the live test found (all fixed)
 - `import Resolver from '@forge/resolver'` broke every function in index.js under `"type": "module"`: removed the type, use `makeResolver`.
 - The panel's open-by-default property key has slashes; `route` refused it. Now URL-encoded (Jira stores it with slashes).
@@ -89,11 +97,9 @@
 - Rovo chat with the agent (needs the browser) and MCP from an external client (needs the admin to enable tools).
 
 ## Next
-1. **Submission kit.**
-   - Already drafted: the README and the architecture diagram (README.md, docs/architecture.svg and .png).
-   - Still to write: the Devpost text and the 3-minute story-first script.
-   - Then DONE.md.
-2. **Real-browser look,** once a person signs the agent browser in (BLOCKERS.md, step 1):
+1. A one-command screenshot script for the real site, ready for when the browser is signed in.
+2. A full live run, then DONE.md with the proof and the human steps.
+3. **Real-browser look,** once a person signs the agent browser in (BLOCKERS.md, step 1):
    - pages: AVR2-1, AVR2-5, the Filings page, Yield setup and the portal;
    - widths: wide and narrow.
 
@@ -102,6 +108,6 @@ None for the build. Human-only steps are in BLOCKERS.md.
 
 ## Buddy watch
 SQE (supplier-quality, account shi):
-- Checked at 23:46, 00:08, 00:45, 03:23, 03:59 and 04:40 UTC.
+- Checked at 23:46, 00:08, 00:45, 03:23, 03:59, 04:40 and 05:13 UTC.
 - From 00:35 to 04:40 it was stopped by shi's 5-hour limit, logged in COORDINATION.md.
-- At 04:40 it was already running again on shi, resumed at 04:40:03, so there was nothing to do.
+- At 04:40 and 05:13 it was running on shi (run 8), so there was nothing to do.

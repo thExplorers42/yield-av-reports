@@ -3,7 +3,8 @@
 **A Forge app for Jira Service Management.** A fire captain writes one sentence: "One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this afternoon around 2:10, and Engine 7 couldn't get out on a call." Yield reads it, finds the vehicle in the operator's own data, works out which regulators must hear about it and by when, prepares those filings with the regulators' own column headers, and drafts a reply the captain will actually get. A person confirms each consequential step.
 
 - **Category:** Apps for Specialized Industries.
-- **Bonus prizes:** Best app with Atlassian MCP (`rovo:mcp`, five tools on the main path) and Best Agents (a Rovo agent with reusable actions and two skills).
+- **Bonus prizes:** Best app with Atlassian MCP (`rovo:mcp`, five tools on the main path, plus an open `SKILL.md` for outside agents) and Best Agents (a Rovo agent with reusable actions and two skills).
+- **Demo video:** (YouTube link added when it is published). Script and story: [docs/demo/](docs/demo/).
 
 ## Why
 
@@ -21,7 +22,7 @@ Outside reports about driverless vehicles go nowhere today.
 |---|---|---|
 | Report | Fire, police, city staff, residents (JSM customers) | One sentence through the portal or by email. No plate, no fleet number. A City 311 record can be relayed as is. |
 | Read | Yield, automatically | Forge LLM extracts the facts, each with the reporter's exact words; code checks every quote against the text and a rules reader fills gaps or takes over if the model is unavailable. A local geocoder places the corner, address or fire station. |
-| Match | Yield, then a person | The vehicle events near that place and time are ranked, with reasons ("Stopped 9 minutes, 30 m from Fire Station 7, 2:03 to 2:12 pm"). A person confirms the vehicle or rules it out; both can be undone. |
+| Match | Yield, then a person | The vehicle events near that place and time are ranked, with reasons in words ("Stopped 18 m from Fire Station 7, 2300 Folsom St"; "It lasted 9 minutes; the report says "for about 8 minutes""). A person confirms the vehicle or rules it out; both can be undone. |
 | Duties | Yield (deterministic rules), then a person | Each duty shows its rule text, its deadline and why it applies; duties that do not apply say why not. The model never decides a duty. |
 | Filings | A person, prepared by Yield | Each filing becomes a sub-task with its due date and a CSV in the regulator's template: exact headers, exact file name, every cell marked with where its value came from, and the cells only a person can answer left open. The Filings page builds the quarterly files and records the regulator's reference when a person submits. Yield never files anything itself. |
 | Reply | A person, drafted by Yield | A reply in plain words that says what was found and what happens next, with the basis for each sentence. A person edits and sends it as a JSM reply. |
@@ -47,7 +48,7 @@ forge install -e production --product jira --site <your-site>.atlassian.net
 ### 2. Set up (about one minute)
 
 In Jira, open **Settings (gear) > Apps > Yield setup**:
-1. **Create the desk.** Pick a project key (for example `AVR`). Yield creates a JSM service project with four one-sentence request types and three customer organizations (fire department, police, City 311).
+1. **Create the desk.** Pick a project key (for example `AVR`). Yield creates a JSM service project with four single-field request types (three for reports, one for City 311 records) and three customer organizations (fire department, police, City 311).
 2. **Load the demo fleet.** 24 synthetic vehicles of a fictional operator, Tollwind, and a day of their events. Everything synthetic is labelled "Synthetic data" wherever it appears.
 3. **Raise a sample report.** "A vehicle blocked a fire station" is the main journey. "A crash with a cyclist" and "A police notice (OL 325)" show the other rules. Step 4 replays real City 311 complaints.
 
@@ -60,7 +61,7 @@ Optional: in Project settings > Request types, add the four Yield request types 
 3. **Create filings (3).** Three sub-tasks appear, each with its due date and its CSV attached.
 4. Edit the drafted reply if you like, then **Send reply**. The reporter gets it as a normal JSM reply.
 5. Open **Filings** in the project's sidebar. **Review row** shows every column with its source; fill the open cells, download the quarterly file, and **Record submission** with any reference.
-6. Undo is everywhere: **Not this vehicle**, **Not right** on a fact, **Undo** on a confirmation.
+6. Undo is everywhere: **Not this vehicle** and **Undo confirmation** on the vehicle, **Restore** on a vehicle ruled out, **Not right** and **Undo change** on a fact, **Restore** on an edited cell of a filing row.
 
 ### 4. The Rovo agent
 
@@ -70,10 +71,12 @@ Open Rovo chat and choose **Vehicle report desk**, or open it from a report. Try
 
 External MCP access is off until an admin turns it on:
 1. In [Atlassian Administration](https://admin.atlassian.com/): **Apps > Sites > your site > Connected apps**, select **Yield AV reports**, open its app details and turn on its tools ([Atlassian's guide](https://support.atlassian.com/organization-administration/docs/configure-tools-for-an-external-mcp-server/)).
-2. In any MCP client (for example the MCP Inspector), add the remote server `https://mcp.atlassian.com/forge/<appId>`, where `<appId>` is the UUID in `app.id` of `app/manifest.yml` after `forge register`. The client opens Atlassian's OAuth consent; pick the site.
+2. In any MCP client (for example the MCP Inspector), add the remote server `https://mcp.atlassian.com/forge/<appId>`. With the install link, `<appId>` is `5fea41b1-4b21-4461-aa39-59edcbe3d0b1`; from source, it is the UUID in `app.id` of `app/manifest.yml` after `forge register`. The client opens Atlassian's OAuth consent; pick the site.
 3. Tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings`, `draft-reporter-reply`. Confirming a vehicle is deliberately not an MCP tool (a person does that).
 
-For agents outside Atlassian, [app/skills/](app/skills/) has two `SKILL.md` files: triage a vehicle report, and prepare a regulator filing.
+For agents outside Atlassian, [mcp-skill/SKILL.md](mcp-skill/SKILL.md) tells a fleet's own tooling how to send vehicle events and ask the desk questions with only these tools. [app/skills/](app/skills/) has the two skills the Rovo agent uses: triage a vehicle report, and prepare a regulator filing.
+
+Try `record-vehicle-event` with a stop near Fire Station 7 (`node scripts/film-prep.mjs` prints ready-made arguments for one that started 20 minutes ago), then raise the sentence it prints on the help center: the report finds that stop on its own.
 
 ## How it is built
 
@@ -98,11 +101,12 @@ State lives on Jira itself: the analysis is an issue property on the report, eac
 
 ### Decisions worth knowing
 
-All 20 are in [DECISIONS.md](DECISIONS.md). The ones that shape the product:
+All of them are in [DECISIONS.md](DECISIONS.md). The ones that shape the product:
 - **The model reads; rules decide** (D7). The language model only extracts facts with quotes. Which regulator must hear about what, and by when, is ordinary code with tests against the quoted rule text.
 - **Yield prepares; people submit** (D9). No regulator offers a filing API, and a person should sign off anyway.
 - **Legal deadlines are due dates on filings, not SLAs** (D5). Some are calendar rules ("by the 15th of the next month") that an SLA cannot express. JSM SLAs stay for the promise to the reporter.
 - **One sentence, no identifiers** (D4). The reporter never needs a plate or fleet number.
+- **Unknown stays unknown** (D22). A regulator row never carries a guess: a value that neither the report nor the vehicle's record gives is left open for a person, and marked so.
 
 ## Data
 
@@ -127,11 +131,15 @@ Details and measured accuracy (the geocoder places 531 house-number addresses wi
 ## Tests
 
 ```sh
-cd app && npm test     # 67 unit tests: geocoder, time windows, reader, matcher, duty rules, regulator rows and files, activity wording
+cd app && npm test     # 76 unit tests: geocoder, time windows, reader, matcher, duty rules, regulator rows and files, fleet events, activity wording
 forge lint             # no issues
 ```
 
-Live tests on a development site run through the same resolver handler, actions and queue consumer the UI and the agent use ([scripts/live-test.mjs](scripts/live-test.mjs), via a development-only web trigger that is never in the shipped manifest: D14). [scripts/render-ui.mjs](scripts/render-ui.mjs) renders every screen state in Node from real resolver output to catch errors without a browser. [tools/ui-preview](tools/ui-preview/README.md) then draws those states with the Atlaskit components UI Kit is built on and screenshots them at panel and page widths. That is how spacing, long text, empty and error states, and narrow widths were checked.
+Live tests on a development site run through the same resolver handler, actions and queue consumer the UI and the agent use ([scripts/live-test.mjs](scripts/live-test.mjs), via a development-only web trigger that is never in the shipped manifest: D14). Its `film` step rehearses the demo film's take: the fleet records the stop, the captain's sentence is read by the product trigger, the vehicle is confirmed, three filings are made and the stoppage row is complete from the fleet's record. [scripts/render-ui.mjs](scripts/render-ui.mjs) renders every screen state in Node from real resolver output to catch errors without a browser. [tools/ui-preview](tools/ui-preview/README.md) then draws those states with the Atlaskit components UI Kit is built on and screenshots them at panel and page widths. That is how spacing, long text, empty and error states, and narrow widths were checked.
+
+## AI assistance
+
+This project was built with an AI coding assistant (Claude, by Anthropic) working from a written brief: research, code, tests and these documents. The product decisions are logged with their reasons in [DECISIONS.md](DECISIONS.md), every rule the duty engine applies is quoted from its source, and the numbers in this README come from the datasets in [DATA.md](DATA.md) with the scripts that measure them. Inside the product, Forge LLM only reads facts out of a report, with each fact's quote checked by code; it never decides a duty and never sends anything. Development started after the hackathon opened; see the commit history.
 
 ## Limits
 
