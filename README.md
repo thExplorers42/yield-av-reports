@@ -97,7 +97,7 @@ Try `record-vehicle-event` with a stop near Fire Station 7 (`node scripts/film-p
 | MCP server | `rovo:mcp` (5 tools) | same actions |
 | Search | `jira:entityProperty` (report and filing fields in JQL) | [manifest.yml](app/manifest.yml) |
 
-State lives on Jira itself: the analysis is an issue property on the report, each filing is a sub-task with its row in a property and its CSV as an attachment, and replies are JSM comments. Nothing about a report is kept outside the site.
+State lives on Jira itself: the analysis is an issue property on the report, each filing is a sub-task with its row in a property and its CSV as an attachment, and replies are JSM comments. Nothing about a report is kept outside the site, and the app makes no calls outside Atlassian: Forge reports it as eligible for the Runs on Atlassian program.
 
 ### Decisions worth knowing
 

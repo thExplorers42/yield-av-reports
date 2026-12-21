@@ -1,12 +1,10 @@
 # STATUS.md
 
-**Phase:** 8 of 8, submission kit (2026-12-21 05:40 UTC).
-- Fresh install verified: 59/59 live checks on a new desk (AVR2).
-- Visual UX pass done with the real Atlaskit components: every screen state at real widths, fixes below.
+**Phase:** done, waiting on people (2026-12-21 05:40 UTC). **DONE.md** has the proof and the steps left.
+- Full live run 66/66 on AVR2 (05:22 UTC); fresh install 59/59; 76 unit tests; lint clean; production deployed (2.0.0, D24).
 - Submission kit drafted: README, docs/DEVPOST.md, the film's story brief and timed script (docs/demo/), scripts/film-prep.mjs, an open SKILL.md for outside MCP agents (mcp-skill/), the architecture diagram.
-- Scripting the film found two real bugs, both fixed and deployed (see "Found while scripting the film").
-- Still missing: a look in a real browser on the demo site. That needs a person to sign the agent browser in (BLOCKERS.md, step 1).
-- Next: the one-command real-site screenshot script, a full live run, DONE.md.
+- Scripting the film found real bugs, all fixed and deployed (see "Found while scripting the film").
+- Waiting on a person: the browser sign-in (then `node tools/ui-preview/look-live.mjs`), MCP tools switched on and the Rovo agent tried once (then `node scripts/proof-logs.mjs`), the install link, the film, the repo, the Devpost form.
 
 ## Works (verified live on the demo site, development environment)
 - **Setup** (the setup page's resolver calls): creates the AVR desk (JSM project, 4 request types, 3 customer organizations), loads the demo fleet (24 vehicles, 63 events), raises the golden, crash and police-notice samples, replays real 311 records.
@@ -97,11 +95,8 @@
 - Rovo chat with the agent (needs the browser) and MCP from an external client (needs the admin to enable tools).
 
 ## Next
-1. A one-command screenshot script for the real site, ready for when the browser is signed in.
-2. A full live run, then DONE.md with the proof and the human steps.
-3. **Real-browser look,** once a person signs the agent browser in (BLOCKERS.md, step 1):
-   - pages: AVR2-1, AVR2-5, the Filings page, Yield setup and the portal;
-   - widths: wide and narrow.
+1. **Real-browser look,** once a person signs the agent browser in (BLOCKERS.md, step 1): `node tools/ui-preview/look-live.mjs` (the panel confirmed and to confirm, the confirm dialog, Filings with Review row, Yield setup, the help-centre request; 1440 and 1024 px). Fix what looks off, deploy development and production again.
+2. **`forge logs` proof** for the bonus prizes once the MCP tools are on and the agent has been asked once (BLOCKERS.md, steps 2 and 3): `node scripts/proof-logs.mjs`, then add the lines to DONE.md.
 
 ## Blockers
 None for the build. Human-only steps are in BLOCKERS.md.

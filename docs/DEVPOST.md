@@ -98,7 +98,7 @@ The best automation here is not a chatbot. It is a change of who does the work, 
 
 ## How Yield meets the technology requirement
 
-Yield is a Forge app (Node.js 24 runtime, UI Kit) that integrates with **Jira Service Management** (service project, request types, customer organizations, portal and email intake, public replies, queues), **Jira** (product trigger, issue panel, issue properties and JQL entity properties, sub-tasks with due dates and attachments) and **Rovo** (an agent, skills and actions, and an MCP server through `rovo:mcp`). It uses Forge LLM for reading reports and Forge storage entities for vehicle events. Nothing leaves Atlassian: geocoding uses data shipped inside the app.
+Yield is a Forge app (Node.js 24 runtime, UI Kit) that integrates with **Jira Service Management** (service project, request types, customer organizations, portal and email intake, public replies, queues), **Jira** (product trigger, issue panel, issue properties and JQL entity properties, sub-tasks with due dates and attachments) and **Rovo** (an agent, skills and actions, and an MCP server through `rovo:mcp`). It uses Forge LLM for reading reports and Forge storage entities for vehicle events. Nothing leaves Atlassian: geocoding uses data shipped inside the app, and Forge reports the production version as eligible for the Runs on Atlassian program.
 
 ---
 
