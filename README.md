@@ -79,7 +79,7 @@ Optional: in Project settings > Request types, add the four Yield request types 
 
 1. Open the request the sample created. The **Yield** panel reads it in about ten seconds: the facts with the captain's words, **TW-0412** as a strong match with the evidence, and what the report requires.
 2. **Confirm vehicle.** The duties update from the vehicle's record: a DMV immobilization row, a CPUC stoppage row and a CPUC complaint row.
-3. **Create filings (3).** Three sub-tasks appear, each with its due date and its CSV attached.
+3. **Create filings.** One sub-task per required filing (three for this sample), each with its due date and its CSV attached.
 4. Edit the drafted reply if you like, then **Send reply**. The reporter gets it as a normal JSM reply.
 5. Open **Filings** in the project's sidebar. **Review row** shows every column with its source; fill the open cells, download the quarterly file, and **Record submission** with any reference.
 6. Undo is everywhere: **Not this vehicle** and **Undo confirmation** on the vehicle, **Restore** on a vehicle ruled out, **Not right** and **Undo change** on a fact, **Restore** on an edited cell of a filing row.
@@ -88,7 +88,7 @@ Optional: in Project settings > Request types, add the four Yield request types 
 
 Open Rovo chat and choose **Vehicle report desk**, or open it from a report. Try: "Which vehicle was this, and how sure is the match?", "What does this report require, and by when?", "Draft a reply to the reporter", "What filings are due in the next 14 days?". The agent asks before confirming a vehicle.
 
-Tried in Rovo chat on the demo site: "What filings are due in the next 14 days?" got the eight filings due, each with its report and vehicle, and the agent's call is in the app's `forge logs` ([submission/proof/rovo-chat.txt](submission/proof/rovo-chat.txt)).
+Tried on the production install, from inside a report that had a strong but unconfirmed match: "Which vehicle was this report about, and how sure is the match?" got the vehicle and its evidence in 12 s. "Yes, that is the one. Please confirm TW-0277" made Rovo show its own review card for the write. Once that was pressed, the agent recorded the confirmation, said it can be undone in the panel, and listed the filings now required. Both calls are in the app's `forge logs` as `rovo-in-jira` ([submission/proof/rovo-in-report.txt](submission/proof/rovo-in-report.txt)).
 
 ### 5. The MCP tools
 
@@ -97,11 +97,11 @@ External MCP access is off until an admin turns it on:
 2. In any MCP client (for example the MCP Inspector), add the remote server `https://mcp.atlassian.com/forge/<appId>`. With the install link, `<appId>` is `5fea41b1-4b21-4461-aa39-59edcbe3d0b1`; from source, it is the UUID in `app.id` of `app/manifest.yml` after `forge register`. The client opens Atlassian's OAuth consent; pick the site.
 3. Tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings`, `draft-reporter-reply`. Confirming a vehicle is deliberately not an MCP tool (a person does that). On a development installation the names end in `_development`.
 
-Tried from an outside client on the demo site: [submission/proof/](submission/proof/) has the tool list, two calls with their answers, and the same calls in the app's `forge logs`.
+Tried against the production install on the demo site, from an outside client (official MCP SDK, Atlassian's OAuth consent). A report came in first and found no vehicle. Then `record-vehicle-event` for TW-0277 returned that report among those it may explain, with its evidence. `get-report-analysis` showed the new strong match, `draft-reporter-reply` returned a draft, and an event for a vehicle outside the registry was refused. [submission/proof/](submission/proof/) has each call's output and the same calls in the app's `forge logs` (`surface=mcp`).
 
 For agents outside Atlassian, [mcp-skill/SKILL.md](mcp-skill/SKILL.md) tells a fleet's own tooling how to send vehicle events and ask the desk questions with only these tools. [app/skills/](app/skills/) has the two skills the Rovo agent uses: triage a vehicle report, and prepare a regulator filing.
 
-Try `record-vehicle-event` with a stop near Fire Station 7 (`node scripts/film-prep.mjs` prints ready-made arguments for one that started 20 minutes ago), then raise the sentence it prints on the help center: the report finds that stop on its own.
+Recording a vehicle event needs an account that administers the desk project, or a Jira admin, and a vehicle in the fleet registry; anything else is refused with nothing stored. Try `record-vehicle-event` with a stop near Fire Station 7 (`node scripts/film-prep.mjs` prints ready-made arguments for one that started 20 minutes ago), then raise the sentence it prints on the help center: the report finds that stop on its own.
 
 ## How it works
 

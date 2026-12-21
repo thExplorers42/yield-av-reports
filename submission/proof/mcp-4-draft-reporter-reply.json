@@ -1,0 +1,18 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"issueKey\":\"AVR-42\",\"draft\":\"Hello,\\n\\nThank you for reporting this.\\n\\nWe are identifying which of our vehicles this was and will update you here.\\n\\nYour reference is AVR-42. If anything here is wrong, reply to this message and a person will look at it.\\n\\nTollwind report desk\",\"basedOn\":[\"Vehicle not yet confirmed\"],\"vehicleConfirmed\":false,\"notSent\":\"Yield never sends replies. A person edits this draft and sends it from the report panel, so the reporter gets it by email.\"}"
+    }
+  ],
+  "structuredContent": {
+    "issueKey": "AVR-42",
+    "draft": "Hello,\n\nThank you for reporting this.\n\nWe are identifying which of our vehicles this was and will update you here.\n\nYour reference is AVR-42. If anything here is wrong, reply to this message and a person will look at it.\n\nTollwind report desk",
+    "basedOn": [
+      "Vehicle not yet confirmed"
+    ],
+    "vehicleConfirmed": false,
+    "notSent": "Yield never sends replies. A person edits this draft and sends it from the report panel, so the reporter gets it by email."
+  },
+  "isError": false
+}

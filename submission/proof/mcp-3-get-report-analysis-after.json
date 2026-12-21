@@ -1,0 +1,169 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"issueKey\":\"AVR-42\",\"headline\":\"AVR-42: best match TW-0277 (strong), not yet confirmed; no filings required.\",\"reporterWrote\":\"Engine 5 crew here. One of your driverless cars stopped in the middle of Hayes Street at Fillmore about 15 minutes ago and sat there for around 5 minutes with its hazards on. Traffic backed up behind it and nobody came out to it.\",\"readBy\":\"model and rules\",\"facts\":[{\"fact\":\"Place\",\"value\":\"Hayes St & Fillmore St\",\"quote\":\"Hayes Street at Fillmore\",\"source\":\"reporter\",\"needsCheck\":false},{\"fact\":\"Time\",\"value\":\"2026-12-21 02:54–03:24\",\"quote\":\"about 15 minutes ago\",\"source\":\"reporter\",\"needsCheck\":false},{\"fact\":\"How long\",\"value\":5,\"quote\":\"for around 5 minutes\",\"source\":\"reporter\",\"needsCheck\":false},{\"fact\":\"Responder unit\",\"value\":\"Engine 5\",\"quote\":\"Engine 5\",\"source\":\"reporter\",\"needsCheck\":false},{\"fact\":\"Delayed an emergency vehicle\",\"value\":\"yes\",\"quote\":\"Engine 5\",\"source\":\"reporter\",\"needsCheck\":true},{\"fact\":\"Vehicle stopped\",\"value\":\"yes\",\"quote\":\"stopped in the middle of Hayes Street at Fillmore\",\"source\":\"reporter\",\"needsCheck\":false}],\"vehicle\":{\"state\":\"needs confirmation by a person\",\"searched\":\"within 300 m and 30 minutes of the place and time in the report (7 fleet events checked)\",\"candidates\":[{\"fleetId\":\"TW-0277\",\"eventId\":\"TW-0277-20261221-0308\",\"strength\":\"strong\",\"score\":1,\"evidence\":[\"Stopped 15 m from Hayes St & Fillmore St\",\"03:08–03:13; the report says “about 15 minutes ago”\",\"It lasted 5 minutes; the report says “for around 5 minutes”\",\"Afterwards remote assistance guided it out\"],\"syntheticData\":true}]},\"required\":[],\"toCheck\":[{\"duty\":\"CPUC incident and complaint (quarterly report row)\",\"regulator\":\"CPUC\",\"status\":\"check\",\"due\":\"by 1 February 2027\",\"late\":false,\"why\":[\"No vehicle is confirmed yet. Confirm whether it was one of our vehicles.\",\"It is a complaint about safety.\"],\"rule\":[{\"cite\":\"CPUC Decision 24-11-002, section 3.1.2\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"},{\"cite\":\"Decision 24-11-002, section 3.1.2\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"},{\"cite\":\"CPUC Decision 24-11-002, Ordering Paragraph 3\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"}]},{\"duty\":\"CPUC stoppage event (quarterly report row)\",\"regulator\":\"CPUC\",\"status\":\"check\",\"late\":false,\"why\":[\"Depends on the vehicle record, so confirm the vehicle first. A stop of two minutes or more in passenger service that needed outside help is a row.\"],\"rule\":[{\"cite\":\"CPUC Decision 24-11-002, Ordering Paragraph 5\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"},{\"cite\":\"Decision 24-11-002, section 3.4.2\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"},{\"cite\":\"Decision 24-11-002, section 3.4.2\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"},{\"cite\":\"CPUC Decision 24-11-002, Ordering Paragraph 3\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"}]},{\"duty\":\"DMV vehicle immobilization (quarterly report row)\",\"regulator\":\"California DMV\",\"status\":\"check\",\"late\":false,\"why\":[\"Depends on the vehicle record, so confirm the vehicle first. A stop in a travel lane that a person had to drive or retrieve is a row.\"],\"rule\":[{\"cite\":\"13 CCR §227.02(zz)\",\"url\":\"https://www.dmv.ca.gov/portal/file/order-to-adopt-article-3-7-regulations-pdf/\"},{\"cite\":\"13 CCR §228.36\",\"url\":\"https://www.dmv.ca.gov/portal/file/order-to-adopt-article-3-8-regulations-pdf/\"}]}],\"notRequired\":[{\"duty\":\"NHTSA crash report (5-Day)\",\"why\":\"No crash is alleged. A stop, a blocked road or a near miss is not reportable to NHTSA unless a crash happened.\"},{\"duty\":\"Police Notice of AV Noncompliance (OL 325) to the DMV\",\"why\":\"No police Notice of AV Noncompliance (form OL 325) is mentioned.\"}],\"replySent\":false,\"note\":\"Times are Pacific. Yield prepares filings and drafts; people confirm the vehicle, submit filings and send replies.\"}"
+    }
+  ],
+  "structuredContent": {
+    "issueKey": "AVR-42",
+    "headline": "AVR-42: best match TW-0277 (strong), not yet confirmed; no filings required.",
+    "reporterWrote": "Engine 5 crew here. One of your driverless cars stopped in the middle of Hayes Street at Fillmore about 15 minutes ago and sat there for around 5 minutes with its hazards on. Traffic backed up behind it and nobody came out to it.",
+    "readBy": "model and rules",
+    "facts": [
+      {
+        "fact": "Place",
+        "value": "Hayes St & Fillmore St",
+        "quote": "Hayes Street at Fillmore",
+        "source": "reporter",
+        "needsCheck": false
+      },
+      {
+        "fact": "Time",
+        "value": "2026-12-21 02:54–03:24",
+        "quote": "about 15 minutes ago",
+        "source": "reporter",
+        "needsCheck": false
+      },
+      {
+        "fact": "How long",
+        "value": 5,
+        "quote": "for around 5 minutes",
+        "source": "reporter",
+        "needsCheck": false
+      },
+      {
+        "fact": "Responder unit",
+        "value": "Engine 5",
+        "quote": "Engine 5",
+        "source": "reporter",
+        "needsCheck": false
+      },
+      {
+        "fact": "Delayed an emergency vehicle",
+        "value": "yes",
+        "quote": "Engine 5",
+        "source": "reporter",
+        "needsCheck": true
+      },
+      {
+        "fact": "Vehicle stopped",
+        "value": "yes",
+        "quote": "stopped in the middle of Hayes Street at Fillmore",
+        "source": "reporter",
+        "needsCheck": false
+      }
+    ],
+    "vehicle": {
+      "state": "needs confirmation by a person",
+      "searched": "within 300 m and 30 minutes of the place and time in the report (7 fleet events checked)",
+      "candidates": [
+        {
+          "fleetId": "TW-0277",
+          "eventId": "TW-0277-20261221-0308",
+          "strength": "strong",
+          "score": 1,
+          "evidence": [
+            "Stopped 15 m from Hayes St & Fillmore St",
+            "03:08–03:13; the report says “about 15 minutes ago”",
+            "It lasted 5 minutes; the report says “for around 5 minutes”",
+            "Afterwards remote assistance guided it out"
+          ],
+          "syntheticData": true
+        }
+      ]
+    },
+    "required": [],
+    "toCheck": [
+      {
+        "duty": "CPUC incident and complaint (quarterly report row)",
+        "regulator": "CPUC",
+        "status": "check",
+        "due": "by 1 February 2027",
+        "late": false,
+        "why": [
+          "No vehicle is confirmed yet. Confirm whether it was one of our vehicles.",
+          "It is a complaint about safety."
+        ],
+        "rule": [
+          {
+            "cite": "CPUC Decision 24-11-002, section 3.1.2",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          },
+          {
+            "cite": "Decision 24-11-002, section 3.1.2",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          },
+          {
+            "cite": "CPUC Decision 24-11-002, Ordering Paragraph 3",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          }
+        ],
+        "filing": null
+      },
+      {
+        "duty": "CPUC stoppage event (quarterly report row)",
+        "regulator": "CPUC",
+        "status": "check",
+        "due": null,
+        "late": false,
+        "why": [
+          "Depends on the vehicle record, so confirm the vehicle first. A stop of two minutes or more in passenger service that needed outside help is a row."
+        ],
+        "rule": [
+          {
+            "cite": "CPUC Decision 24-11-002, Ordering Paragraph 5",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          },
+          {
+            "cite": "Decision 24-11-002, section 3.4.2",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          },
+          {
+            "cite": "Decision 24-11-002, section 3.4.2",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          },
+          {
+            "cite": "CPUC Decision 24-11-002, Ordering Paragraph 3",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          }
+        ],
+        "filing": null
+      },
+      {
+        "duty": "DMV vehicle immobilization (quarterly report row)",
+        "regulator": "California DMV",
+        "status": "check",
+        "due": null,
+        "late": false,
+        "why": [
+          "Depends on the vehicle record, so confirm the vehicle first. A stop in a travel lane that a person had to drive or retrieve is a row."
+        ],
+        "rule": [
+          {
+            "cite": "13 CCR §227.02(zz)",
+            "url": "https://www.dmv.ca.gov/portal/file/order-to-adopt-article-3-7-regulations-pdf/"
+          },
+          {
+            "cite": "13 CCR §228.36",
+            "url": "https://www.dmv.ca.gov/portal/file/order-to-adopt-article-3-8-regulations-pdf/"
+          }
+        ],
+        "filing": null
+      }
+    ],
+    "notRequired": [
+      {
+        "duty": "NHTSA crash report (5-Day)",
+        "why": "No crash is alleged. A stop, a blocked road or a near miss is not reportable to NHTSA unless a crash happened."
+      },
+      {
+        "duty": "Police Notice of AV Noncompliance (OL 325) to the DMV",
+        "why": "No police Notice of AV Noncompliance (form OL 325) is mentioned."
+      }
+    ],
+    "replySent": false,
+    "note": "Times are Pacific. Yield prepares filings and drafts; people confirm the vehicle, submit filings and send replies."
+  },
+  "isError": false
+}

@@ -1,8 +1,9 @@
 // Entry points: the product trigger and queue consumer that read new reports, the resolver behind
 // the report panel, the Filings queue page and the setup page, and the Rovo actions / MCP tools.
 import { makeResolver } from '@forge/resolver';
-import { Queue } from '@forge/events';
-import { getProperty, FILING_PROPERTY } from './backend/jira.js';
+import { route } from '@forge/api';
+import { getProperty, jira, FILING_PROPERTY } from './backend/jira.js';
+import { queueRead, readQueuedRecently } from './backend/queue.js';
 import { getDesk, getProfile, isDeskReport, saveProfile } from './backend/desk.js';
 import {
   analyzeIssue, showPanelByDefault, confirmVehicle, rejectVehicle, unconfirmVehicle, restoreVehicle,
@@ -18,8 +19,6 @@ export {
   getReportAnalysis, listDueFilings, draftReporterReply, confirmVehicleMatch, recordVehicleEvent, findReportsNear,
 } from './backend/actions.js';
 
-const reports = new Queue({ key: 'yield-reports' });
-
 // ---------- reading new reports ----------
 
 /** avi:jira:created:issue. Only the desk's own reports are queued; filings and other projects are not. */
@@ -27,8 +26,7 @@ export async function onIssueCreated(event) {
   const issue = event?.issue;
   const desk = await getDesk();
   if (!isDeskReport(issue, desk)) return;
-  await reports.push({ body: { issueKey: issue.key, reason: 'created' } });
-  console.log('yield report queued', JSON.stringify({ issueKey: issue.key }));
+  await queueRead(issue.key, 'trigger');
 }
 
 /** Queue consumer: read the report (model, with the rules as the fallback) and open the panel by default. */
@@ -86,6 +84,11 @@ guarded('getReport', PANEL, async (req) => {
     // A filing keeps its report on the request it came from; it is never read as a report itself.
     const filing = await getProperty(issueKey, FILING_PROPERTY);
     if (filing) return { state: 'filing', parentKey: filing.parent || null };
+    // Not read yet: ask once, in case the event that queues the read was lost (never a second read).
+    if (!(await readQueuedRecently(issueKey))) {
+      const issue = await jira.get(route`/rest/api/3/issue/${issueKey}?fields=project,issuetype`).catch(() => null);
+      if (isDeskReport(issue, desk)) await queueRead(issueKey, 'panel');
+    }
     return { state: 'reading', issueKey };
   }
   return { state: 'ready', ...(await reportView(issueKey, analysis)) };

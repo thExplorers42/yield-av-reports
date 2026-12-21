@@ -1,0 +1,27 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"eventId\":\"TW-0277-20261221-0308\",\"stored\":\"created\",\"syntheticData\":true,\"reportsItMayExplain\":[{\"issueKey\":\"AVR-42\",\"score\":1,\"evidence\":[\"Stopped 15 m from Hayes St & Fillmore St\",\"03:08–03:13; the report says “about 15 minutes ago”\",\"It lasted 5 minutes; the report says “for around 5 minutes”\",\"Afterwards remote assistance guided it out\"]}],\"note\":\"Each report now lists this vehicle as a candidate. A person confirms it in the report panel.\"}"
+    }
+  ],
+  "structuredContent": {
+    "eventId": "TW-0277-20261221-0308",
+    "stored": "created",
+    "syntheticData": true,
+    "reportsItMayExplain": [
+      {
+        "issueKey": "AVR-42",
+        "score": 1,
+        "evidence": [
+          "Stopped 15 m from Hayes St & Fillmore St",
+          "03:08–03:13; the report says “about 15 minutes ago”",
+          "It lasted 5 minutes; the report says “for around 5 minutes”",
+          "Afterwards remote assistance guided it out"
+        ]
+      }
+    ],
+    "note": "Each report now lists this vehicle as a candidate. A person confirms it in the report panel."
+  },
+  "isError": false
+}

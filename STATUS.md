@@ -1,11 +1,12 @@
 # STATUS.md
 
-**Phase:** done, waiting on people (2026-12-21 07:50 UTC). **DONE.md** has the proof, the real-browser before and after, and the steps left.
-- Looked at in Jira itself (the shared signed-in Safari window, 05:40 to 06:45 UTC): seven things fixed (DONE.md, "Real-browser UI pass"); the Vehicle report panel now shows only on the desk's own requests, and the Filings page in any other project points to the desk (D26), both checked in the browser.
-- Full live run 69/69 on AVR2 with the final code (06:38 to 06:40 UTC); 82 unit tests; lint clean; production 3.2.0 (3.0.0 was a major version because D26 added two narrow scopes; 3.1.0 and 3.2.0 only change how the logs name the caller, D27).
-- Diagrams: the user's journey at the top of the README, the architecture under "How it works", both in submission/DEVPOST.md, PNG and SVG in submission/diagrams/.
-- Submission kit: README, submission/DEVPOST.md, the film's story brief and timed script (docs/demo/), scripts/film-prep.mjs, an open SKILL.md for outside MCP agents (mcp-skill/).
-- Both bonus proofs (submission/proof/): an outside MCP client listed the five tools and called them (07:23 to 07:38 UTC), and the Rovo agent answered in Rovo chat (07:42 UTC); `forge logs` names each caller (`mcp`, `rovo-chat`) from what it sends (D27).
+**Phase:** final review's P0 list done on production (2026-12-21 11:40 UTC). **DONE.md** ("On production") has the proof; REVIEW-FINAL.md has the review.
+- Production 3.4.0 is the demo site's install (dev removed); MCP tools switched on again. The desk is AVR, cleared of test runs (D28).
+- Walking the judge steps on production found that samples raised from setup were never read (the trigger ignores the app's own calls; tests used the dev hook). Fixed in 3.4.0 and checked on production (D29).
+- Both bonus proofs redone on production (submission/proof/): an outside MCP client's `record-vehicle-event` found a waiting report (AVR-42), and the Rovo agent confirmed that vehicle from inside the report after Rovo's own review card. `forge logs`: `mcp` and `rovo-in-jira`.
+- Fixed from the review: local dates for vehicle events and submissions; reads for agents fail closed; `record-vehicle-event` needs a desk or Jira admin and a registry vehicle (D30); the panel puts the vehicle and the filings first and folds the quotes; DATA.md's narrative claim; the judge steps no longer quote fixed dates or counts.
+- Forge LLM's shared quota counted: one read per new report, about 2,000 tokens; over 20 full judge runs fit in one hour (D31).
+- 86 unit tests; lint clean.
 - Waiting on a person: the help centre's request types, the install link, the film, the repo, the Devpost form.
 
 ## Works (verified live on the demo site, development environment)

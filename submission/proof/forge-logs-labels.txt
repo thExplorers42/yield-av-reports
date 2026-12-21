@@ -1,4 +1,0 @@
-forge logs, development, last 10m: 2 action call(s); 0 from the live tests' hook; 2 from Rovo or an MCP client.
-  2026-12-21T07:38:54.085Z  list-due-filings  surface=mcp  caller=user  invocation ff7d2471  context keys: cloudId,moduleKey,userAccess
-  2026-12-21T07:42:15.804Z  list-due-filings  surface=rovo-chat  caller=user  invocation b6772935  context keys: accountId,agentId,cloudId,moduleKey,userAccess
-Rovo chat: 1 call(s). Rovo in a work item: 0 call(s). MCP client: 1 call(s).

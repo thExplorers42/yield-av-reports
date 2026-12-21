@@ -12,6 +12,7 @@ This skill is the fleet's side: it sends the events, so every report can find it
 
 - MCP server: `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1`, signed in as a user of the Atlassian site where Yield is installed.
 - A site admin must first turn on the app's MCP tools: admin.atlassian.com → Apps → Sites → (the site) → Connected apps → Yield AV reports → Tools.
+- To record vehicle events, sign in with an account that administers the desk project, or a Jira admin. Yield checks this as you, and only accepts vehicles already in its fleet registry. Otherwise it refuses and stores nothing, because an event can make a vehicle the candidate on reports that start legal deadlines. Reading tools return only what your account can see in Jira.
 - Tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings`, `draft-reporter-reply`. Confirming which vehicle a report is about is not a tool here: a person does that in the report panel.
 
 ## When a vehicle event ends: `record-vehicle-event`

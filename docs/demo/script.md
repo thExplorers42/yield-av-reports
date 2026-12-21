@@ -1,6 +1,6 @@
 # Demo film script: Yield (about 2:58)
 
-The story, choices and disclosures are in `story-brief.md`. This file is the timed narration, the picture under each line, what to record and in what order, and the upload text. Every on-screen word below is what the product really shows (checked against `app/src/frontend/*.jsx` and live runs on AVR2); every number is from `DATA.md` or `USER.md`.
+The story, choices and disclosures are in `story-brief.md`. This file is the timed narration, the picture under each line, what to record and in what order, and the upload text. Every on-screen word below is what the product really shows (checked against `app/src/frontend/*.jsx` and live runs on AVR2, then on the production install's desk, AVR); every number is from `DATA.md` or `USER.md`.
 
 - **Voice:** female, mid-low, calm, American, measured, like a fire dispatcher. Tension comes from the pauses. Lines in quotes are spoken; spellings in brackets are for the voice engine.
 - **Music:** a low synth pulse for 0:00–0:42, silence from 0:42 to 0:47, a soft bed through the product, a warm pad from 2:44. Generated or self-made only.
@@ -69,7 +69,7 @@ If the images look artificial, use the fallback: open directly on the real 311 d
 3. **Request types on the help centre** (BLOCKERS 4): "A vehicle blocked an emergency response" must be in a portal group, or the demo reporter cannot see it.
 4. **A demo reporter you can read mail for:** Apps → Yield setup → Add demo reporter, with a plus-addressed variant of your own address (`you+captain@…`), in the San Francisco Fire Department organization. Sign in to the help centre as that customer in a second browser profile. Never use a real person's address.
 5. **The reply email works:** add one public comment to a test request raised by that reporter and check that the phone gets the email.
-6. **Rehearse** with `YIELD_DESK_KEY=AVR2 node scripts/live-test.mjs film` at least an hour before the take, so the rehearsal's stop is not a second candidate. (A second stop by the same car close in time is shown as "TW-0412 also stopped nearby", which is correct but adds a line.)
+6. **Rehearse** at least an hour before the take: call `record-vehicle-event` with `node scripts/film-prep.mjs`'s arguments, then raise its sentence on the desk (AVR, production). That way the rehearsal's stop is not a second candidate. (`scripts/live-test.mjs film` needs the development install and its test hook, which the demo site no longer has.) (A second stop by the same car close in time is shown as "TW-0412 also stopped nearby", which is correct but adds a line.)
 7. **Screen:** 1920×1080, browser zoom 110 to 125 %, bookmarks bar hidden, other notifications off on the laptop and the phone.
 8. **Keep private things off screen:** the site address (address bar, email links, the sender line), your email address (the To: line, profile menus) and your display name if it is personal ("Confirmed by" and Activity show it). Crop or blur in the edit; never show `.env` or a token.
 

@@ -34,7 +34,7 @@ Checked and downloaded on 2026-12-21. Raw files live in `data/raw/` (git-ignored
   - Sources the operators ticked: telematics 1,745, field report 363, complaint/claim 12, law enforcement 6, state or other agency 0.
 - **How we use it:**
   1. The report's data elements (column names) define the fields our NHTSA draft pre-fills.
-  2. Real narratives (public domain) are few-shot style examples for drafting the narrative, so drafts read like the reports NHTSA actually receives.
+  2. The narrative cell is drafted by a fixed template from the report's facts and the vehicle's record (`app/src/lib/rows.js`), never by the model; we read the real public-domain narratives only to see what NHTSA receives, and the draft is marked "Edit before filing".
   3. Vehicle make/model/model year and ADS-version strings shape the synthetic demo fleet (see 2.2), so it looks like a real fleet.
 
 ### 1.3 Regulator rules and templates (real, used for the duty rules and the CSV exports)

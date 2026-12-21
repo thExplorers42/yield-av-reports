@@ -7,6 +7,7 @@ import { getDesk, saveDesk, REQUEST_TYPES, ORGANIZATIONS, getProfile } from './d
 import { putEvents, setFleet, getFleet, recentEvents, getSetting, setSetting } from './store.js';
 import { FLEET, goldenScenario, crashScenario, noticeScenario, backgroundEvents, replayRecords, replayRecord, replayEvents, replayDescription, REPLAY_SOURCE } from '../lib/demo.js';
 import { UserError } from './reports.js';
+import { queueRead } from './queue.js';
 
 const TEMPLATE = 'com.atlassian.servicedesk:company-managed-general-service-project';
 const MARKER = 'Set up by Yield.';
@@ -213,6 +214,8 @@ export async function raiseSample(kind, { accountId = null } = {}) {
   if (desk.demoReporter?.accountId && kind === 'golden') body.raiseOnBehalfOf = desk.demoReporter.accountId;
   const req = await jira.post(route`/rest/servicedeskapi/request`, body, 'user');
   await labelSynthetic(req.issueKey, 'This is a synthetic sample report raised from Yield setup. Tollwind is a fictional operator, and the vehicle events that explain it are synthetic demo data.');
+  // The trigger ignores requests the app raises, so the read is queued here.
+  await queueRead(req.issueKey, 'setup');
   console.log('yield sample raised', JSON.stringify({ kind, issueKey: req.issueKey, events: sc.events.length, by: accountId ? 'admin' : null }));
   return { issueKey: req.issueKey, kind };
 }
@@ -235,6 +238,7 @@ export async function raise311(caseId) {
     fields: { description: { type: 'doc', version: 1, content: replayDescription(rec).split('\n').map((line) => ({ type: 'paragraph', content: [{ type: 'text', text: line }] })) } },
   }, 'user').catch((e) => console.warn('yield 311 description not set', String(e.message).slice(0, 160)));
   await labelSynthetic(req.issueKey, 'Real City 311 record (DataSF, PDDL 1.0). Any Tollwind vehicle event shown for it is synthetic demo data.');
+  await queueRead(req.issueKey, 'setup');
   await saveDesk({ ...desk, replayed: { ...(desk.replayed || {}), [rec.caseId]: req.issueKey } });
   console.log('yield 311 raised', JSON.stringify({ caseId: rec.caseId, issueKey: req.issueKey }));
   return { issueKey: req.issueKey, caseId: rec.caseId };

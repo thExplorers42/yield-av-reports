@@ -1,8 +1,25 @@
 # DONE.md: Yield (AVR)
 
-**State on 2026-12-21, 07:50 UTC:** built, tested on the demo site, looked at in a real browser and fixed, deployed to production (3.2.0), submission kit drafted with its two diagrams. Both bonus proofs are done: the Rovo agent answered in Rovo chat, and an outside MCP client called the tools, each call in the app's `forge logs` (`submission/proof/`). Still needing a person: steps 1 to 7 below (the help centre's request types, then everything that publishes something).
+**State on 2026-12-21, 11:40 UTC:** production 3.4.0 is the demo site's install (the development install is removed), and the judge steps were walked on it in a real browser. Both bonus proofs were redone on production: an outside MCP client recorded a fleet event that found a waiting report, and the Rovo agent confirmed that vehicle from inside the report. Each call is in production's `forge logs` (`submission/proof/`). The demo desk (AVR) is cleared of test runs. Still needing a person: the steps at the end (the install link, the film, publishing the code, the Devpost form, and the optional ones).
 
-## Proof
+## On production (2026-12-21, 11:05 to 11:40 UTC)
+
+The final review's P0 list, done on the production build on the demo site. Commands were run from `apps/robotaxi-reports` with the context pack's credentials, and output redacted.
+
+| Check | How | Result |
+|---|---|---|
+| Production installed in place of dev | `forge deploy -e production`; `forge uninstall -e development`; `forge install -e production`; `../tools/mcp-enable "Yield AV reports"` | 3.3.0, then **3.4.0** (no scope change, upgraded in place). MCP tools: Enabled. `forge install list`: one installation, production, up to date |
+| Demo desk cleaned | `scripts/jira.sh` DELETE, after saving each key and summary to `.dev/cleanup/` | AVR2's 59 and AVR's 39 test-run work items deleted. The desk is AVR, "Tollwind vehicle reports" (D28); AVR2 is renamed "(spare, empty)" and unmarked |
+| Judge setup, by hand in the browser | `../tools/with-browser scripts/walk-setup.sh <prefix> AVR ...` | Create the desk, Load the demo fleet (24 vehicles, 63 events), Add demo reporter ("Demo captain (synthetic)", an example.com address), then the samples and two real 311 records |
+| **Bug found and fixed** | Walking setup on production | Samples raised from setup were never read: the trigger's `ignoreSelf` drops the app's own calls, and the tests ran the consumer through the dev hook. Fixed in 3.4.0 (D29): setup queues the read itself, and a panel that finds no reading asks once. After the fix: the police notice, two 311 records and the golden report were all queued by setup and read (`yield report queued {"via":"setup"}`) |
+| Trigger path | A request raised by a person through REST (AVR-42) | Queued by the trigger and read by the model in 10 s |
+| MCP, outside client | `node ../tools/mcp-client/client.mjs <url> list`, then five `call`s | Production tool names. A report with no vehicle (AVR-42) gets its match from `record-vehicle-event` (TW-0277, `reportsItMayExplain: AVR-42`), then `get-report-analysis` says "best match TW-0277 (strong)". `draft-reporter-reply` returns a draft; TW-9999 is refused, nothing stored. All five calls are in `forge logs` as `surface=mcp` ([proof](submission/proof/README.md)) |
+| Rovo, inside a report | `../tools/with-browser scripts/rovo-in-report.sh AVR-42 TW-0277 <prefix>` | Asked which vehicle: TW-0277 with its evidence in 12 s. Asked to confirm: Rovo showed its own review card, which was pressed; the agent confirmed and listed the filings now required; the panel showed Confirmed. `get-report-analysis` and `confirm-vehicle-match` in `forge logs` as `rovo-in-jira` ([proof](submission/proof/rovo-in-report.txt)) |
+| Panel, answer first | The golden report AVR-46 in Jira | "Needs confirmation", then "Next: confirm the vehicle. TW-0412 is the strong match.", then the vehicle card and what the report requires; the facts are one line each, with the reporter's words behind one expander. The confirmation dialog shows the stop's local date (21 December, 02:33–02:42 Pacific) |
+| Forge LLM quota (shared, about $1 an hour) | Counted from production's `yield llm read` lines | One read per new report, about 1,750 input and 180 to 230 output tokens; 311 records and every later step use no model call. Under $0.01 a read even at $5 per million tokens, so over 100 reads an hour: more than 20 full judge runs in the same hour (D31) |
+| Unit tests | `cd app && npm test` | **86/86** (adds evening and cross-midnight stops, the submission date in the desk's zone, the fleet-event refusals, a January report) |
+
+## Proof from the development install (before 2026-12-21, 08:00 UTC)
 
 All commands were run from `apps/robotaxi-reports` with the context pack's credentials loaded, and their output was redacted (no host, no email).
 
@@ -15,9 +32,9 @@ All commands were run from `apps/robotaxi-reports` with the context pack's crede
 | Full live run, final code | `YIELD_DESK_KEY=AVR2 node scripts/live-test.mjs setup golden trigger film crash notice replay undo filings actions` | **69/69** (06:38 to 06:40 UTC), after every change below |
 | Fresh install | `scripts/fresh-install.sh`, then the live run on a new desk | **59/59** (04:15 UTC, before the browser pass). Setup created the AVR2 desk from nothing (service project, 4 request types, 3 organizations, demo fleet) |
 | Real browser | `../tools/look` and `../tools/with-browser` on the demo site (Safari, signed in) | Every screen looked at; 7 fixes (below). The panel shows on AVR2 requests only (below) |
-| Rovo agent in Rovo chat | `../tools/with-browser scripts/rovo-ask.sh "What filings are due in the next 14 days?" .dev/rovo/ask` | Answered in 13 s (07:42 UTC): the 8 DMV filings due by 31 December 2026, each with its report and vehicle. Its `list-due-filings` call is in `forge logs` as `rovo-chat`. [submission/proof/rovo-chat.txt](submission/proof/rovo-chat.txt) |
-| MCP from an outside client | `node ../tools/mcp-client/client.mjs https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1 list`, then `call` | The five tools listed; `list-due-filings` and `get-report-analysis` answered (07:29 UTC); the same calls in `forge logs`. The same question as the Rovo one (`withinDays` 14, 07:38 UTC) returned the same 8 filings, logged as `mcp`. [submission/proof/](submission/proof/) |
-| Production | `forge deploy -e production` | Deployed, **version 3.2.0** (07:44 UTC), "eligible for the Runs on Atlassian program" |
+| Rovo agent in Rovo chat | `../tools/with-browser scripts/rovo-ask.sh "What filings are due in the next 14 days?" .dev/rovo/ask` | Answered in 13 s (07:42 UTC) on the development install, logged as `rovo-chat`. Replaced by the production run above |
+| MCP from an outside client | `node ../tools/mcp-client/client.mjs https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1 list`, then `call` | Read tools only, on the development install (07:29 UTC). Replaced by the production run above |
+| Production | `forge deploy -e production` | 3.2.0 at 07:44 UTC; now 3.4.0, installed on the demo site (above) |
 | Privacy | grep of every committed file for the site host, the account email and the user's email | 0 hits |
 
 What the 69/69 run showed, among others:
@@ -54,16 +71,16 @@ The screens were looked at in Jira and the help centre on the demo site, in the 
 - [x] `forge logs` lines showing:
   - [x] the product trigger processing a new report (`yield report queued`, `yield analysed`);
   - [x] the LLM extraction (`yield llm read`); City 311 records are read from their published fields without the model ("311 record read by the rules" in the live run);
-  - [x] **an MCP tool invoked from an MCP client**: five calls from an outside client (official MCP SDK, OAuth consent), in `forge logs` at the client's times (`submission/proof/`);
-  - [x] **the Rovo agent's actions invoked from Rovo**: `list-due-filings` from Rovo chat at 07:42 UTC, logged as `rovo-chat` with the agent id Rovo sends (`submission/proof/rovo-chat.txt`).
-- [x] Unit tests pass (82).
+  - [x] **an MCP tool invoked from an MCP client**, on production: `record-vehicle-event`, `get-report-analysis`, `draft-reporter-reply` and a refused event, from an outside client (official MCP SDK, OAuth consent), each in `forge logs` as `mcp` at the client's times (`submission/proof/`);
+  - [x] **the Rovo agent's actions invoked from Rovo**, on production, inside a report: `get-report-analysis`, then `confirm-vehicle-match` after Rovo's own review card, both logged as `rovo-in-jira` (`submission/proof/rovo-in-report.txt`).
+- [x] Unit tests pass (86).
 - [x] UI pass: every screen's states drawn with the real Atlaskit components at wide and narrow widths (STATUS.md), and then looked at in Jira itself, with the fixes above.
 - [x] Submission kit drafted: README with judge steps, the MCP line and both diagrams; `submission/DEVPOST.md` with the same diagrams; PNG and SVG exports in `submission/diagrams/`; the film's brief and timed script (`docs/demo/`); an open `SKILL.md` for outside agents (`mcp-skill/`).
 
 ## Steps only a person can do, in order
 
 1. **Put the request types on the help centre** (BLOCKERS.md 4). The film's help-centre shot needs it.
-2. **Make the install link:** https://developer.atlassian.com/console/myapps/5fea41b1-4b21-4461-aa39-59edcbe3d0b1/manage/distribution → Distribution controls → Edit → Sharing → Save → copy the link into `submission/DEVPOST.md` and the README. Production 3.2.0 is already deployed (D24, D26, D27).
+2. **Make the install link:** https://developer.atlassian.com/console/myapps/5fea41b1-4b21-4461-aa39-59edcbe3d0b1/manage/distribution → Distribution controls → Edit → Sharing → Save → copy the link into `submission/DEVPOST.md` and the README. Production 3.4.0 is deployed and installed on the demo site (D28, D29).
 3. **Record the film** with `docs/demo/script.md` (checklist, recording order, `node scripts/film-prep.mjs` for the take), make it, upload it to YouTube as public, and put the link in the README and `submission/DEVPOST.md`. The upload text with the disclosures is at the end of the script.
 4. **Publish the code** in a public repository (the repo has no remote; `.env` and `.dev/` are git-ignored), and put the link in `submission/DEVPOST.md`. One file to look at first: `BRIEF.md` (the coordinator's brief) names a folder on this Mac, with its user name.
 5. **Fill in the Devpost form** from `submission/DEVPOST.md`: category Apps for Specialized Industries; bonus prizes Best app with Atlassian MCP and Best Agents; the testing steps; the note that testing needs a site with Rovo. Devpost does not render Mermaid: put `submission/diagrams/user-journey.png` and `architecture.png` where the diagram blocks are, and add both to the gallery.
@@ -76,5 +93,5 @@ The screens were looked at in Jira and the help centre on the demo site, in the 
 
 ## Where things are
 
-- What it does and how to try it: [README.md](README.md). Who it is for: [USER.md](USER.md). Data and licences: [DATA.md](DATA.md). Why it is built this way: [DECISIONS.md](DECISIONS.md) (27 decisions). Current state: [STATUS.md](STATUS.md). Human steps: [BLOCKERS.md](BLOCKERS.md).
+- What it does and how to try it: [README.md](README.md). Who it is for: [USER.md](USER.md). Data and licences: [DATA.md](DATA.md). Why it is built this way: [DECISIONS.md](DECISIONS.md) (31 decisions). Current state: [STATUS.md](STATUS.md). Human steps: [BLOCKERS.md](BLOCKERS.md).
 - Submission text: [submission/DEVPOST.md](submission/DEVPOST.md), diagrams in [submission/diagrams/](submission/diagrams/). Rovo and MCP proof: [submission/proof/](submission/proof/). Film: [docs/demo/story-brief.md](docs/demo/story-brief.md), [docs/demo/script.md](docs/demo/script.md).

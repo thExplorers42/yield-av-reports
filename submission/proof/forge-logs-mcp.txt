@@ -1,0 +1,9 @@
+# forge logs -e production, the same minutes. Report reads and every MCP call (surface=mcp on first write).
+INFO    2026-12-21T11:24:21.719Z yield report queued {"issueKey":"AVR-42","via":"trigger"}
+INFO    2026-12-21T11:24:26.064Z yield llm read {"model":"claude-haiku-5-5","facts":2,"usage":{"input_tokens":1755,"output_tokens":181,"total_tokens":1936}}
+INFO    2026-12-21T11:24:59.682Z yield action get-report-analysis {"surface":"mcp","contextKeys":"cloudId,moduleKey,userAccess","caller":"user","issueKey":"AVR-42"}
+INFO    2026-12-21T11:25:04.724Z yield action record-vehicle-event {"surface":"mcp","contextKeys":"cloudId,moduleKey,userAccess","caller":"user","fleetId":"TW-0277","type":"stop","ok":true}
+INFO    2026-12-21T11:25:05.904Z yield event recorded {"eventId":"TW-0277-20261221-0308","updated":false,"explains":["AVR-42"]}
+INFO    2026-12-21T11:25:07.060Z yield action get-report-analysis {"surface":"mcp","contextKeys":"cloudId,moduleKey,userAccess","caller":"user","issueKey":"AVR-42"}
+INFO    2026-12-21T11:25:09.708Z yield action draft-reporter-reply {"surface":"mcp","contextKeys":"cloudId,moduleKey,userAccess","caller":"user","issueKey":"AVR-42"}
+INFO    2026-12-21T11:25:11.815Z yield action record-vehicle-event {"surface":"mcp","contextKeys":"cloudId,moduleKey,userAccess","caller":"user","fleetId":"TW-9999","type":"stop","ok":false,"refused":"unknown-vehicle"}

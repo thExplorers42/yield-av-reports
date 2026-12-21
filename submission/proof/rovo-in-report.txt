@@ -1,0 +1,102 @@
+# Yield's Rovo agent, asked from inside a report on the production install (demo site), 21 Dec 2026 (UTC).
+# Script: ../tools/with-browser scripts/rovo-in-report.sh AVR-42 TW-0277 <out-prefix> (the shared signed-in Safari window).
+# AVR-42 had TW-0277 as a strong, unconfirmed match, found when the fleet sent the stop over MCP (mcp-2-record-vehicle-event.json).
+
+## Turn 1, sent 11:33:24Z, answered 11:33:36Z
+Sent by user
+
+Which vehicle was this report about, and how sure is the match?
+
+Referencing
+AVR-42: Engine 5 crew here. One of your driverless cars stopped in the middle of Hayes Street at Fillmore about 15 minutes ago and sat there for around 5 minutes with its hazards on. Traffic backed up behind it and nobody came out to it.To Do
+Sent by Rovo
+
+The report AVR-42 has a strong match for vehicle TW-0277, but it has not yet been confirmed by a person.
+
+Match Evidence
+
+The match is based on the following evidence from the vehicle's record:
+
+Location: The vehicle stopped 15 meters from "Hayes Street at Fillmore" (the location reported by the Engine 5 crew).
+
+Time: The stop occurred from 03:08 to 03:13, which aligns with the reporter's estimate of "about 15 minutes ago" (relative to the report time).
+
+Duration: The vehicle was stationary for 5 minutes, matching the reporter's quote of "around 5 minutes."
+
+Resolution: The record shows that remote assistance eventually guided the vehicle out.
+
+Reporter's Account
+
+The Engine 5 crew reported that the vehicle "stopped in the middle of Hayes Street at Fillmore" with its hazards on, causing traffic to back up. They noted that "nobody came out to it" during the incident.
+
+Confirm TW-0277 for AVR-42?
+
+(Note: Data for the operator Tollwind is synthetic/demo data.)
+
+Good response
+
+Bad response
+
+Debug response
+
+What evidence supports the match?
+
+Was the match manually confirmed?
+
+How confident is this identification?
+## Turn 2, sent 11:33:43Z. Rovo showed its own review card for the write; "Confirm selected" was pressed at 11:33:50Z. Answered 11:34:01Z
+Sent by user
+
+Yes, that is the one. Please confirm TW-0277 as the vehicle for this report.
+
+Sent by Rovo
+Please review
+
+Confirm vehicle match
+
+Work item key: AVR-42
+
+Fleet number: TW-0277
+
+Confirm selected
+Cancel
+Sent by Rovo
+
+The confirmation of vehicle TW-0277 for report AVR-42 has been recorded. This action can be undone in the report panel if needed.
+
+Required Filings
+
+Based on this confirmation, the following regulatory filings are now required:
+
+CPUC stoppage event (quarterly report row)
+
+Deadline: By 1 February 2027
+
+Reason: The vehicle record shows a stop of two minutes or more in passenger service that required outside assistance (remote guidance).
+
+CPUC incident and complaint (quarterly report row)
+
+Deadline: By 1 February 2027
+
+Reason: This is a safety-related complaint from an emergency responder (Engine 5 crew).
+
+Next Steps
+
+You can now open the report panel to create these filings and send a reply to the reporter.
+
+Good response
+
+Bad response
+
+Debug response
+
+What filings are now required?
+
+Can you draft a reply?
+
+Any other reports nearby?
+## The report panel, reloaded afterwards: shows Confirmed
+
+## forge logs -e production, the same minutes (surface from what Rovo sends: agentId, and jira inside a work item)
+INFO    2026-12-21T11:33:29.776Z yield action get-report-analysis {"surface":"rovo-in-jira","contextKeys":"accountId,agentId,cloudId,jira,moduleKey,userAccess","caller":"user","issueKey":"AVR-42"}
+INFO    2026-12-21T11:33:53.356Z yield action confirm-vehicle-match {"surface":"rovo-in-jira","contextKeys":"accountId,agentId,cloudId,jira,moduleKey,userAccess","caller":"user","issueKey":"AVR-42","fleetId":"TW-0277"}

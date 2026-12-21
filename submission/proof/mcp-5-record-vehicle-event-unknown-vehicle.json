@@ -1,0 +1,12 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"error\":\"TW-9999 is not in Yield's fleet registry, so the event was not stored. Only vehicles in the registry are matched to reports.\"}"
+    }
+  ],
+  "structuredContent": {
+    "error": "TW-9999 is not in Yield's fleet registry, so the event was not stored. Only vehicles in the registry are matched to reports."
+  },
+  "isError": false
+}
