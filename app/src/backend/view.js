@@ -46,26 +46,36 @@ export function eventView(e, tz) {
   };
 }
 
-function factDisplay(f) {
+function whenText(iso, tz) {
+  return iso ? `${humanDate(localDate(iso, tz))}, ${clock(iso, tz)}` : null;
+}
+
+function factDisplay(f, tz) {
   if (f.key === 'reporterRole') return ROLE_WORDS[f.value] || String(f.value);
+  if (f.key === 'time' && f.start && f.end && tz) {
+    const sameDay = localDate(f.start, tz) === localDate(f.end, tz);
+    return sameDay ? `${humanDate(localDate(f.start, tz))}, ${clock(f.start, tz)}–${clock(f.end, tz)}` : `${whenText(f.start, tz)} to ${whenText(f.end, tz)}`;
+  }
   if (f.key === 'duration') return `About ${f.value} minutes`;
   if (typeof f.value === 'boolean') return f.value ? 'Yes' : 'No';
   return String(f.value);
 }
 
+// Where a fact came from, when the quote alone does not say it. Facts both readers agree on
+// need no note: the header already says how the report was read.
 function factSource(f) {
   if (f.source === 'analyst') return 'Changed by a person';
-  if (f.source === 'received') return 'No time given: the hours before it arrived';
-  if (f.source === 'city 311 record') return 'City 311 record';
+  if (f.source === 'received') return 'No time given, so the hours before the report arrived';
+  if (f.source === 'city 311 record') return 'From the City 311 record';
   if (f.source && f.source.startsWith("Reporter's organization")) return f.source;
-  if (f.source === 'request type') return 'Request type';
-  if (f.readers?.length === 2) return 'Reporter (model and rules agree)';
-  if (f.readers?.[0] === 'model') return 'Reporter (read by the model, quote checked)';
-  if (f.readers?.[0] === 'rules') return 'Reporter (read by rules)';
-  return 'Reporter';
+  if (f.source === 'request type') return 'From the request type';
+  if (f.disputed) return 'The model and the rules read this differently; check it';
+  if (f.readers?.length === 1 && f.readers[0] === 'model') return 'Only the model read this; the quote is checked';
+  if (f.readers?.length === 1 && f.readers[0] === 'rules') return 'Only the rules read this';
+  return null;
 }
 
-export function factsView(a) {
+export function factsView(a, tz) {
   const corrected = new Map((a.corrections || []).map((c) => [c.key, c]));
   const seen = new Map();
   for (const f of a.facts || []) seen.set(f.key, f); // later entries (corrections) win
@@ -81,7 +91,7 @@ export function factsView(a) {
       key,
       label: FACT_LABELS[key] || key,
       value: f.value,
-      display: factDisplay(f),
+      display: factDisplay(f, tz),
       quote: f.quote || original?.quote || null,
       source: factSource(f),
       disputed: Boolean(f.disputed) && !corrected.has(key),
@@ -108,15 +118,15 @@ export function panelView(a, { issueKey, tz, draft, profile }) {
       regulator: d.regulator,
       title: d.title,
       reasons: d.reasons,
-      due: d.due ? { date: d.due.date, label: d.due.label, basis: d.due.basis, daysLeft } : null,
+      due: d.due ? { date: d.due.date, label: d.due.label, basis: d.due.basis, package: d.due.package || null, daysLeft } : null,
       late: Boolean(d.late) || (daysLeft != null && daysLeft < 0 && !filings[d.id]),
       quotes: d.quotes || [],
-      copies: (d.copies || []).map((c) => `${c.to}: ${c.what}`),
+      copies: (d.copies || []).map((c) => c.what),
       hasTemplate: ['cpuc-stoppage', 'cpuc-complaint', 'dmv-immobilization', 'dmv-ol325'].includes(d.template),
       filing: filings[d.id] || null,
     };
   };
-  return {
+  const view = {
     issueKey,
     operator: profile?.operator || 'Tollwind',
     state: a.index?.state || null,
@@ -127,7 +137,7 @@ export function panelView(a, { issueKey, tz, draft, profile }) {
     receivedText: `${humanDate(localDate(a.noticeAt, tz))}, ${clock(a.noticeAt, tz)}`,
     report: { text: a.report?.text || '', requestType: a.report?.requestType || null, organization: a.report?.organization || null },
     city311: a.city311 || null,
-    facts: factsView(a),
+    facts: factsView(a, tz),
     vehicle: a.confirmed ? {
       fleetId: a.confirmed.fleetId,
       by: a.confirmed.by || null,
@@ -149,7 +159,27 @@ export function panelView(a, { issueKey, tz, draft, profile }) {
     rejected: a.rejected || [],
     searched: a.searched,
     duties: (a.duties || []).map(duty),
-    reply: { draft: draft?.text || '', basis: draft?.basis || [], sent: a.reply || null },
-    history: (a.history || []).slice(-12).reverse(),
+    reply: { draft: draft?.text || '', basis: draft?.basis || [], sent: a.reply ? { ...a.reply, when: whenText(a.reply.at, tz) } : null },
+    history: (a.history || []).slice(-12).reverse().map((h) => ({ ...h, when: whenText(h.at, tz) })),
   };
+  view.next = nextStep(view);
+  return view;
+}
+
+/** The one thing to do next on this report, so nobody has to work it out from the sections. */
+function nextStep(v) {
+  const required = v.duties.filter((d) => d.status === 'required');
+  const toFile = required.filter((d) => !d.filing);
+  const firstDue = toFile.filter((d) => d.due).sort((x, y) => (x.due.date < y.due.date ? -1 : 1))[0];
+  if (!v.vehicle && v.candidates.length) {
+    const top = v.candidates[0];
+    return { done: false, text: `Next: confirm the vehicle. ${top.fleetId} is the ${top.confidence === 'strong' ? 'strong' : 'best'} match.` };
+  }
+  if (toFile.length) {
+    return { done: false, text: `Next: create ${toFile.length === 1 ? 'the filing' : `${toFile.length} filings`}${firstDue ? `, the first due ${firstDue.due.label.replace(/^by /, '')}` : ''}.` };
+  }
+  if (!v.reply.sent) {
+    return { done: false, text: v.vehicle || !v.candidates.length ? 'Next: send the reply to the reporter.' : 'Next: send the reply.' };
+  }
+  return { done: true, text: required.length ? `Done here: ${required.length === 1 ? 'the filing is' : 'the filings are'} on the Filings page, and the reply is sent.` : 'Done here: nothing to file, and the reply is sent.' };
 }

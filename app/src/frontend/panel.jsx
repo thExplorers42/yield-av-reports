@@ -67,9 +67,11 @@ function FactRow({ f, busy, onCorrect }) {
           <Button appearance="subtle" spacing="compact" isDisabled={busy} onClick={() => onCorrect(f.key, null)}>Undo</Button>
         ) : null}
       </Inline>
-      <Text size="small" color="color.text.subtle">
-        {f.quote ? `“${f.quote}” · ${f.source}` : f.source}
-      </Text>
+      {f.quote || f.source ? (
+        <Text size="small" color="color.text.subtle">
+          {[f.quote ? `“${f.quote}”` : null, f.source].filter(Boolean).join(' · ')}
+        </Text>
+      ) : null}
     </Stack>
   );
 }
@@ -194,7 +196,7 @@ function dueText(d) {
   if (!d.due) return null;
   const left = d.due.daysLeft;
   const when = left == null ? '' : left < 0 ? ` (${-left} day${left === -1 ? '' : 's'} ago)` : left === 0 ? ' (today)' : ` (in ${left} day${left === 1 ? '' : 's'})`;
-  return `Due ${d.due.label.replace(/^by /, '')}${when}`;
+  return `Due ${d.due.label.replace(/^by /, '')}${when}${d.due.package ? ` · ${d.due.package}` : ''}`;
 }
 
 function Duty({ d, busy, onFileOne }) {
@@ -212,7 +214,7 @@ function Duty({ d, busy, onFileOne }) {
         <List type="unordered">
           {d.reasons.map((r, i) => <ListItem key={`${d.id}-r${i}`}>{r}</ListItem>)}
         </List>
-        {d.copies.length ? <Text size="small" color="color.text.subtle">{`Copy: ${d.copies.join('; ')}`}</Text> : null}
+        {d.copies.length ? <Text size="small" color="color.text.subtle">{d.copies.join(' ')}</Text> : null}
         <Inline space="space.100" alignBlock="center" shouldWrap>
           {d.quotes.length ? (
             <Button appearance="subtle" spacing="compact" onClick={() => setShowRule(!showRule)}>{showRule ? 'Hide the rule' : 'Show the rule'}</Button>
@@ -285,7 +287,7 @@ function Reply({ report, busy, onSend }) {
       <Section title="Reply to reporter">
         <SectionMessage appearance="success" title="Reply sent">
           <Inline space="space.050" alignBlock="center" shouldWrap>
-            <Text>{`Sent ${report.reply.sent.at.slice(0, 16).replace('T', ' ')} UTC by`}</Text>
+            <Text>{`Sent ${report.reply.sent.when} by`}</Text>
             {report.reply.sent.by ? <User accountId={report.reply.sent.by} /> : <Text>a person</Text>}
             <Text>as a public reply, so the reporter got it by email.</Text>
           </Inline>
@@ -332,7 +334,7 @@ function History({ items }) {
         {items.map((h, i) => (
           <Inline key={`h${i}`} space="space.050" alignBlock="center" shouldWrap>
             <Text size="small">{`${ACTION_WORDS[h.action] || h.action}${h.detail ? `: ${h.detail}` : ''}`}</Text>
-            <Text size="small" color="color.text.subtlest">{`· ${h.at.slice(0, 16).replace('T', ' ')} UTC`}</Text>
+            <Text size="small" color="color.text.subtlest">{`· ${h.when}`}</Text>
             {h.by ? <User accountId={h.by} /> : null}
           </Inline>
         ))}
@@ -412,13 +414,16 @@ function App() {
 
   return (
     <Stack space="space.300">
-      <Inline spread="space-between" alignBlock="center" shouldWrap>
-        <Inline space="space.100" alignBlock="center" shouldWrap>
-          {stateLozenge}
-          <Text size="small" color="color.text.subtle">{readBy}{r.modelNote ? ` (${r.modelNote})` : ''}</Text>
+      <Stack space="space.100">
+        <Inline spread="space-between" alignBlock="center" shouldWrap>
+          <Inline space="space.100" alignBlock="center" shouldWrap>
+            {stateLozenge}
+            <Text size="small" color="color.text.subtle">{readBy}{r.modelNote ? ` (${r.modelNote})` : ''}</Text>
+          </Inline>
+          <LoadingButton appearance="subtle" spacing="compact" isLoading={busy} onClick={() => run('readAgain', {}, () => flag('Read again', 'The report was read again against the latest fleet records.', 'info'))}>Read again</LoadingButton>
         </Inline>
-        <LoadingButton appearance="subtle" spacing="compact" isLoading={busy} onClick={() => run('readAgain', {}, () => flag('Read again', 'The report was read again against the latest fleet records.', 'info'))}>Read again</LoadingButton>
-      </Inline>
+        {r.next ? <Text weight="semibold" color={r.next.done ? 'color.text.success' : 'color.text'}>{r.next.text}</Text> : null}
+      </Stack>
 
       <Reporter report={r} busy={busy} onCorrect={(key, value) => run('correct', { key, value }, () => flag('Fact updated', 'The vehicle match and the duties were worked out again.', 'info'))} />
 

@@ -26,7 +26,7 @@ export async function setupStatus() {
       organizations: Boolean(desk?.organizations?.length),
       fleet: fleet.length > 0,
     },
-    replay: { source: REPLAY_SOURCE, records: replayRecords(12).map((r) => ({ caseId: r.caseId, filed: r.filed, place: r.place, category: r.category, used: Boolean(desk?.replayed?.[r.caseId]) })) },
+    replay: { source: REPLAY_SOURCE, records: replayRecords(12).map((r) => ({ caseId: r.caseId, filed: r.filed, place: r.place, category: r.category, used: Boolean(desk?.replayed?.[r.caseId]), issueKey: desk?.replayed?.[r.caseId] || null })) },
   };
 }
 

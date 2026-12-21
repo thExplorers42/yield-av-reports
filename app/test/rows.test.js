@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { extractFacts } from '../src/lib/extract.js';
 import { fireStation } from '../src/lib/geo.js';
-import { buildRow, toCsv, exportFileName, TEMPLATES, cpucDateTime } from '../src/lib/rows.js';
+import { buildRow, toCsv, exportFileName, TEMPLATES, cpucDateTime, choicesFor, normaliseChoice } from '../src/lib/rows.js';
 
 const RECEIVED = '2026-12-21T23:02:00Z';
 const GOLDEN = "One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this afternoon around 2:10, and Engine 7 couldn't get out on a call.";
@@ -70,6 +70,23 @@ test('OL 325 row leaves the officer\'s details to a person', () => {
   assert.equal(cellOf(row, 'SECTION 6 - OBSERVED DRIVING BEHAVIOR - NOTICE OF PRIORITY NONCOMPLIANCE (Yes/No)').value, 'Yes');
   assert.equal(cellOf(row, 'SECTION 7 - OFFICER NAME').state, 'needs-person');
   assert.ok(row.open > 10);
+});
+
+test('Yes/No columns say which words they take, in the template\'s own spelling', () => {
+  const f = extractFacts('I issued a Notice of AV Noncompliance', { receivedAt: RECEIVED }).facts;
+  const ol325 = buildRow('dmv-ol325', { facts: f, event, vehicle, profile: { operator: 'Tollwind' }, reportText: 'x' });
+  assert.deepEqual(cellOf(ol325, 'SECTION 5 - PARKED (Yes/No)').choices, ['Yes', 'No']);
+  assert.equal(cellOf(ol325, 'SECTION 7 - OFFICER NAME').choices, undefined);
+  const crash = extractFacts('Your car hit my bike at 5th and Mission and I was hurt', { receivedAt: RECEIVED }).facts;
+  const complaint = buildRow('cpuc-complaint', { facts: crash, event, vehicle, profile: {} });
+  assert.deepEqual(cellOf(complaint, 'CollisionPedestrian').choices, ['Y', 'N']);
+  assert.deepEqual(choicesFor({ column: 'SECTION 7 - DATE' }), null);
+  assert.deepEqual(choicesFor({ column: 'SECTION 4 - NO INTERACTION (Yes/No)' }), ['Yes', 'No']);
+  assert.equal(normaliseChoice(['Yes', 'No'], 'y'), 'Yes');
+  assert.equal(normaliseChoice(['Yes', 'No'], ' NO '), 'No');
+  assert.equal(normaliseChoice(['Y', 'N'], 'yes'), 'Y');
+  assert.equal(normaliseChoice(['Y', 'N'], 'n'), 'N');
+  assert.equal(normaliseChoice(['Y', 'N'], 'maybe'), null);
 });
 
 test('CSV output: exact header line, RFC 4180 quoting', () => {

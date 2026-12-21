@@ -61,3 +61,8 @@ if ! grep -q '^YIELD_TEST_URL=' "$DEV/test.env"; then
 fi
 restore
 trap - EXIT
+
+# 5. A new version takes a few seconds to serve every function; tests run straight after a deploy
+#    otherwise hit the previous version (seen live).
+sleep 20
+echo "deployed; the new version should now be serving"

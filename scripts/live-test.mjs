@@ -98,8 +98,10 @@ const steps = {
   async setup() {
     let st = await setup('setupStatus');
     if (!st.steps.project) {
-      const r = await setup('setupProject', { projectKey: 'AVR', projectName: 'Tollwind vehicle reports' });
-      check('desk project created', r.desk?.serviceDeskId, `AVR service desk ${r.desk?.serviceDeskId} in ${r._ms} ms`);
+      // The desk key: AVR normally; the fresh-install test uses AVR2 (YIELD_DESK_KEY=AVR2).
+      const projectKey = process.env.YIELD_DESK_KEY || 'AVR';
+      const r = await setup('setupProject', { projectKey, projectName: 'Tollwind vehicle reports' });
+      check('desk project created', r.desk?.serviceDeskId, `${projectKey} service desk ${r.desk?.serviceDeskId} in ${r._ms} ms`);
     }
     st = await setup('setupStatus');
     if (!st.steps.requestTypes) {
@@ -267,12 +269,33 @@ const steps = {
       check('regulator file exports as CSV', exp.csv && exp.csv.split('\n').length >= 2, `${exp.fileName}: ${exp.rows} row(s), ${exp.openCells} open cell(s)`);
       note(exp.csv.split('\n').slice(0, 2).join(' ⏎ ').slice(0, 400));
     }
-    const withRow = list.filings.find((f) => f.openCells > 0);
+    const withRow = list.filings.find((f) => f.openCells > 0 && !f.done);
     if (withRow) {
       const { filing } = await queue('getFiling', { key: withRow.key });
-      const cell = filing.row.find((c) => c.state === 'needs-person');
-      const saved = await queue('saveCells', { key: withRow.key, values: { [cell.column]: 'Checked by the test run' } });
-      check('a person can fill a cell; CSV re-attached', saved.filing?.changed?.includes(cell.column), `${withRow.key} ${cell.column}`);
+      const open = filing.row.filter((c) => c.state === 'needs-person');
+      const text = open.find((c) => !c.choices);
+      if (text) {
+        const saved = await queue('saveCells', { key: withRow.key, values: { [text.column]: 'Filled by the live test' } });
+        check('a person can fill a cell; CSV re-attached', saved.filing?.changed?.includes(text.column), `${withRow.key} ${text.column}`);
+      }
+      const yesNo = open.find((c) => c.choices);
+      if (yesNo) {
+        const bad = await queue('saveCells', { key: withRow.key, values: { [yesNo.column]: 'maybe' } }).then(() => null, (e) => e.message);
+        check('a Yes/No column refuses other words', /takes/.test(bad || ''), bad);
+        const ok = await queue('saveCells', { key: withRow.key, values: { [yesNo.column]: 'y' } });
+        const stored = ok.filing?.row?.find((c) => c.column === yesNo.column);
+        check("and spells the answer the template's way", stored?.value === yesNo.choices[0], `${yesNo.column} = ${stored?.value}`);
+      }
+      // A prepared value a person changes can be put back, with its source.
+      const prepared = filing.row.find((c) => c.state === 'filled' && c.from && c.from !== 'Entered by a person' && !c.choices && !c.original);
+      if (prepared) {
+        const edited = await queue('saveCells', { key: withRow.key, values: { [prepared.column]: `${prepared.value} (edited)` } });
+        const mid = edited.filing?.row?.find((c) => c.column === prepared.column);
+        check('a person can change a prepared value; Yield keeps what it prepared', mid?.from === 'Entered by a person' && mid?.original?.value === prepared.value, `${prepared.column}: ${mid?.value}`);
+        const restored = await queue('saveCells', { key: withRow.key, values: { [prepared.column]: prepared.value } });
+        const back = restored.filing?.row?.find((c) => c.column === prepared.column);
+        check('and put it back with its source', back?.from === prepared.from && !back?.original, `${prepared.column}: ${back?.value} (${back?.from})`);
+      }
     }
     const toSubmit = list.filings.find((f) => state.notice && f.parent === state.notice && !f.done) || null;
     if (toSubmit) {

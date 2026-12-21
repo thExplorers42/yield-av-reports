@@ -55,11 +55,12 @@ function hhmm(iso, tz) {
 }
 
 const yn = (b) => (b ? 'Y' : 'N');
+const YN = ['Y', 'N'];
 const yesNo = (b) => (b ? 'Yes' : 'No');
 
 // A cell: value, where it came from, and whether a person must act.
 const cell = (value, from, extra = {}) => ({ value: value == null ? '' : String(value), from, state: 'filled', ...extra });
-const needs = (why) => ({ value: '', from: null, state: 'needs-person', note: why });
+const needs = (why, choices = null) => ({ value: '', from: null, state: 'needs-person', note: why, ...(choices ? { choices } : {}) });
 const notApplicable = (why) => ({ value: '', from: null, state: 'not-applicable', note: why });
 
 const CPUC_RESOLUTION = {
@@ -119,7 +120,7 @@ function stoppageRow({ facts, event, vehicle, profile }) {
   const injury = factValue(facts, 'fatality') ? 'Fatality' : null;
   const curb = event.curbOffsetM != null
     ? cell(yn(event.curbOffsetM > 0.4572), 'vehicle record', { note: `${event.curbOffsetM} m from the curb` })
-    : event.travelLane ? cell('Y', 'vehicle record', { note: 'Stopped in a travel lane' }) : needs('Distance from the curb is not in the vehicle record');
+    : event.travelLane ? cell('Y', 'vehicle record', { note: 'Stopped in a travel lane' }) : needs('Distance from the curb is not in the vehicle record', YN);
   return [
     cell(profile.tcpId || DEMO_IDS.tcpId, 'operator profile'),
     cell(q.year, 'vehicle record'),
@@ -162,13 +163,13 @@ function complaintRow({ facts, event, vehicle, profile, zip: givenZip }) {
   const crash = v('crashAlleged');
   const kinds = complaintKinds(facts);
   const pudo = v('pickupDropoff');
-  const collisionParty = crash ? needs('Which parties were involved in the collision') : cell('N', 'report', { note: 'No collision alleged' });
+  const collisionParty = crash ? needs('Which parties were involved in the collision', YN) : cell('N', 'report', { note: 'No collision alleged' });
   const severity = (key) => {
     if (!crash) return cell('N', 'report', { note: 'No collision alleged' });
     if (key === 'fatality') return cell(yn(v('fatality')), 'reporter');
-    return needs('Injury severity (MMUCC scale)');
+    return needs('Injury severity (MMUCC scale)', YN);
   };
-  const noCollision = () => (crash && pudo ? needs('Was the collision during pickup or drop-off') : cell('N', 'report'));
+  const noCollision = () => (crash && pudo ? needs('Was the collision during pickup or drop-off', YN) : cell('N', 'report'));
   const noClaim = () => cell('N', 'report', { note: 'No assault or harassment alleged' });
   return [
     cell(profile.tcpId || DEMO_IDS.tcpId, 'operator profile'),
@@ -183,7 +184,7 @@ function complaintRow({ facts, event, vehicle, profile, zip: givenZip }) {
     severity('property'), severity('possible'), severity('minor'), severity('severe'), severity('fatality'),
     noCollision(), noCollision(), noCollision(), noCollision(), noCollision(), noCollision(), noCollision(),
     cell('Not provided.', 'template rule', { note: 'Optional; add the NHTSA report ID if one is filed' }),
-    v('policeNotice') ? needs('Was a citation issued? (A Notice of AV Noncompliance was received)') : cell('N', 'report'),
+    v('policeNotice') ? needs('Was a citation issued? (A Notice of AV Noncompliance was received)', YN) : cell('N', 'report'),
     cell('Not provided.', 'template rule'),
     cell('Not provided.', 'template rule'),
     noClaim(), noClaim(), noClaim(), noClaim(), noClaim(), noClaim(), noClaim(), noClaim(), noClaim(), noClaim(),
@@ -286,9 +287,32 @@ export function buildRow(templateId, input) {
   const build = BUILDERS[templateId];
   if (!t || !build) return null;
   const profile = { tz: DEFAULT_TZ, ...input.profile };
-  const cells = build({ ...input, profile }).map((c, i) => ({ column: t.headers[i], ...c }));
+  const cells = build({ ...input, profile }).map((c, i) => {
+    const cellWithColumn = { column: t.headers[i], ...c };
+    const choices = choicesFor(cellWithColumn);
+    return choices ? { ...cellWithColumn, choices } : cellWithColumn;
+  });
   if (cells.length !== t.headers.length) throw new Error(`${templateId}: ${cells.length} cells for ${t.headers.length} columns`);
   return { template: templateId, name: t.name, headers: t.headers, cells, open: cells.filter((c) => c.state === 'needs-person').length };
+}
+
+/** The values a column accepts, when the template fixes them (Yes/No columns), else null. */
+export function choicesFor(cell) {
+  if (cell?.choices) return cell.choices;
+  return /\(Yes\/No\)/.test(cell?.column || '') ? ['Yes', 'No'] : null;
+}
+
+/**
+ * A person's entry for a column with fixed values, in the template's spelling: "yes", "Y" and
+ * "Yes" all become the template's own word. Returns null when the entry is not one of them.
+ */
+export function normaliseChoice(choices, raw) {
+  const v = String(raw ?? '').trim();
+  const exact = choices.find((c) => c.toLowerCase() === v.toLowerCase());
+  if (exact) return exact;
+  if (choices.length === 2 && /^(y|yes)$/i.test(v)) return choices[0];
+  if (choices.length === 2 && /^(n|no)$/i.test(v)) return choices[1];
+  return null;
 }
 
 function csvField(value) {

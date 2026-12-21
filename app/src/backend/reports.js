@@ -3,7 +3,7 @@
 // Consequential changes (confirming a vehicle, creating filings, sending a reply) only happen when a
 // person asks for them; each one is recorded in the report's history and can be undone.
 import { route, getAppContext } from '@forge/api';
-import { analyzeReport, eventWindow } from '../lib/analyze.js';
+import { analyzeReport, eventWindow, FACT_LABELS } from '../lib/analyze.js';
 import { draftReply } from '../lib/reply.js';
 import { buildRow, toCsv, exportFileName } from '../lib/rows.js';
 import { RULES, STATUS_TEXT, humanDate } from '../lib/duties.js';
@@ -77,6 +77,14 @@ function entry(action, actor, detail) {
   return { at: new Date().toISOString(), action, by: actor || null, detail: detail || null };
 }
 
+const READ_WORDS = { 'model and rules': 'by the language model, checked by rules', rules: 'by rules', 'city 311 record': 'from the City 311 record' };
+
+/** "TW-0233-20261220-1649" → "TW-0233, event at 16:49" (event ids carry the local start time). */
+function eventLabel(eventId) {
+  const m = String(eventId).match(/^(.+)-(\d{8})-(\d{2})(\d{2})$/);
+  return m ? `${m[1]}, event at ${m[3]}:${m[4]}` : String(eventId);
+}
+
 /**
  * Read (or re-read) a report and store the analysis on the work item.
  * @param {string} issueKey
@@ -124,7 +132,7 @@ export async function analyzeIssue(issueKey, { reason = 'created', previous: giv
     vehicle,
     filings: previous?.filings || {},
     reply: previous?.reply || null,
-    history: [...(previous?.history || []), ...(log ? [log] : !previous ? [entry('read', null, a.extractor)] : [])].slice(-40),
+    history: [...(previous?.history || []), ...(log ? [log] : !previous ? [entry('read', null, READ_WORDS[a.extractor] || a.extractor)] : [])].slice(-40),
   };
   analysis.index = indexFields(analysis);
   await setProperty(issueKey, analysis);
@@ -201,7 +209,7 @@ export async function unconfirmVehicle(issueKey, { accountId = null, via = 'pane
 /** Give a rejected vehicle back its place among the candidates. */
 export async function restoreVehicle(issueKey, eventId, { accountId = null } = {}) {
   const previous = await requireAnalysis(issueKey);
-  return analyzeIssue(issueKey, { reason: 'restored', previous: { ...previous, rejected: (previous.rejected || []).filter((id) => id !== eventId) }, log: entry('restored', accountId, eventId) });
+  return analyzeIssue(issueKey, { reason: 'restored', previous: { ...previous, rejected: (previous.rejected || []).filter((id) => id !== eventId) }, log: entry('restored', accountId, eventLabel(eventId)) });
 }
 
 // ---------- facts ----------
@@ -214,7 +222,8 @@ export async function correctFact(issueKey, key, value, { accountId = null } = {
   return analyzeIssue(issueKey, {
     reason: 'corrected',
     previous: { ...previous, corrections },
-    log: entry(value === null || value === undefined ? 'correction-removed' : 'corrected', accountId, `${key} = ${value}`),
+    log: entry(value === null || value === undefined ? 'correction-removed' : 'corrected', accountId,
+      `${FACT_LABELS[key] || key}${value === null || value === undefined ? '' : `: ${value ? 'Yes' : 'No'}`}`),
   });
 }
 

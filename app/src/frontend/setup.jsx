@@ -16,6 +16,16 @@ const card = xcss({
   backgroundColor: 'elevation.surface',
 });
 
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// "2026-11-14T22:09:59" (San Francisco time, as 311 publishes it) -> "14 Nov 2026, 22:09".
+function filedText(local) {
+  const m = String(local || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}, ${m[4]}:${m[5]}` : String(local || '');
+}
+
+const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 function flag(title, description, type = 'success') {
   showFlag({ id: `yield-setup-${Date.now()}`, title, description, type, isAutoDismiss: true });
 }
@@ -153,17 +163,18 @@ function App() {
       </Step>
 
       <Step n={4} title="Replay a real City 311 complaint">
-        <Text>{`Real complaints about driverless vehicles from San Francisco 311 where no operator was recorded (${status.replay.source}). Addresses are shown to the block. Some have a synthetic Tollwind event nearby; some have none, which is the "not one of ours" answer.`}</Text>
+        <Text>Real complaints about driverless vehicles made to San Francisco 311 where no operator was recorded. Addresses are shown to the block. Some have a synthetic Tollwind event nearby; some have none, which is the "not one of ours" answer.</Text>
+        <Text size="small" color="color.text.subtle">{`Source: ${status.replay.source}`}</Text>
         <DynamicTable
           head={{ cells: [{ key: 'case', content: 'Case' }, { key: 'filed', content: 'Filed' }, { key: 'place', content: 'Place' }, { key: 'cat', content: 'Category' }, { key: 'act', content: '' }] }}
           rows={status.replay.records.map((r) => ({
             key: r.caseId,
             cells: [
               { key: 'case', content: r.caseId },
-              { key: 'filed', content: r.filed.replace('T', ' ').slice(0, 16) },
+              { key: 'filed', content: filedText(r.filed) },
               { key: 'place', content: r.place },
-              { key: 'cat', content: (r.category || 'not recorded').replace('_', ' ') },
-              { key: 'act', content: r.used ? <Lozenge appearance="success">Raised</Lozenge> : <Button spacing="compact" isDisabled={!deskReady || Boolean(busy)} onClick={() => raise(`311 case ${r.caseId}`, 'raise311', { caseId: r.caseId })}>Raise</Button> },
+              { key: 'cat', content: sentence((r.category || 'not recorded').replace(/_/g, ' ')) },
+              { key: 'act', content: r.used ? (r.issueKey ? <Link href={`/browse/${r.issueKey}`}>{`Raised as ${r.issueKey}`}</Link> : <Lozenge appearance="success">Raised</Lozenge>) : <Button spacing="compact" isDisabled={!deskReady || Boolean(busy)} onClick={() => raise(`311 case ${r.caseId}`, 'raise311', { caseId: r.caseId })}>Raise</Button> },
             ],
           }))}
           rowsPerPage={6}
@@ -202,7 +213,7 @@ function App() {
 
       <Step n={7} title="Rovo agent and MCP tools">
         <List type="unordered">
-          <ListItem>The Vehicle report desk agent is in Rovo chat and on each report. Ask it "Which vehicle was this?" or "What filings are due in the next 14 days?".</ListItem>
+          <ListItem>The Vehicle report desk agent is in Rovo chat and on each report. Ask it "Which vehicle was this?" or "What filings are due in the next 14 days?"</ListItem>
           <ListItem>MCP tools are off until a site admin turns them on: admin.atlassian.com &gt; Apps &gt; Sites &gt; this site &gt; Connected apps &gt; Yield AV reports &gt; View app details &gt; Tools &gt; Expose tools to MCP-compatible apps.</ListItem>
           <ListItem>Fleet systems then record vehicle events with record-vehicle-event; Yield adds each event as a candidate to the open reports it may explain.</ListItem>
         </List>

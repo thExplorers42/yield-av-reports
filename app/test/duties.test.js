@@ -35,7 +35,8 @@ test('golden journey after the vehicle is confirmed', () => {
   assert.equal(d['dmv-immobilization'].copies[0].to, 'CPUC');
   assert.ok(d['dmv-immobilization'].reasons.includes('Code 1: blocking an emergency vehicle or responder station'));
   assert.equal(d['cpuc-stoppage'].due.date, '2027-02-01');
-  assert.match(d['cpuc-stoppage'].due.label, /^Q4 2026 package/);
+  assert.match(d['cpuc-stoppage'].due.label, /^by /);
+  assert.equal(d['cpuc-stoppage'].due.package, 'Q4 2026 package');
   assert.ok(d['cpuc-stoppage'].reasons.some((r) => r.includes('LocDrivewayFD = Y') && r.includes('"apparatus bay doors"')));
   assert.ok(d['cpuc-complaint'].complaintKinds.includes('safety'));
 });

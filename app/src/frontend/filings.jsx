@@ -22,6 +22,29 @@ function flag(title, description, type = 'success') {
   showFlag({ id: `yield-filings-${Date.now()}`, title, description, type, isAutoDismiss: true });
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function shortDate(iso) {
+  const [y, m, d] = String(iso).split('-').map(Number);
+  return y && m && d ? `${d} ${MONTHS[m - 1]} ${y}` : String(iso);
+}
+
+// Where a prepared value came from, in words a person reads.
+const FROM_WORDS = {
+  'vehicle record': 'Vehicle record',
+  'fleet registry': 'Fleet registry',
+  'operator profile': 'Operator profile',
+  reporter: "The reporter's words",
+  report: 'The report',
+  'report (geocoded)': 'Place named in the report',
+  'report and vehicle record': 'The report and the vehicle record',
+  'reporter address': "The reporter's address",
+  default: 'Default',
+  'template rule': "The template's rule",
+};
+
+const yesNoColumn = (c) => c.choices || (/\(Yes\/No\)/.test(c.column) ? ['Yes', 'No'] : null);
+
 function daysLeft(due) {
   if (!due?.date) return null;
   const today = new Date();
@@ -37,15 +60,26 @@ function DueCell({ f }) {
   const when = left == null ? '' : left < 0 ? `${-left} days ago` : left === 0 ? 'today' : `in ${left} day${left === 1 ? '' : 's'}`;
   return (
     <Stack space="space.0">
-      <Text color={urgent ? 'color.text.danger' : 'color.text'}>{f.due.date}</Text>
+      <Text color={urgent ? 'color.text.danger' : 'color.text'}>{shortDate(f.due.date)}</Text>
       <Text size="small" color="color.text.subtle">{when}</Text>
     </Stack>
   );
 }
 
+function sourceText(c) {
+  if (c.state === 'needs-person') return c.note || 'A person fills this';
+  if (c.state === 'not-applicable') return c.note || 'Not applicable';
+  if (c.from === 'Entered by a person') {
+    const was = c.original?.value ? `Yield prepared "${c.original.value}"` : null;
+    return ['Entered by a person', was].filter(Boolean).join(' · ');
+  }
+  return [FROM_WORDS[c.from] || c.from, c.note].filter(Boolean).join(' · ');
+}
+
 function RowReview({ filingKey, onClose, onSaved }) {
   const [filing, setFiling] = useState(null);
   const [values, setValues] = useState({});
+  const [editAll, setEditAll] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   useEffect(() => {
@@ -68,21 +102,39 @@ function RowReview({ filingKey, onClose, onSaved }) {
         {filing?.row ? (
           <Stack space="space.100">
             <Text>{`Every column of the ${filing.fileName} row, with where its value came from. Fill the columns only a person can answer; Yield never guesses them.`}</Text>
+            {filing.done ? <SectionMessage appearance="information"><Text>{`${filingKey} is done, so this row is what was submitted. To change it, reopen ${filingKey} in Jira first.`}</Text></SectionMessage> : (
+              <Inline space="space.050" alignBlock="center">
+                <Toggle id="edit-all" isChecked={editAll} onChange={() => setEditAll(!editAll)} />
+                <Label labelFor="edit-all">Also edit the values Yield prepared</Label>
+              </Inline>
+            )}
             <DynamicTable
               head={{ cells: [{ key: 'c', content: 'Column', width: 30 }, { key: 'v', content: 'Value', width: 35 }, { key: 'f', content: 'Where it came from', width: 35 }] }}
-              rows={filing.row.map((c, i) => ({
-                key: `r${i}`,
-                cells: [
-                  { key: 'c', content: <Text size="small">{c.column}</Text> },
-                  {
-                    key: 'v',
-                    content: c.state === 'needs-person' || c.column in values
-                      ? <Textfield isCompact value={values[c.column] ?? c.value} placeholder="A person fills this" isDisabled={Boolean(filing.done)} onChange={(e) => setValues({ ...values, [c.column]: e.target.value })} />
-                      : <Text>{c.value === '' ? '(blank)' : c.value}</Text>,
-                  },
-                  { key: 'f', content: <Text size="small" color={c.state === 'needs-person' ? 'color.text.warning' : 'color.text.subtle'}>{c.state === 'needs-person' ? (c.note || 'A person must fill this') : (c.from || c.note || '')}</Text> },
-                ],
-              }))}
+              rows={filing.row.map((c, i) => {
+                const choices = yesNoColumn(c);
+                const editable = !filing.done && (editAll || c.state === 'needs-person' || c.from === 'Entered by a person' || c.column in values);
+                return {
+                  key: `r${i}`,
+                  cells: [
+                    { key: 'c', content: <Text size="small">{c.column}</Text> },
+                    {
+                      key: 'v',
+                      content: editable
+                        ? <Textfield isCompact value={values[c.column] ?? c.value} placeholder={choices ? choices.join(' or ') : 'Not filled yet'} onChange={(e) => setValues({ ...values, [c.column]: e.target.value })} />
+                        : <Text color={c.value === '' ? 'color.text.subtlest' : 'color.text'}>{c.value === '' ? 'Left blank' : c.value}</Text>,
+                    },
+                    {
+                      key: 'f',
+                      content: (
+                        <Inline space="space.050" alignBlock="center" shouldWrap>
+                          <Text size="small" color={c.state === 'needs-person' ? 'color.text.warning' : 'color.text.subtle'}>{sourceText(c)}</Text>
+                          {c.original?.value && !filing.done && !(c.column in values) ? <Button spacing="compact" appearance="subtle" onClick={() => setValues({ ...values, [c.column]: c.original.value })}>Restore</Button> : null}
+                        </Inline>
+                      ),
+                    },
+                  ],
+                };
+              })}
             />
           </Stack>
         ) : null}
@@ -177,8 +229,8 @@ function App() {
         key: 'actions',
         content: (
           <Inline space="space.050">
-            {f.template ? <Button spacing="compact" onClick={() => setReview(f.key)}>Review row</Button> : null}
-            {!f.done ? <Button spacing="compact" appearance="primary" onClick={() => setSubmit(f)}>Record submission</Button> : null}
+            {f.template ? <Button spacing="compact" appearance={f.openCells && !f.done ? 'primary' : 'default'} onClick={() => setReview(f.key)}>Review row</Button> : null}
+            {!f.done ? <Button spacing="compact" appearance={f.openCells ? 'default' : 'primary'} onClick={() => setSubmit(f)}>Record submission</Button> : null}
           </Inline>
         ),
       },
@@ -195,14 +247,14 @@ function App() {
       <Box xcss={card}>
         <Stack space="space.150">
           <Heading size="small" as="h2">Regulator files</Heading>
-          <Text size="small" color="color.text.subtle">One file per template and quarter, with the regulator's exact column headers and file name, built from the filings' rows.</Text>
+          <Text size="small" color="color.text.subtle">The files to upload to each regulator, built from the rows below: one per quarter for the quarterly reports and one per notice. Each uses the regulator's own column headers and file name.</Text>
           {data.packages.length ? (
             <Stack space="space.100">
               {data.packages.map((p) => (
                 <Inline key={p.id} space="space.200" alignBlock="center" shouldWrap>
                   <Box xcss={fileBox}>
                     <FileCard
-                      fileName={`${p.name} · ${p.label}.csv`}
+                      fileName={p.fileName}
                       fileType="text/csv"
                       onDownload={async () => {
                         const res = await invoke('exportPackage', { packageId: p.id });
@@ -213,9 +265,9 @@ function App() {
                     />
                   </Box>
                   <Stack space="space.0">
-                    <Text>{`${p.regulator} · ${p.filings.length} filing${p.filings.length === 1 ? '' : 's'}`}</Text>
-                    <Text size="small" color={p.openCells ? 'color.text.warning' : 'color.text.subtle'}>{p.openCells ? `${p.openCells} cells still need a person` : 'Every cell filled'}</Text>
-                    {p.due ? <Text size="small" color="color.text.subtle">{p.due.label}</Text> : null}
+                    <Text weight="medium">{`${p.name}, ${p.label}`}</Text>
+                    <Text size="small" color="color.text.subtle">{[`${p.filings.length} filing${p.filings.length === 1 ? '' : 's'}`, p.due?.label].filter(Boolean).join(' · ')}</Text>
+                    <Text size="small" color={p.openCells ? 'color.text.warning' : 'color.text.subtle'}>{p.openCells ? `${p.openCells} cell${p.openCells === 1 ? '' : 's'} still need a person` : 'Every cell filled'}</Text>
                   </Stack>
                 </Inline>
               ))}

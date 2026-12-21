@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<rect width="1280" height="800" fill="#FFFFFF"/>
+<text x="20" y="36" font-size="20" font-weight="700" fill="#172B4D">Yield: one outside report becomes a confirmed vehicle, filings and an answer</text>
+<rect x="20" y="60" width="230" height="700" rx="12" fill="#F7F8F9" stroke="#DCDFE4"/>
+<text x="36" y="88" font-size="13" font-weight="700" fill="#44546F" letter-spacing="0.4">COMES IN</text>
+<rect x="290" y="60" width="380" height="700" rx="12" fill="#E9F2FF" stroke="#CCE0FF"/>
+<text x="306" y="88" font-size="13" font-weight="700" fill="#44546F" letter-spacing="0.4">YIELD ON FORGE, INSIDE JIRA</text>
+<rect x="710" y="60" width="300" height="700" rx="12" fill="#F7F8F9" stroke="#DCDFE4"/>
+<text x="726" y="88" font-size="13" font-weight="700" fill="#44546F" letter-spacing="0.4">PEOPLE DECIDE</text>
+<rect x="1050" y="60" width="210" height="700" rx="12" fill="#F7F8F9" stroke="#DCDFE4"/>
+<text x="1066" y="88" font-size="13" font-weight="700" fill="#44546F" letter-spacing="0.4">GOES OUT</text>
+<rect x="40" y="104" width="190" height="111" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="40" y="114" width="4" height="91" rx="2" fill="#6A9A23"/>
+<text x="56" y="128" font-size="14.5" font-weight="700" fill="#172B4D">Reports</text>
+<text x="56" y="148" font-size="12.5" fill="#44546F">Fire, police, City 311 and</text>
+<text x="56" y="165" font-size="12.5" fill="#44546F">residents write one sentence:</text>
+<text x="56" y="182" font-size="12.5" fill="#44546F">JSM portal, email or a</text>
+<text x="56" y="199" font-size="12.5" fill="#44546F">relayed 311 record.</text>
+<rect x="40" y="619" width="190" height="111" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="40" y="629" width="4" height="91" rx="2" fill="#6A9A23"/>
+<text x="56" y="643" font-size="14.5" font-weight="700" fill="#172B4D">Vehicle events</text>
+<text x="56" y="663" font-size="12.5" fill="#44546F">The fleet's systems call the</text>
+<text x="56" y="680" font-size="12.5" fill="#44546F">MCP tool record-vehicle-</text>
+<text x="56" y="697" font-size="12.5" fill="#44546F">event. (The demo fleet is</text>
+<text x="56" y="714" font-size="12.5" fill="#44546F">synthetic and labelled.)</text>
+<rect x="310" y="104" width="340" height="60" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="310" y="114" width="4" height="40" rx="2" fill="#0C66E4"/>
+<text x="326" y="128" font-size="14.5" font-weight="700" fill="#172B4D">Trigger and queue consumer</text>
+<text x="326" y="148" font-size="12.5" fill="#44546F">Each new report is read in about 10 seconds</text>
+<rect x="310" y="190" width="340" height="111" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="310" y="200" width="4" height="91" rx="2" fill="#8270DB"/>
+<text x="326" y="214" font-size="14.5" font-weight="700" fill="#172B4D">Read</text>
+<text x="326" y="234" font-size="12.5" fill="#44546F">Forge LLM pulls out the facts in the reporter's</text>
+<text x="326" y="251" font-size="12.5" fill="#44546F">exact words; code checks every quote; rules</text>
+<text x="326" y="268" font-size="12.5" fill="#44546F">fill gaps; a local geocoder places the corner,</text>
+<text x="326" y="285" font-size="12.5" fill="#44546F">address or fire station.</text>
+<rect x="310" y="327" width="340" height="77" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="310" y="337" width="4" height="57" rx="2" fill="#0C66E4"/>
+<text x="326" y="351" font-size="14.5" font-weight="700" fill="#172B4D">Match</text>
+<text x="326" y="371" font-size="12.5" fill="#44546F">Vehicle events near that place and time,</text>
+<text x="326" y="388" font-size="12.5" fill="#44546F">ranked, each with its reasons</text>
+<rect x="310" y="430" width="340" height="77" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="310" y="440" width="4" height="57" rx="2" fill="#0C66E4"/>
+<text x="326" y="454" font-size="14.5" font-weight="700" fill="#172B4D">Duties</text>
+<text x="326" y="474" font-size="12.5" fill="#44546F">NHTSA, DMV and CPUC rules in code, each</text>
+<text x="326" y="491" font-size="12.5" fill="#44546F">quoted with its deadline. Never the model.</text>
+<rect x="310" y="533" width="340" height="60" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="310" y="543" width="4" height="40" rx="2" fill="#0C66E4"/>
+<text x="326" y="557" font-size="14.5" font-weight="700" fill="#172B4D">Stored on the work item</text>
+<text x="326" y="577" font-size="12.5" fill="#44546F">Issue properties, searchable with JQL</text>
+<rect x="310" y="619" width="340" height="111" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="310" y="629" width="4" height="91" rx="2" fill="#8270DB"/>
+<text x="326" y="643" font-size="14.5" font-weight="700" fill="#172B4D">Rovo agent and MCP server</text>
+<text x="326" y="663" font-size="12.5" fill="#44546F">Six actions over the same analysis: explain</text>
+<text x="326" y="680" font-size="12.5" fill="#44546F">a match, draft a reply, list what is due, find</text>
+<text x="326" y="697" font-size="12.5" fill="#44546F">reports near a place, record a vehicle event</text>
+<text x="326" y="714" font-size="12.5" fill="#44546F">(which re-checks the open reports).</text>
+<path d="M 480.0 164.0 L 480.0 179.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="480.0,188.0 475.5,179.0 484.5,179.0" fill="#626F86"/>
+<path d="M 480.0 301.0 L 480.0 316.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="480.0,325.0 475.5,316.0 484.5,316.0" fill="#626F86"/>
+<path d="M 480.0 404.0 L 480.0 419.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="480.0,428.0 475.5,419.0 484.5,419.0" fill="#626F86"/>
+<path d="M 480.0 507.0 L 480.0 522.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="480.0,531.0 475.5,522.0 484.5,522.0" fill="#626F86"/>
+<rect x="750" y="104" width="240" height="111" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="750" y="114" width="4" height="91" rx="2" fill="#0C66E4"/>
+<text x="766" y="128" font-size="14.5" font-weight="700" fill="#172B4D">Report panel</text>
+<text x="766" y="148" font-size="12.5" fill="#44546F">Confirm the vehicle or rule it</text>
+<text x="766" y="165" font-size="12.5" fill="#44546F">out, correct a fact, undo any</text>
+<text x="766" y="182" font-size="12.5" fill="#44546F">step. Each fact shows its</text>
+<text x="766" y="199" font-size="12.5" fill="#44546F">source.</text>
+<rect x="750" y="241" width="240" height="77" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="750" y="251" width="4" height="57" rx="2" fill="#0C66E4"/>
+<text x="766" y="265" font-size="14.5" font-weight="700" fill="#172B4D">Reply</text>
+<text x="766" y="285" font-size="12.5" fill="#44546F">Edit the draft and send it as</text>
+<text x="766" y="302" font-size="12.5" fill="#44546F">a JSM reply.</text>
+<rect x="750" y="344" width="240" height="77" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="750" y="354" width="4" height="57" rx="2" fill="#0C66E4"/>
+<text x="766" y="368" font-size="14.5" font-weight="700" fill="#172B4D">Filings</text>
+<text x="766" y="388" font-size="12.5" fill="#44546F">One sub-task per duty, with its</text>
+<text x="766" y="405" font-size="12.5" fill="#44546F">due date and the regulator's CSV.</text>
+<rect x="750" y="447" width="240" height="111" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="750" y="457" width="4" height="91" rx="2" fill="#0C66E4"/>
+<text x="766" y="471" font-size="14.5" font-weight="700" fill="#172B4D">Filings page</text>
+<text x="766" y="491" font-size="12.5" fill="#44546F">Fill the cells only a person</text>
+<text x="766" y="508" font-size="12.5" fill="#44546F">can answer, download the</text>
+<text x="766" y="525" font-size="12.5" fill="#44546F">quarterly files, record the</text>
+<text x="766" y="542" font-size="12.5" fill="#44546F">regulator's reference.</text>
+<rect x="750" y="619" width="240" height="111" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="750" y="629" width="4" height="91" rx="2" fill="#8270DB"/>
+<text x="766" y="643" font-size="14.5" font-weight="700" fill="#172B4D">Rovo chat</text>
+<text x="766" y="663" font-size="12.5" fill="#44546F">Ask the Vehicle report desk</text>
+<text x="766" y="680" font-size="12.5" fill="#44546F">agent about a report or what</text>
+<text x="766" y="697" font-size="12.5" fill="#44546F">is due. It asks before it</text>
+<text x="766" y="714" font-size="12.5" fill="#44546F">confirms anything.</text>
+<path d="M 870.0 215.0 L 870.0 230.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="870.0,239.0 865.5,230.0 874.5,230.0" fill="#626F86"/>
+<path d="M 750.0 190.0 L 734.0 190.0 L 734.0 382.0 L 739.0 382.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="748.0,382.0 739.0,386.5 739.0,377.5" fill="#626F86"/>
+<path d="M 870.0 421.0 L 870.0 436.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="870.0,445.0 865.5,436.0 874.5,436.0" fill="#626F86"/>
+<rect x="1070" y="241" width="170" height="77" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="1070" y="251" width="4" height="57" rx="2" fill="#6A9A23"/>
+<text x="1086" y="265" font-size="14.5" font-weight="700" fill="#172B4D">The reporter</text>
+<text x="1086" y="285" font-size="12.5" fill="#44546F">Gets an answer with</text>
+<text x="1086" y="302" font-size="12.5" fill="#44546F">what was found.</text>
+<rect x="1070" y="455" width="170" height="94" rx="8" fill="#FFFFFF" stroke="#B3B9C4"/>
+<rect x="1070" y="465" width="4" height="74" rx="2" fill="#6A9A23"/>
+<text x="1086" y="479" font-size="14.5" font-weight="700" fill="#172B4D">Regulators</text>
+<text x="1086" y="499" font-size="12.5" fill="#44546F">NHTSA, DMV, CPUC.</text>
+<text x="1086" y="516" font-size="12.5" fill="#44546F">A person submits on</text>
+<text x="1086" y="533" font-size="12.5" fill="#44546F">their portals.</text>
+<path d="M 230.0 134.0 L 299.0 134.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="308.0,134.0 299.0,138.5 299.0,129.5" fill="#626F86"/>
+<path d="M 230.0 674.0 L 299.0 674.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="308.0,674.0 299.0,678.5 299.0,669.5" fill="#626F86"/>
+<path d="M 650.0 563.0 L 690.0 563.0 L 690.0 150.0 L 739.0 150.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="748.0,150.0 739.0,154.5 739.0,145.5" fill="#626F86"/>
+<path d="M 750.0 674.0 L 661.0 674.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="652.0,674.0 661.0,669.5 661.0,678.5" fill="#626F86"/>
+<path d="M 990.0 279.0 L 1059.0 279.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="1068.0,279.0 1059.0,283.5 1059.0,274.5" fill="#626F86"/>
+<path d="M 990.0 502.0 L 1059.0 502.0" fill="none" stroke="#626F86" stroke-width="1.6"/>
+<polygon points="1068.0,502.0 1059.0,506.5 1059.0,497.5" fill="#626F86"/>
+<text x="20" y="786" font-size="11" fill="#626F86">The model only reads; rules decide duties; a person confirms the vehicle, creates filings, sends the reply and submits. Yield never files and never controls a vehicle.</text>
+</svg>

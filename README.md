@@ -1,0 +1,140 @@
+# Yield: outside reports about driverless vehicles, answered
+
+**A Forge app for Jira Service Management.** A fire captain writes one sentence: "One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this afternoon around 2:10, and Engine 7 couldn't get out on a call." Yield reads it, finds the vehicle in the operator's own data, works out which regulators must hear about it and by when, prepares those filings with the regulators' own column headers, and drafts a reply the captain will actually get. A person confirms each consequential step.
+
+- **Category:** Apps for Specialized Industries.
+- **Bonus prizes:** Best app with Atlassian MCP (`rovo:mcp`, five tools on the main path) and Best Agents (a Rovo agent with reusable actions and two skills).
+
+## Why
+
+Outside reports about driverless vehicles go nowhere today.
+
+- San Francisco 311 received 1,187 complaints about autonomous vehicles between 10 April 2025 and 19 December 2026. Every one of the 1,163 closed complaints carries the same note, "Comment Noted - This report has been logged and will help the City collect data on incidents involving autonomous vehicles.", closed a median 7.8 days after filing (DataSF, PDDL 1.0; see [DATA.md](DATA.md)).
+- A San Francisco fire captain: "I have stopped completing these forms because I have been told to include information that I do not have." Operators ask for the plate or the fleet number. Firefighters at a blocked station rarely have either.
+- Meanwhile one outside report can start several legal clocks for the operator. NHTSA's Standing General Order counts any "consumer or customer report" as notice; a police Notice of AV Noncompliance (DMV form OL 325) must reach the DMV within 72 hours, or 24 if marked for priority review; CPUC and DMV want quarterly rows for stops and complaints. Sources are quoted in [research/REGULATIONS.md](research/REGULATIONS.md).
+
+**The idea is to move the work.** The reporter should not have to identify the car; the operator already logs where each of its vehicles stopped, for how long and who moved it. And the duties should be worked out when the report arrives, because that is when the clock starts, not at the end of the quarter. Who it is for, with evidence: [USER.md](USER.md).
+
+## What it does
+
+| Step | Who | What happens |
+|---|---|---|
+| Report | Fire, police, city staff, residents (JSM customers) | One sentence through the portal or by email. No plate, no fleet number. A City 311 record can be relayed as is. |
+| Read | Yield, automatically | Forge LLM extracts the facts, each with the reporter's exact words; code checks every quote against the text and a rules reader fills gaps or takes over if the model is unavailable. A local geocoder places the corner, address or fire station. |
+| Match | Yield, then a person | The vehicle events near that place and time are ranked, with reasons ("Stopped 9 minutes, 30 m from Fire Station 7, 2:03 to 2:12 pm"). A person confirms the vehicle or rules it out; both can be undone. |
+| Duties | Yield (deterministic rules), then a person | Each duty shows its rule text, its deadline and why it applies; duties that do not apply say why not. The model never decides a duty. |
+| Filings | A person, prepared by Yield | Each filing becomes a sub-task with its due date and a CSV in the regulator's template: exact headers, exact file name, every cell marked with where its value came from, and the cells only a person can answer left open. The Filings page builds the quarterly files and records the regulator's reference when a person submits. Yield never files anything itself. |
+| Reply | A person, drafted by Yield | A reply in plain words that says what was found and what happens next, with the basis for each sentence. A person edits and sends it as a JSM reply. |
+
+The same matching runs the other way: when the fleet's systems record a new vehicle event (MCP tool `record-vehicle-event`), Yield re-checks the open reports it may explain.
+
+## Try it (judges)
+
+Needs a Jira Cloud site with Jira Service Management. The Rovo agent needs Rovo on the site. If Forge LLM is not available on the site, Yield reads reports with its rules and says so on each report.
+
+### 1. Install
+
+**From the install link** on the Devpost page, or **from source**:
+
+```sh
+git clone <this repository> && cd robotaxi-reports/app
+npm install
+forge register          # gives the app your own id
+forge deploy -e production
+forge install -e production --product jira --site <your-site>.atlassian.net
+```
+
+### 2. Set up (about one minute)
+
+In Jira, open **Settings (gear) > Apps > Yield setup**:
+1. **Create the desk.** Pick a project key (for example `AVR`). Yield creates a JSM service project with four one-sentence request types and three customer organizations (fire department, police, City 311).
+2. **Load the demo fleet.** 24 synthetic vehicles of a fictional operator, Tollwind, and a day of their events. Everything synthetic is labelled "Synthetic data" wherever it appears.
+3. **Raise a sample report.** "A vehicle blocked a fire station" is the main journey. "A crash with a cyclist" and "A police notice (OL 325)" show the other rules. Step 4 replays real City 311 complaints.
+
+Optional: in Project settings > Request types, add the four Yield request types to a portal group to show them on the help center (no API can do this). Requests by email or from agents work without it.
+
+### 3. The main journey (about three minutes)
+
+1. Open the request the sample created. The **Yield** panel reads it in about ten seconds: the facts with the captain's words, **TW-0412** as a strong match with the evidence, and what the report requires.
+2. **Confirm vehicle.** The duties update from the vehicle's record: a DMV immobilization row, a CPUC stoppage row and a CPUC complaint row.
+3. **Create filings (3).** Three sub-tasks appear, each with its due date and its CSV attached.
+4. Edit the drafted reply if you like, then **Send reply**. The reporter gets it as a normal JSM reply.
+5. Open **Filings** in the project's sidebar. **Review row** shows every column with its source; fill the open cells, download the quarterly file, and **Record submission** with any reference.
+6. Undo is everywhere: **Not this vehicle**, **Not right** on a fact, **Undo** on a confirmation.
+
+### 4. The Rovo agent
+
+Open Rovo chat and choose **Vehicle report desk**, or open it from a report. Try: "Which vehicle was this, and how sure is the match?", "What does this report require, and by when?", "Draft a reply to the reporter", "What filings are due in the next 14 days?". The agent asks before confirming a vehicle.
+
+### 5. The MCP tools
+
+External MCP access is off until an admin turns it on:
+1. In [Atlassian Administration](https://admin.atlassian.com/): **Apps > Sites > your site > Connected apps**, select **Yield AV reports**, open its app details and turn on its tools ([Atlassian's guide](https://support.atlassian.com/organization-administration/docs/configure-tools-for-an-external-mcp-server/)).
+2. In any MCP client (for example the MCP Inspector), add the remote server `https://mcp.atlassian.com/forge/<appId>`, where `<appId>` is the UUID in `app.id` of `app/manifest.yml` after `forge register`. The client opens Atlassian's OAuth consent; pick the site.
+3. Tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings`, `draft-reporter-reply`. Confirming a vehicle is deliberately not an MCP tool (a person does that).
+
+For agents outside Atlassian, [app/skills/](app/skills/) has two `SKILL.md` files: triage a vehicle report, and prepare a regulator filing.
+
+## How it is built
+
+![Architecture](docs/architecture.svg)
+
+| Piece | Forge module | Code |
+|---|---|---|
+| New report trigger | `trigger` (work item created) and a queue `consumer` | [src/index.js](app/src/index.js) (`onIssueCreated`, `onReportQueued`), [src/backend/reports.js](app/src/backend/reports.js) |
+| Fact reading | `llm` (Forge LLM, Claude Haiku) plus a rules reader | [src/backend/llm.js](app/src/backend/llm.js), [src/lib/extract.js](app/src/lib/extract.js), [src/lib/analyze.js](app/src/lib/analyze.js) |
+| Geocoder (San Francisco) | none: local data, no external calls | [src/lib/geo.js](app/src/lib/geo.js), [src/lib/areas.js](app/src/lib/areas.js) |
+| Vehicle matcher | | [src/lib/match.js](app/src/lib/match.js) |
+| Duty rules (NHTSA, DMV, CPUC) | | [src/lib/duties.js](app/src/lib/duties.js) |
+| Regulator rows and files | | [src/lib/rows.js](app/src/lib/rows.js) |
+| Report panel | `jira:issuePanel` (UI Kit) | [src/frontend/panel.jsx](app/src/frontend/panel.jsx) |
+| Filings page | `jiraServiceManagement:queuePage` (UI Kit) | [src/frontend/filings.jsx](app/src/frontend/filings.jsx), [src/backend/filings.js](app/src/backend/filings.js) |
+| Setup page | `jira:adminPage` (UI Kit) | [src/frontend/setup.jsx](app/src/frontend/setup.jsx), [src/backend/setup.js](app/src/backend/setup.js) |
+| Agent | `rovo:agent`, `rovo:skill` (2), `action` (6) | [prompts/](app/prompts/), [skills/](app/skills/), [src/backend/actions.js](app/src/backend/actions.js) |
+| MCP server | `rovo:mcp` (5 tools) | same actions |
+| Search | `jira:entityProperty` (report and filing fields in JQL) | [manifest.yml](app/manifest.yml) |
+
+State lives on Jira itself: the analysis is an issue property on the report, each filing is a sub-task with its row in a property and its CSV as an attachment, and replies are JSM comments. Nothing about a report is kept outside the site.
+
+### Decisions worth knowing
+
+All 20 are in [DECISIONS.md](DECISIONS.md). The ones that shape the product:
+- **The model reads; rules decide** (D7). The language model only extracts facts with quotes. Which regulator must hear about what, and by when, is ordinary code with tests against the quoted rule text.
+- **Yield prepares; people submit** (D9). No regulator offers a filing API, and a person should sign off anyway.
+- **Legal deadlines are due dates on filings, not SLAs** (D5). Some are calendar rules ("by the 15th of the next month") that an SLA cannot express. JSM SLAs stay for the promise to the reporter.
+- **One sentence, no identifiers** (D4). The reporter never needs a plate or fleet number.
+
+## Data
+
+| Data | Use | Licence |
+|---|---|---|
+| San Francisco 311 "Autonomous Vehicle Complaints" (DataSF `vw6y-z8j6`) | Real complaints replayed on the desk; the evidence above | PDDL 1.0, attribution "San Francisco 311" |
+| DataSF addresses, street centrelines, fire stations, census tracts, ZIP areas | The local geocoder and the CPUC tract and ZIP columns | PDDL 1.0 |
+| NHTSA Standing General Order ADS incident reports | Field names and narrative style for the crash filing | US Government work, public domain |
+| Regulator templates (CPUC, DMV) | Exact column headers and file names | Public regulatory documents, quoted |
+| Austin AV incident log | Local test set for the reader only; not shipped | No open licence, so not redistributed |
+| Tollwind fleet and events | The vehicle data a real operator would supply | Synthetic, made for this demo and labelled |
+
+Details and measured accuracy (the geocoder places 531 house-number addresses with a median error of 14 m and 399 intersections with a median error of 0 m) are in [DATA.md](DATA.md).
+
+## Care with people and places
+
+- Real 311 locations are shown to the block, never the door.
+- The operator is fictional. No real company is shown running this desk or replying.
+- Demo email goes only to addresses the person installing it owns (setup step 5 says so).
+- Every AI output shows its source and can be corrected or undone; consequential steps (confirming a vehicle, creating filings, sending a reply, recording a submission) need a person.
+
+## Tests
+
+```sh
+cd app && npm test     # 66 unit tests: geocoder, time windows, reader, matcher, duty rules, regulator rows and files
+forge lint             # no issues
+```
+
+Live tests on a development site run through the same resolver handler, actions and queue consumer the UI and the agent use ([scripts/live-test.mjs](scripts/live-test.mjs), via a development-only web trigger that is never in the shipped manifest: D14). [scripts/render-ui.mjs](scripts/render-ui.mjs) renders every screen state in Node from real resolver output to catch errors without a browser.
+
+## Limits
+
+- Built and tested for California rules and San Francisco places. Other cities need their own geocoder data; other states need their own rules.
+- Request types made through the API are not on the help center until an admin adds them to a portal group.
+- Yield never submits to a regulator and never controls a vehicle.

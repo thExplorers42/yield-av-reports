@@ -232,8 +232,8 @@ function dueAt(date, tz, label, basis, extra = {}) {
 function cpucDue(dateStr, tz) {
   const q = cpucQuarter(dateStr);
   const moved = q.date !== q.nominal ? ` ${humanDate(q.nominal)} is a weekend or federal holiday, so it moves to the next business day.` : '';
-  return dueAt(q.date, tz, `Q${q.quarter} ${q.year} package, due ${humanDate(q.date)}`,
-    `The CPUC quarterly package for the quarter the event happened in.${moved}`, { period: { year: q.year, quarter: q.quarter } });
+  return dueAt(q.date, tz, `by ${humanDate(q.date)}`,
+    `The CPUC quarterly package for the quarter the event happened in.${moved}`, { period: { year: q.year, quarter: q.quarter }, package: `Q${q.quarter} ${q.year} package` });
 }
 
 const SEVERITY_TEXT = {

@@ -173,7 +173,7 @@ export function eventSummary(e, tz = DEFAULT_TZ) {
 export const FACT_LABELS = {
   place: 'Place',
   time: 'Time',
-  duration: 'How long (minutes)',
+  duration: 'How long',
   blockedFireStation: 'Blocked a fire station',
   emergencyVehicleDelayed: 'Delayed an emergency vehicle',
   responderUnit: 'Responder unit',

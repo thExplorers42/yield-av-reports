@@ -25,6 +25,7 @@ Each entry: the decision, why, and what would change it. Newest at the bottom.
   - It removes the step reporters refuse to do: looking up a plate or vehicle number.
   - It also matches what the platform allows. Request types created by the JSM REST API carry only the Summary field, and request types cannot be edited by REST (PUT returns 405, tested live on AVR2). A one-sentence form therefore installs on any site with no manual step.
 - **Would change if:** the UI pass shows people need a separate location box. A Forge portal request-create panel is the fallback.
+- **Update (live build):** request types created through the API also get no portal group, and no API adds one, so they are not on the help centre until an admin adds them (BLOCKERS.md item 4). Requests still arrive by email, from agents and from the default request types, and Yield reads any request type on the desk.
 
 ## D5. Legal deadlines are exact due dates on filing work items; JSM SLAs are for reporter response (2026-12-21)
 - **Decision:** Each regulatory report becomes a sub-task ("filing"). Its due date and time are computed from the rule and the moment the operator was on notice, and the rule text is quoted. JSM SLAs are used for the operator's promise to the reporter (first response).
@@ -70,3 +71,37 @@ Each entry: the decision, why, and what would change it. Newest at the bottom.
 ## D13. Census tract and ZIP code come from DataSF boundaries (2026-12-21)
 - **Decision:** The CPUC complaint row's mandatory `IncidenceTract` and `IncidenceZip` are filled by point-in-polygon lookups against DataSF's 2020 census tracts (`tmph-tgz9`) and ZIP code areas (`uq3t-6t53`), both PDDL. A ZIP from the reporter's own address (311 records) wins over the polygon.
 - **Why:** Leaving mandatory columns blank defeats the point of preparing the row. Measured against the ZIPs printed in 955 real 311 addresses, the polygon ZIP agrees 89% of the time (849/955), with the misses on boundaries, so the cell says where it came from and to check near a boundary.
+
+## D14. A development-only test hook drives the live tests (2026-12-21)
+- **Decision:** `scripts/deploy-dev.sh` adds a web trigger (`src/devhook.js`) to a temporary copy of the manifest and deploys it to the development environment only. It answers 404 unless the environment has an encrypted `YIELD_TEST_KEY` and the caller sends it. `scripts/live-test.mjs` uses it to call the real resolver handler, the Rovo action functions and the queue consumer, and checks the results through the REST API.
+- **Why:** The build agent has no signed-in browser, and Forge's invoke API needs a context token only a browser session can get. Without the hook, nothing proves the panel's backend works. The live test found six real bugs in its first hour, including one that stopped every function from loading.
+- **Limits:** A web trigger has no user, so resolver bodies run as the app user there; the real UI runs them as the person. The production manifest never contains the hook.
+
+## D15. The report panel opens by default (2026-12-21)
+- **Decision:** When Yield reads a new report it writes the issue property Jira uses to remember an open app panel (`ari:cloud:ecosystem::extension/{app}/{environment}/static/yield-panel`). If that fails, nothing else does: the panel is one click away as usual.
+- **Why:** An agent who has to find the "Vehicle report" button on every request loses the point of the panel. Atlassian documents no API for this; the property is a community workaround, so it fails safely.
+
+## D16. Submission references go in the filing's description (2026-12-21)
+- **Decision:** "Mark submitted" puts a green panel at the top of the filing's description ("Submitted to the California DMV on 21 December 2026. Reference: …"), stores the reference in the filing record, and closes the sub-task. It does not comment.
+- **Why:** Tested live: the service project's default automation reopens a done work item a second after any comment, even an internal one by an agent. A filing that reopens itself would show as open on the Filings page.
+
+## D17. One candidate line per vehicle (2026-12-21)
+- **Decision:** If one vehicle has several events near the report, the panel shows the vehicle once, with its best-fitting event, and notes the others ("TW-0156 also stopped nearby at 14:20"). Ruling that event out brings the next one forward.
+- **Why:** The person is deciding which vehicle it was. The same fleet number twice reads like a bug.
+
+## D18. Confirming a vehicle is not an MCP tool (2026-12-21)
+- **Decision:** `confirm-vehicle-match` is a Rovo action (the agent asks the person first, the prompt says so) but is not exposed through `rovo:mcp`. MCP clients get read tools, reply drafts and `record-vehicle-event`.
+- **Why:** Confirming a vehicle starts legal clocks and filings. An external MCP client may be a script with no person in the loop; the product rule is that a person confirms consequential changes.
+
+## D19. Duties already overdue are flagged, not hidden (2026-12-21)
+- **Decision:** If a report reaches the desk after a duty was already due (a 311 record replayed weeks later, a late email), the duty stays on the list, marked late, with the reason: "The report reached us on …, after this was due. File it with a correction and say when the report arrived."
+- **Why:** Regulators expect late reports with an explanation rather than none. Hiding them would hide exactly the cases that need attention.
+
+## D20. The reporter's organization sets the reporter's role (2026-12-21)
+- **Decision:** Setup creates three customer organizations (San Francisco Fire Department, San Francisco Police Department, City 311 feed). A report from a member of the fire or police organization is read as coming from a first responder, and the panel says where that came from ("Reporter's organization: San Francisco Fire Department"). Otherwise the role comes from the words ("our apparatus").
+- **Why:** The role changes the duties (a first responder's report of a blocked station is a CPUC complaint row and an immobilization check). Organization membership is something the desk controls, and it is visible to agents in JSM.
+
+## D21. Every cell of a filing row can be changed, and Yield keeps what it prepared (2026-12-21)
+- **Decision:** On the Filings page a person fills the cells only they can answer, and can also change any value Yield prepared (behind a toggle, so the row stays calm). The first change to a cell keeps Yield's prepared value and source; typing that value back, or pressing Restore, returns the cell to it. Columns with fixed answers (the OL 325 "(Yes/No)" columns, the CPUC Y/N columns a person must fill) accept only those words, in the template's spelling ("y" becomes "Yes" or "Y").
+- **Why:** The UI pass found two gaps: a note told people to replace a prepared value ("The officer's own words; replace with the form text") that the screen did not let them edit, and a free-text "maybe" could reach a regulator's Yes/No column. People must be able to correct anything, and see what the machine had prepared.
+- **Would change if:** regulators publish stricter value lists for more columns; those become choices too.
