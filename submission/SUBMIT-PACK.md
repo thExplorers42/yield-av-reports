@@ -147,7 +147,7 @@ The link installs **production 3.7.0**, the version deployed on the demo site. *
 
 ## 6. Video
 
-**VIDEO: none yet.** No `submission/film/` exists. The script and story brief are in [docs/demo/](../docs/demo/). Videos stay out of the repo until they are published (`.gitignore` blocks video and audio files and `submission/film/`). The rules want the film public on YouTube and under 5 minutes.
+**VIDEO: none yet.** No `submission/film/` exists. The user records it from [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md), which has the current title and description; the text below is the older draft. The first script and story brief are in [docs/demo/](../docs/demo/). Videos stay out of the repo until they are published (`.gitignore` blocks video and audio files and `submission/film/`). The rules want the film public on YouTube and under 5 minutes.
 
 Everything below is a **DRAFT** for when the film exists. Check each line against the final cut before uploading.
 
