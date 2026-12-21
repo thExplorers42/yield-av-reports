@@ -1,10 +1,11 @@
 # STATUS.md
 
-**Phase:** done, waiting on people (2026-12-21 05:34 UTC). **DONE.md** has the proof and the steps left.
-- Full live run 66/66 on AVR2 (05:22 UTC); fresh install 59/59; 76 unit tests; lint clean; production deployed (2.0.0, D24).
-- Submission kit drafted: README, docs/DEVPOST.md, the film's story brief and timed script (docs/demo/), scripts/film-prep.mjs, an open SKILL.md for outside MCP agents (mcp-skill/), the architecture diagram.
-- Scripting the film found real bugs, all fixed and deployed (see "Found while scripting the film").
-- Waiting on a person: the browser sign-in (then `node tools/ui-preview/look-live.mjs`), MCP tools switched on and the Rovo agent tried once (then `node scripts/proof-logs.mjs`), the install link, the film, the repo, the Devpost form.
+**Phase:** done, waiting on people (2026-12-21 06:45 UTC). **DONE.md** has the proof, the real-browser before and after, and the steps left.
+- Looked at in Jira itself (the shared signed-in Safari window, 05:40 to 06:30 UTC): seven things fixed (DONE.md, "Real-browser UI pass"), and the Vehicle report panel now shows only on the desk's own requests (D26).
+- Full live run 69/69 on AVR2 with the final code (06:38 to 06:40 UTC); 80 unit tests; lint clean; production 3.0.0 (a major version because D26 added two narrow scopes).
+- Diagrams: the user's journey at the top of the README, the architecture under "How it works", both in submission/DEVPOST.md, PNG and SVG in submission/diagrams/.
+- Submission kit: README, submission/DEVPOST.md, the film's story brief and timed script (docs/demo/), scripts/film-prep.mjs, an open SKILL.md for outside MCP agents (mcp-skill/).
+- Waiting on a person: the "confirm you are human" check in the shared browser (BLOCKERS.md 1), MCP tools switched on and the Rovo agent tried once (then `node scripts/proof-logs.mjs`), the install link, the film, the repo, the Devpost form.
 
 ## Works (verified live on the demo site, development environment)
 - **Setup** (the setup page's resolver calls): creates the AVR desk (JSM project, 4 request types, 3 customer organizations), loads the demo fleet (24 vehicles, 63 events), raises the golden, crash and police-notice samples, replays real 311 records.
@@ -18,11 +19,11 @@
   - `node scripts/live-test.mjs all` runs the live checks through the same resolver handler, action functions and queue consumer the UI and Rovo use.
   - `node scripts/render-ui.mjs capture` then `node scripts/render-ui.mjs` renders every screen state in Node from real resolver output and writes an outline per state to `.dev/ui/`. `--click "<label>"` presses a button first, for modals.
   - `node tools/ui-preview/shoot.mjs <state>:<width>` draws those states with the Atlaskit components UI Kit is built on and screenshots them (tools/ui-preview/README.md).
-  - Last full live run (golden, trigger, film, crash, notice, replay, undo, filings, actions on AVR2): **66/66** (05:20 to 05:22 UTC), after every fix above.
+  - Last full live run (setup, golden, trigger, film, crash, notice, replay, undo, filings, actions on AVR2): **69/69** (06:38 to 06:40 UTC), after the real-browser fixes and the panel change.
   - `node scripts/proof-logs.mjs [since]` reads `forge logs` and separates action calls made by the test hook from calls made by Rovo or an MCP client (each with its caller surface).
-  - `node tools/ui-preview/look-live.mjs` screenshots the real screens in Jira once the agent browser is signed in; it stops without a picture if the session has no access.
+  - The real screens are looked at with the shared Safari tools in `../tools` (`look`, `js`, `shot`, `with-browser`); `node tools/ui-preview/look-live.mjs` was the earlier Playwright version.
   - `node scripts/live-test.mjs film` rehearses the film's take: the stop recorded through record-vehicle-event, the captain's sentence read by the product trigger (4 s in the last run), TW-0412 strong, confirmed, three filings, the CPUC stoppage row complete from the fleet's record, the reply draft.
-  - Unit tests: 76 (`cd app && npm test`).
+  - Unit tests: 80 (`cd app && npm test`).
   - `forge lint`: no issues.
   - A TypeScript check of the UI Kit props: no errors. It caught `appearance="link"`, which UI Kit's Button does not take.
 
@@ -91,20 +92,19 @@
 - AVR (the earlier test desk) is renamed "Tollwind vehicle reports (test runs)"; AVR2 is the clean demo desk.
 
 ## Not verified yet
-- **The UI in a browser on the demo site.**
-  - Why it is blocked: the agent browser profile is signed in to an account without access to the demo site, and the only credential available is an API token, which cannot sign in to the web UI. This is human step 1 in BLOCKERS.md.
-  - What was done instead: the screens are drawn locally with the real Atlaskit components (tools/ui-preview). That is close to, but not the same as, Jira's renderer: Jira's frame, the real user avatars and the file card differ.
-- Rovo chat with the agent (needs the browser) and MCP from an external client (needs the admin to enable tools).
+- **The Filings page opened from another service project** (it should say "Filings are in the AVR2 desk" and link there). Deployed and unit-tested; the browser look was stopped by the site's "confirm you are human" check (BLOCKERS.md 1).
+- Rovo chat with the agent and MCP from an external client (need a person: BLOCKERS.md 2 and 3).
 
 ## Next
-1. **Real-browser look,** once a person signs the agent browser in (BLOCKERS.md, step 1): `node tools/ui-preview/look-live.mjs` (the panel confirmed and to confirm, the confirm dialog, Filings with Review row, Yield setup, the help-centre request; 1440 and 1024 px). Fix what looks off, deploy development and production again.
-2. **`forge logs` proof** for the bonus prizes once the MCP tools are on and the agent has been asked once (BLOCKERS.md, steps 2 and 3): `node scripts/proof-logs.mjs`, then add the lines to DONE.md.
+1. When a person has cleared the browser check: `../tools/look` the Filings page under SDL's queues, then record it in DONE.md.
+2. **`forge logs` proof** for the bonus prizes once the MCP tools are on and the agent has been asked once (BLOCKERS.md 2 and 3): `node scripts/proof-logs.mjs`, then add the lines to DONE.md.
 
 ## Blockers
 None for the build. Human-only steps are in BLOCKERS.md.
 
 ## Buddy watch
 SQE (supplier-quality, account shi):
-- Checked at 23:46, 00:08, 00:45, 03:23, 03:59, 04:40, 05:13 and 05:34 UTC.
+- Checked at 23:46, 00:08, 00:45, 03:23, 03:59, 04:40, 05:13, 05:34 and 06:42 UTC.
 - From 00:35 to 04:40 it was stopped by shi's 5-hour limit, logged in COORDINATION.md.
 - At 04:40, 05:13 and 05:34 it was running on shi (run 8), so there was nothing to do.
+- At 06:42 it was running (run 9, started 05:38 UTC), so there was nothing to do. Rotation is now shi → yog → mon → sau; vik is not used.

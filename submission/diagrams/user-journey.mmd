@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph row1[" "]
+    direction LR
+    A["Fire captain writes one sentence<br/>on the help center or by email"] --> B["Yield reads the facts,<br/>each with the captain's words"] --> C["Yield finds the vehicle<br/>in the fleet's own records"] --> D["Analyst: Confirm vehicle"]
+  end
+  subgraph row2[" "]
+    direction LR
+    E["Yield works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>the captain gets it by email"] --> H["Analyst: Record submission<br/>once the regulator has it"]
+  end
+  row1 --> row2
+  classDef person fill:#e9f2ff,stroke:#0c66e4,color:#172b4d
+  classDef app fill:#f1f2f4,stroke:#8590a2,color:#172b4d
+  class A,D,F,G,H person
+  class B,C,E app
+  style row1 fill:none,stroke:none
+  style row2 fill:none,stroke:none

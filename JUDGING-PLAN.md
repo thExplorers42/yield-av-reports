@@ -8,7 +8,7 @@ Criteria (20% each; tie-break order Tech, Design, Impact, Innovation, Presentati
 - **Bonus prizes (a project can win one; we qualify for two):**
   1. **Best app with Atlassian MCP** (`rovo:mcp`). The MCP tools are on the main path, not bolted on: the fleet's systems record vehicle events through `record-vehicle-event`, and analysts query the desk from any MCP client. We also ship an open `SKILL.md` for third-party agents, which this prize explicitly invites.
   2. **Best Agents** (`rovo:agent` plus reusable `rovo:skill` and `action` modules). The agent works inside the report: it explains a match, drafts the reply to the reporter, and lists what is due. Its actions are reusable by other agents.
-- **Not targeted:** Teamwork Graph (no natural fit for this flow; adding one would be a forced feature). Marketplace (the brief forbids publishing).
+- **Not targeted:** Teamwork Graph (no natural fit for this flow; adding one would be a forced feature). Marketplace listing: publishing is the user's call; what it takes, and the trap that a listed app loses its console install link, is in DONE.md.
 
 ## Criterion by criterion
 

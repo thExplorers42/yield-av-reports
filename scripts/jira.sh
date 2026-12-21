@@ -3,7 +3,7 @@
 # at call time; never prints them, and redacts the site host from responses.
 # Usage: scripts/jira.sh METHOD /rest/api/3/... [json-body]
 set -euo pipefail
-ENV_FILE="${CODEGEIST_ENV:-../../codegeist-context/.env}"
+ENV_FILE="${CODEGEIST_ENV:-$(cd "$(dirname "$0")/../../.." && pwd)/codegeist-context/.env}"
 set -a; source "$ENV_FILE"; set +a
 SITE="${FORGE_TEST_SITE#https://}"; SITE="${SITE%/}"
 METHOD="$1"; PATH_="$2"; BODY="${3:-}"

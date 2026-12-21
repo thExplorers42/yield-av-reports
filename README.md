@@ -2,6 +2,27 @@
 
 **A Forge app for Jira Service Management.** A fire captain writes one sentence: "One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this afternoon around 2:10, and Engine 7 couldn't get out on a call." Yield reads it, finds the vehicle in the operator's own data, works out which regulators must hear about it and by when, prepares those filings with the regulators' own column headers, and drafts a reply the captain will actually get. A person confirms each consequential step.
 
+```mermaid
+flowchart TB
+  subgraph row1[" "]
+    direction LR
+    A["Fire captain writes one sentence<br/>on the help center or by email"] --> B["Yield reads the facts,<br/>each with the captain's words"] --> C["Yield finds the vehicle<br/>in the fleet's own records"] --> D["Analyst: Confirm vehicle"]
+  end
+  subgraph row2[" "]
+    direction LR
+    E["Yield works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>the captain gets it by email"] --> H["Analyst: Record submission<br/>once the regulator has it"]
+  end
+  row1 --> row2
+  classDef person fill:#e9f2ff,stroke:#0c66e4,color:#172b4d
+  classDef app fill:#f1f2f4,stroke:#8590a2,color:#172b4d
+  class A,D,F,G,H person
+  class B,C,E app
+  style row1 fill:none,stroke:none
+  style row2 fill:none,stroke:none
+```
+
+Blue boxes are people; grey boxes are what Yield does on its own. Yield sends nothing to the reporter or a regulator until a person says so.
+
 - **Category:** Apps for Specialized Industries.
 - **Bonus prizes:** Best app with Atlassian MCP (`rovo:mcp`, five tools on the main path, plus an open `SKILL.md` for outside agents) and Best Agents (a Rovo agent with reusable actions and two skills).
 - **Demo video:** (YouTube link added when it is published). Script and story: [docs/demo/](docs/demo/).
@@ -22,7 +43,7 @@ Outside reports about driverless vehicles go nowhere today.
 |---|---|---|
 | Report | Fire, police, city staff, residents (JSM customers) | One sentence through the portal or by email. No plate, no fleet number. A City 311 record can be relayed as is. |
 | Read | Yield, automatically | Forge LLM extracts the facts, each with the reporter's exact words; code checks every quote against the text and a rules reader fills gaps or takes over if the model is unavailable. A local geocoder places the corner, address or fire station. |
-| Match | Yield, then a person | The vehicle events near that place and time are ranked, with reasons in words ("Stopped 18 m from Fire Station 7, 2300 Folsom St"; "It lasted 9 minutes; the report says "for about 8 minutes""). A person confirms the vehicle or rules it out; both can be undone. |
+| Match | Yield, then a person | The vehicle events near that place and time are ranked, with reasons in words ("Stopped 18 m from Fire Station 7, 2300 Folsom St"; "It lasted 9 minutes; the report says “for about 8 minutes”"). A person confirms the vehicle or rules it out; both can be undone. |
 | Duties | Yield (deterministic rules), then a person | Each duty shows its rule text, its deadline and why it applies; duties that do not apply say why not. The model never decides a duty. |
 | Filings | A person, prepared by Yield | Each filing becomes a sub-task with its due date and a CSV in the regulator's template: exact headers, exact file name, every cell marked with where its value came from, and the cells only a person can answer left open. The Filings page builds the quarterly files and records the regulator's reference when a person submits. Yield never files anything itself. |
 | Reply | A person, drafted by Yield | A reply in plain words that says what was found and what happens next, with the basis for each sentence. A person edits and sends it as a JSM reply. |
@@ -78,9 +99,39 @@ For agents outside Atlassian, [mcp-skill/SKILL.md](mcp-skill/SKILL.md) tells a f
 
 Try `record-vehicle-event` with a stop near Fire Station 7 (`node scripts/film-prep.mjs` prints ready-made arguments for one that started 20 minutes ago), then raise the sentence it prints on the help center: the report finds that stop on its own.
 
-## How it is built
+## How it works
 
-![Architecture](docs/architecture.svg)
+```mermaid
+flowchart LR
+  reporter(["Reporter<br/>fire, police, city, public"])
+  fleet(["Fleet's own systems<br/>any MCP client"])
+  subgraph site["Atlassian site"]
+    request["JSM request<br/>help center or email"]
+    trigger["Forge trigger<br/>and queue"]
+    llm["Forge LLM<br/>facts, each with a quote"]
+    rules["Rules in code<br/>place, match, duties, rows"]
+    mcp["Atlassian MCP server<br/>5 Yield tools"]
+    store[("Forge storage<br/>fleet events")]
+    agent["Rovo agent<br/>Vehicle report desk"]
+    panel["Vehicle report panel<br/>on the request"]
+    filings["Filings page<br/>sub-tasks with CSVs"]
+  end
+  analyst(["Analyst<br/>JSM agent"])
+  regulator(["NHTSA, DMV and CPUC<br/>their own forms"])
+  inbox(["Reporter's email"])
+  reporter --> request --> trigger --> llm --> rules --> panel
+  fleet -->|record-vehicle-event| mcp --> store --> rules
+  agent -->|same actions| rules
+  analyst -->|"approves: Confirm vehicle,<br/>Create filings, Send reply"| panel
+  analyst -->|Record submission| filings
+  panel --> filings
+  panel -->|reply by email| inbox
+  filings -->|a person files them| regulator
+  classDef person fill:#e9f2ff,stroke:#0c66e4,color:#172b4d
+  class reporter,fleet,analyst,regulator,inbox person
+```
+
+Data comes in from three places: the reporter's words (a JSM request), the fleet's own records (Forge storage, written through the MCP tool `record-vehicle-event` or loaded by the setup page) and the regulators' rules (code with tests). A person approves at two places: the Vehicle report panel (Confirm vehicle, Create filings, Send reply) and the Filings page (Record submission). The Rovo agent and the MCP tools call the same actions as the panel.
 
 | Piece | Forge module | Code |
 |---|---|---|
@@ -90,7 +141,7 @@ Try `record-vehicle-event` with a stop near Fire Station 7 (`node scripts/film-p
 | Vehicle matcher | | [src/lib/match.js](app/src/lib/match.js) |
 | Duty rules (NHTSA, DMV, CPUC) | | [src/lib/duties.js](app/src/lib/duties.js) |
 | Regulator rows and files | | [src/lib/rows.js](app/src/lib/rows.js) |
-| Report panel | `jira:issuePanel` (UI Kit) | [src/frontend/panel.jsx](app/src/frontend/panel.jsx) |
+| Report panel | `jira:issuePanel` (UI Kit), shown only on the desk's requests (a project property set by setup, D26) | [src/frontend/panel.jsx](app/src/frontend/panel.jsx) |
 | Filings page | `jiraServiceManagement:queuePage` (UI Kit) | [src/frontend/filings.jsx](app/src/frontend/filings.jsx), [src/backend/filings.js](app/src/backend/filings.js) |
 | Setup page | `jira:adminPage` (UI Kit) | [src/frontend/setup.jsx](app/src/frontend/setup.jsx), [src/backend/setup.js](app/src/backend/setup.js) |
 | Agent | `rovo:agent`, `rovo:skill` (2), `action` (6) | [prompts/](app/prompts/), [skills/](app/skills/), [src/backend/actions.js](app/src/backend/actions.js) |
@@ -131,11 +182,11 @@ Details and measured accuracy (the geocoder places 531 house-number addresses wi
 ## Tests
 
 ```sh
-cd app && npm test     # 76 unit tests: geocoder, time windows, reader, matcher, duty rules, regulator rows and files, fleet events, activity wording
+cd app && npm test     # 80 unit tests: geocoder, time windows, reader, matcher, duty rules, regulator rows and files, fleet events, activity wording, reply text, page links
 forge lint             # no issues
 ```
 
-Live tests on a development site run through the same resolver handler, actions and queue consumer the UI and the agent use ([scripts/live-test.mjs](scripts/live-test.mjs), via a development-only web trigger that is never in the shipped manifest: D14). Its `film` step rehearses the demo film's take: the fleet records the stop, the captain's sentence is read by the product trigger, the vehicle is confirmed, three filings are made and the stoppage row is complete from the fleet's record. [scripts/render-ui.mjs](scripts/render-ui.mjs) renders every screen state in Node from real resolver output to catch errors without a browser. [tools/ui-preview](tools/ui-preview/README.md) then draws those states with the Atlaskit components UI Kit is built on and screenshots them at panel and page widths. That is how spacing, long text, empty and error states, and narrow widths were checked.
+Live tests on a development site run through the same resolver handler, actions and queue consumer the UI and the agent use ([scripts/live-test.mjs](scripts/live-test.mjs), via a development-only web trigger that is never in the shipped manifest: D14). Its `film` step rehearses the demo film's take: the fleet records the stop, the captain's sentence is read by the product trigger, the vehicle is confirmed, three filings are made and the stoppage row is complete from the fleet's record. [scripts/render-ui.mjs](scripts/render-ui.mjs) renders every screen state in Node from real resolver output to catch errors without a browser. [tools/ui-preview](tools/ui-preview/README.md) then draws those states with the Atlaskit components UI Kit is built on and screenshots them at panel and page widths. That is how spacing, long text, empty and error states, and narrow widths were checked. Then every screen was looked at in Jira itself, in a real browser on the demo site, and fixed where it looked off; [DONE.md](DONE.md) lists what was found and what changed.
 
 ## AI assistance
 

@@ -23,7 +23,7 @@ import { chromium } from 'playwright-core';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.resolve(HERE, '../..');
-const ENV_FILE = process.env.CODEGEIST_ENV || '../../codegeist-context/.env';
+const ENV_FILE = process.env.CODEGEIST_ENV || path.resolve(ROOT, '../../codegeist-context/.env');
 const env = {};
 for (const line of fs.readFileSync(ENV_FILE, 'utf8').split('\n')) {
   const m = line.match(/^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*)\s*$/);

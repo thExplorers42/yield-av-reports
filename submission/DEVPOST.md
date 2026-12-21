@@ -2,6 +2,8 @@
 
 Paste each section into the matching field of the Codegeist 2026 form. Placeholders in angle brackets are filled once they exist: `<install link>`, `<video link>`, `<repository link>`.
 
+The two diagrams are Mermaid, so they render here and on GitHub. Devpost does not render Mermaid: where a diagram block is, put the image named under it instead (drag it into the editor), and add both images to the gallery. The images are in [diagrams/](diagrams/), made from the `.mmd` files beside them with `npx -y @mermaid-js/mermaid-cli`.
+
 ---
 
 ## Project name
@@ -44,9 +46,30 @@ Here is the odd part: **the reporter doesn't know which car it was, but the car 
 
 Yield is a Forge app for Jira Service Management.
 
+```mermaid
+flowchart TB
+  subgraph row1[" "]
+    direction LR
+    A["Fire captain writes one sentence<br/>on the help center or by email"] --> B["Yield reads the facts,<br/>each with the captain's words"] --> C["Yield finds the vehicle<br/>in the fleet's own records"] --> D["Analyst: Confirm vehicle"]
+  end
+  subgraph row2[" "]
+    direction LR
+    E["Yield works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>the captain gets it by email"] --> H["Analyst: Record submission<br/>once the regulator has it"]
+  end
+  row1 --> row2
+  classDef person fill:#e9f2ff,stroke:#0c66e4,color:#172b4d
+  classDef app fill:#f1f2f4,stroke:#8590a2,color:#172b4d
+  class A,D,F,G,H person
+  class B,C,E app
+  style row1 fill:none,stroke:none
+  style row2 fill:none,stroke:none
+```
+
+*Image for Devpost: `diagrams/user-journey.png`. Blue boxes are people; grey boxes are what Yield does on its own.*
+
 1. **The reporter writes one sentence.** A fire captain, a police officer, city staff or a resident uses the help center or email. The request type says it outright: "You do not need the plate or the vehicle number."
 2. **Yield reads it in seconds.** A product trigger queues the new request; Forge LLM pulls out the facts (place, time, how long, what was blocked, which unit), each with the reporter's exact words, and code checks every quote against the text. A rules reader fills gaps, or takes over if the model is unavailable. A local geocoder places "Station 7", "19th and Shotwell" or "682 Broadway".
-3. **The fleet's own events find the car.** Stops, remote-assistance sessions, collisions and emergency yields near that place and time are ranked, with reasons a person can check: "Stopped 18 m from Fire Station 7, 2300 Folsom St", "It lasted 9 minutes; the report says "for about 8 minutes"", "Afterwards a field technician drove it away". **A person confirms the vehicle** or rules it out; both can be undone.
+3. **The fleet's own events find the car.** Stops, remote-assistance sessions, collisions and emergency yields near that place and time are ranked, with reasons a person can check: "Stopped 18 m from Fire Station 7, 2300 Folsom St", "It lasted 9 minutes; the report says “for about 8 minutes”", "Afterwards a field technician drove it away". **A person confirms the vehicle** or rules it out; both can be undone.
 4. **The duties are worked out from fixed rules, not by the model.** For each regulator (NHTSA, the California DMV, the CPUC), the report panel shows what is required, by when, why, and the rule text it comes from, and says why the others do not apply ("No crash is alleged…").
 5. **Filings, in the regulators' own formats.** "Create filings" makes one sub-task per duty, with its due date and a CSV row in the regulator's template: exact column headers, exact file name, every cell labelled with where its value came from ("Vehicle record", "The reporter's words", "Fleet registry"). Anything neither the report nor the vehicle record says is left open for a person, never guessed. A Filings page in the project builds the quarterly files and records the regulator's reference when a person submits them. Yield never files anything itself.
 6. **A real answer.** Yield drafts a reply from the confirmed facts only ("Our vehicle TW-0412 was stopped at Fire Station 7, 2300 Folsom St today from 20:34 to 20:43. It could not continue on its own, and a field technician drove it away. We are sorry that it held up your crew."). A person edits it and sends it as a normal JSM reply, so the reporter gets it by email.
@@ -57,6 +80,38 @@ Everything consequential (confirming a vehicle, creating filings, sending a repl
 
 ### How we built it
 
+```mermaid
+flowchart LR
+  reporter(["Reporter<br/>fire, police, city, public"])
+  fleet(["Fleet's own systems<br/>any MCP client"])
+  subgraph site["Atlassian site"]
+    request["JSM request<br/>help center or email"]
+    trigger["Forge trigger<br/>and queue"]
+    llm["Forge LLM<br/>facts, each with a quote"]
+    rules["Rules in code<br/>place, match, duties, rows"]
+    mcp["Atlassian MCP server<br/>5 Yield tools"]
+    store[("Forge storage<br/>fleet events")]
+    agent["Rovo agent<br/>Vehicle report desk"]
+    panel["Vehicle report panel<br/>on the request"]
+    filings["Filings page<br/>sub-tasks with CSVs"]
+  end
+  analyst(["Analyst<br/>JSM agent"])
+  regulator(["NHTSA, DMV and CPUC<br/>their own forms"])
+  inbox(["Reporter's email"])
+  reporter --> request --> trigger --> llm --> rules --> panel
+  fleet -->|record-vehicle-event| mcp --> store --> rules
+  agent -->|same actions| rules
+  analyst -->|"approves: Confirm vehicle,<br/>Create filings, Send reply"| panel
+  analyst -->|Record submission| filings
+  panel --> filings
+  panel -->|reply by email| inbox
+  filings -->|a person files them| regulator
+  classDef person fill:#e9f2ff,stroke:#0c66e4,color:#172b4d
+  class reporter,fleet,analyst,regulator,inbox person
+```
+
+*Image for Devpost: `diagrams/architecture.png`. Data comes from the reporter's words, the fleet's own records and the regulators' rules; a person approves at the panel and on the Filings page.*
+
 All on Forge, with state kept on the Jira site itself:
 
 - **Intake:** a `trigger` on work item creation and a queue `consumer` read each new report in the background, within about 10 seconds. The analysis is stored as an issue property, indexed with `jira:entityProperty` so reports and filings can be searched in JQL (`yieldVehicle`, `yieldNextDue`, `yieldRegulator`).
@@ -65,10 +120,10 @@ All on Forge, with state kept on the Jira site itself:
 - **Matching:** our own scorer weighs distance, time overlap with the reported window, and what happened (a stop, its duration, how it ended), explains each score in words, and keeps one line per vehicle.
 - **Duties:** a deterministic rule engine for NHTSA's Standing General Order, the DMV's autonomous vehicle regulations and the CPUC's quarterly data rules, each rule carrying its quoted source text and link, with tests against that text. Business days, federal holidays and quarter boundaries are computed, not guessed.
 - **Regulator rows:** CPUC Stoppage-Incident (29 columns) and Incidents-Complaints (50), DMV Vehicle Immobilizations (11) and the DMV's Notice of AV Noncompliance (38), with the templates' exact headers and file names, quirks included (the CPUC's duplicated `NHTSAReportID4` header and the DMV's "NARRITIVE"). NHTSA's crash reports are filed on its web form, so those filings carry the deadline, the rule and the facts, marked "On NHTSA's web form"; the DMV's copy of a crash report is marked "The NHTSA report, sent to the DMV".
-- **UI Kit screens:** the report panel (`jira:issuePanel`), the Filings page (`jiraServiceManagement:queuePage`) and a one-minute setup page (`jira:adminPage`) that creates the service project, its four single-field request types (three for reports, one for City 311 records), three customer organizations and a labelled demo fleet.
+- **UI Kit screens:** the report panel (`jira:issuePanel`, shown only on the desk's own requests), the Filings page (`jiraServiceManagement:queuePage`) and a one-minute setup page (`jira:adminPage`) that creates the service project, its four single-field request types (three for reports, one for City 311 records), three customer organizations and a labelled demo fleet.
 - **Rovo and MCP:** a `rovo:agent`, two `rovo:skill`s and six `action`s; five of the actions are also exposed through `rovo:mcp`.
 
-Tests: 76 unit tests (geocoder, time windows, reader, matcher, duty rules, regulator rows, fleet events), plus a live end-to-end suite that drives the same resolvers, actions and queue consumer on a real site, including a fresh install on a new project.
+Tests: 80 unit tests (geocoder, time windows, reader, matcher, duty rules, regulator rows, fleet events), plus a live end-to-end suite that drives the same resolvers, actions and queue consumer on a real site, including a fresh install on a new project.
 
 ### Challenges we ran into
 
