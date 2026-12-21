@@ -127,7 +127,7 @@ Cut to black for half a second.
 **Say:** "Legal doesn't live in Jira. So their own assistant asks Which Car. Same record, same answer. No new spreadsheet."
 
 **Client:** Claude Code in a terminal, signed in beforehand (prep step 6).
-**Do:** type exactly, with your request's key: `Ask Which Car about AVR-50: which car was it, what do we owe the regulators, and by when?`
+**Do:** type exactly, with your request's key: `Ask Which Car about AVR-57: which car was it, what do we owe the regulators, and by when?`
 **Appears:** a call to `get-report-analysis`, then TW-0412, the DMV row by 31 December 2026, and the two CPUC rows by 1 February 2027. The wording changes every time; retake if it misses one.
 
 ### Shot 10 · A real answer (2:18–2:36)
@@ -159,7 +159,7 @@ Cut to black for half a second.
 1. [ ] **Starting state:** the AVR desk holds AVR-41 to AVR-49. There is no reset command. After each rehearsal, delete the report you raised together with its sub-tasks (⋯ → Delete).
 2. [ ] **Fleet:** Settings (⚙) → Marketplace apps → **Which Car setup**. The tracker shows the desk and the fleet as done.
 3. [ ] **Reporter you can read mail for:** setup → **Raise a report** → *Reporter*. Email: a plus-address of your own (`you+captain7@…`). Name: `Captain, Station 7`. Click **Add reporter**. Don't film this. The arrival of the reply email has not been tested, so test it in rehearsal.
-4. [ ] **Raise the report, just before filming:** setup → **Raise a report** → *Blocked fire station* → **Raise**, then open the new AVR key. The reading takes up to 20 s. Its sentence names a time about 50 minutes ago in San Francisco; use that time for the props. The title says "this morning", "this afternoon" or "this evening" to match.
+4. [ ] **Raise the report, just before filming:** setup → **Raise a report** → *Blocked fire station* → **Raise**, then open the new AVR key. Wait 20 s before you open it: opened sooner, the panel is still collapsed (then reload the page). Its sentence names a time about 50 minutes ago in San Francisco; use that time for the props. The title says "this morning", "this afternoon" or "this evening" to match.
 5. [ ] **MCP switch on:** `../tools/mcp-enable "Which Car"`, or admin.atlassian.com → Apps → Sites → your site → Connected apps → Which Car → View app details → Tools → **Enable tools**. It was on at the last check, on 21 December.
 6. [ ] **MCP client:** `claude mcp add --transport http which-car https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1`, then `claude`, `/mcp`, sign in, `/clear`. The tools are proven on production with the official MCP SDK client ([proof/](proof/)), not with Claude Code, so try this one before filming day. The sign-in page shows your email: never record it.
 7. [ ] **Tours:** open the panel, the filings page and setup once and close each tour, so none appears mid-shot.

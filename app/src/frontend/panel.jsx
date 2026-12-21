@@ -279,11 +279,11 @@ function Requires({ report, busy, onCreate, onFileOne }) {
   return (
     <Stack space="space.200">
       <Inline spread="space-between" alignBlock="center" space="space.200">
-        <Heading size="small" as="h3">{required.length ? `${plural(required.length, 'filing')} required` : 'No filings required'}</Heading>
+        <Heading size="small" as="h3">{required.length ? `${plural(required.length, 'filing')} required` : waiting && maybe.length ? 'Filings depend on the vehicle' : 'No filings required'}</Heading>
         {toFile.length ? <Button appearance={waiting ? 'default' : 'primary'} isDisabled={busy} onClick={onCreate}>{`Create filings (${toFile.length})`}</Button>
           : required.length ? <Lozenge appearance="success">All created</Lozenge> : null}
       </Inline>
-      {waiting ? <Text size="small" color="color.text.subtle">Confirm the vehicle to settle the rest.</Text> : null}
+      {waiting ? <Text size="small" color="color.text.subtle">{required.length ? 'Confirm the vehicle to settle the rest.' : 'Confirm the vehicle to settle these.'}</Text> : null}
       {required.length ? <Stack>{required.map((d) => <Duty key={d.id} d={d} busy={busy} onFileOne={onFileOne} />)}</Stack> : null}
       {maybe.length ? (
         <Stack>
@@ -366,10 +366,10 @@ function Journey({ report, onOpen }) {
     <ProgressTracker
       label="Progress of this report"
       spacing="cosy"
-      items={JOURNEY.map(([id, label]) => ({
+      items={JOURNEY.map(([id, label], i) => ({
         id,
         label,
-        percentageComplete: done[id] ? 100 : 0,
+        percentageComplete: done[id] && i < JOURNEY.length - 1 ? 100 : 0, // the last step has no bar after it
         status: done[id] ? 'visited' : report.next?.step === id ? 'current' : 'unvisited',
         onClick: () => onOpen(id),
       }))}

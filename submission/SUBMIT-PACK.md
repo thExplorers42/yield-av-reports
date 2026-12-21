@@ -67,13 +67,13 @@ San Francisco 311 closed 1,163 driverless-car complaints, each with "Comment Not
 
 Which Car is a Forge app for Jira Service Management. A fire captain writes one sentence, with no plate and no fleet number. Forge LLM reads the facts; code checks each against the captain's words. Which Car searches the fleet's own vehicle events near that place and time and explains its best match. On the demo site: TW-0412, 17 seconds after the report was raised. A person confirms. Fixed rules, not the model, decide which NHTSA, DMV and CPUC filings are due, and when. Which Car prepares each, in the regulator's CSV template where one exists, and drafts the reply. Every write asks first.
 
-![Gallery 1, "One sentence in. No plate, no fleet number.": a real Jira Service Management request, AVR-46. The fire captain's sentence says a car sat across the apparatus bay doors at Station 7 for about 8 minutes and Engine 7 could not get out. The Which Car panel says: Needs confirmation. Next: confirm the vehicle, TW-0412 is a strong match.](devpost/gallery-1-one-sentence.png)
+![Gallery 1, "One sentence in. No plate, no fleet number.": two shots of one Jira Service Management request. 1: the fire captain's sentence, "One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this afternoon around 2:30, and Engine 7 couldn't get out on a call." 2: the Which Car panel says: Next, confirm the vehicle, TW-0412 is a strong match.](devpost/gallery-1-one-sentence.png)
 
-![Gallery 2, "The match explains itself.": the Which Car panel. A street map puts TW-0412 14 m from the reported place, Fire Station 7, with two other vehicles nearby. A timeline shows its stop inside the reported time. The card says Strong match, with the button Confirm vehicle.](devpost/gallery-2-match-evidence.png)
+![Gallery 2, "The match explains itself.": the Which Car panel. A street map shows TW-0412 at Fire Station 7, the reported place, with TW-0107 and TW-0388 nearby. A timeline shows its stop, 14:23 to 14:32, inside the reported time.](devpost/gallery-2-match-evidence.png)
 
-![Gallery 3, "Nothing happens until a person says so.": three real dialogs from AVR-46. Confirm TW-0412? (stopped 02:33 to 02:42, 9 minutes, a field technician drove it away; you can undo this later). Create 3 filings? (DMV vehicle immobilization by 31 December 2026; CPUC stoppage event and CPUC incident and complaint by 1 February 2027). Send this reply? (the reporter gets it by email, sent as you).](devpost/gallery-3-asks-first.png)
+![Gallery 3, "Nothing happens until a person says so.": three real dialogs from one report. Confirm TW-0412? (stopped 14:23 to 14:32, 9 minutes). Create 3 filings? (DMV vehicle immobilization by 31 December 2026; CPUC stoppage event and CPUC incident and complaint by 1 February 2027). Send this reply? (the reporter gets it by email and on the portal, from you).](devpost/gallery-3-asks-first.png)
 
-![Gallery 4, "Filings in the regulators' own files.": the Filings page lists three regulator files built from the rows: AVD000.VIR.Q4.2026.csv (DMV Vehicle Immobilizations, Q4 2026, by 31 December 2026), PSG0000000_202612_AV_Stoppage-Incident_Part0.csv and PSG0000000_202612_AV_Incidents_Complaints_Part0.csv (CPUC, by 1 February 2027). Each one has every cell filled. Which Car never files anything itself.](devpost/gallery-4-filings.png)
+![Gallery 4, "Every deadline, in one place.": the Which Car filings page. Four figures: open filings, the next deadline, columns to fill, and late filings. A timeline shows the DMV filing due on 31 December and the CPUC filings due on 1 February. The table lists each filing with its regulator, report and vehicle, a bar showing the row is complete, and the buttons Review row and Record submission.](devpost/gallery-4-filings.png)
 
 ![Gallery 5, "Ask the desk's agent. It asks before it writes.": three Rovo chat panels inside AVR-42. 1: the Which Car agent explains the strong match for TW-0277 (stopped 15 m from Hayes St and Fillmore St, 03:08 to 03:13, about 5 minutes). 2: after "Please confirm TW-0277", Rovo shows its review card: Confirm vehicle match, AVR-42, TW-0277, with Confirm selected and Cancel. 3: the confirmation is recorded and can be undone, and the CPUC stoppage filing is now required by 1 February 2027.](devpost/gallery-5-rovo-agent.png)
 
@@ -143,7 +143,7 @@ All of these are really used. Forge LLM runs Claude Haiku (the app's logs name t
 2. **Distribution controls → Edit → Sharing** → Save.
 3. Copy the installation link. Paste it into the Devpost "install link" field and in place of `<install link>` in this pack, [DEVPOST.md](DEVPOST.md) (Links and Testing step 1) and the README ("From the install link").
 
-The link installs **production 3.7.0**, the version deployed on the demo site. **Warning:** apps submitted for Marketplace listing can't be shared through an installation link, so don't submit this app to Marketplace while judges are using the link (DONE.md step 7).
+The link installs **production 3.8.0**, the version deployed on the demo site. **Warning:** apps submitted for Marketplace listing can't be shared through an installation link, so don't submit this app to Marketplace while judges are using the link (DONE.md step 7).
 
 ## 6. Video
 
@@ -180,7 +180,7 @@ Credits
 
 **CREDITS (DRAFT):** the "Credits" block above. Fill in each `<tool>` with the tool really used, and drop any line the final film doesn't need.
 
-**YouTube thumbnail:** [devpost/youtube-thumbnail-1280x720.png](devpost/youtube-thumbnail-1280x720.png) (238 KB, under the 2 MB limit).
+**YouTube thumbnail:** [devpost/v2/thumb-youtube.png](devpost/v2/thumb-youtube.png) (56 KB, under the 2 MB limit).
 
 ## 7. Repo readiness (public `github.com/thexplorers42/yield-av-reports`)
 
@@ -214,19 +214,19 @@ Never `--all` or `--mirror`. After the push, `gh repo view thexplorers42/yield-a
 
 ## 8. Images (`submission/devpost/`)
 
-All screenshots are real: production Which Car (3.7.0 for galleries 1 to 4; gallery 5 was taken on 3.4.0, before the rename) on the Codegeist demo site, 21 December 2026, from the walk and Rovo captures in the git-ignored `.dev/`. The crops leave out the top bar, the sidebar and the line naming the site admin, and no image shows an account name, email or the site address (OCR-checked). The captions and frames are the only added parts. Each image was checked full size and at 320 px wide.
+All screenshots are real: production Which Car (3.7.0 and 3.8.0 for galleries 1 to 4; gallery 5 was taken on 3.4.0, before the rename) on the Codegeist demo site, 21 December 2026, from the walk and Rovo captures in the git-ignored `.dev/`. The crops leave out the top bar, the sidebar and the line naming the site admin, and no image shows an account name, email or the site address (OCR-checked). The captions and frames are the only added parts. Each image was checked full size and at 320 px wide.
 
 | File | Size | Shows | Gallery caption |
 |---|---|---|---|
-| [devpost-thumbnail-1500x1000.png](devpost/devpost-thumbnail-1500x1000.png) | 1500×1000, 406 KB | "No plate? The car turns itself in." with real crops: the captain's sentence, "TW-0412 is the strong match", the Confirm dialog | (thumbnail) |
-| [youtube-thumbnail-1280x720.png](devpost/youtube-thumbnail-1280x720.png) | 1280×720, 238 KB | "WHICH CAR BLOCKED ENGINE 7?" and "TW-0412, in 17 seconds" over real crops | (YouTube, later) |
-| [gallery-1-one-sentence.png](devpost/gallery-1-one-sentence.png) | 1400×1187, 269 KB | AVR-46: the captain's sentence and the panel naming TW-0412 | One sentence in. No plate, no fleet number. |
-| [gallery-2-match-evidence.png](devpost/gallery-2-match-evidence.png) | 1400×957, 191 KB | AVR-41: TW-0277, strong match, with its evidence | The match explains itself. |
-| [gallery-3-asks-first.png](devpost/gallery-3-asks-first.png) | 1400×1714, 338 KB | The three confirmation dialogs from AVR-46 | Nothing happens until a person says so. |
-| [gallery-4-filings.png](devpost/gallery-4-filings.png) | 1400×1002, 197 KB | The Filings page: three regulator files | Filings in the regulators' own files. |
-| [gallery-5-rovo-agent.png](devpost/gallery-5-rovo-agent.png) | 1400×841, 279 KB | Rovo in AVR-42: answer, review card, confirmation | Ask the desk's agent. It asks before it writes. |
-| [diagram-user-flow.png](devpost/diagram-user-flow.png) | 1400×792, 193 KB | The user journey (from `submission/diagrams/user-journey.mmd`) | The journey: people in blue, Which Car in grey. |
-| [diagram-architecture.png](devpost/diagram-architecture.png) | 1400×2117, 304 KB | The README's architecture diagram, laid out top to bottom so it reads at Devpost's width | How it works: everything inside the Atlassian site. |
+| [v2/thumb-devpost.png](devpost/v2/thumb-devpost.png) | 1500×1000, 68 KB | "Which Car. No plate? Find the robotaxi." with a drawn car | Which Car: No plate? Find the robotaxi. |
+| [v2/thumb-youtube.png](devpost/v2/thumb-youtube.png) | 1280×720, 56 KB | The same design for YouTube | (YouTube, later) |
+| [gallery-1-one-sentence.png](devpost/gallery-1-one-sentence.png) | 1400×1275, 246 KB | A captain's sentence and the panel naming TW-0412 | One sentence in. No plate, no fleet number. |
+| [gallery-2-match-evidence.png](devpost/gallery-2-match-evidence.png) | 1400×1430, 263 KB | The map and timeline that single out TW-0412 | The match explains itself. |
+| [gallery-3-asks-first.png](devpost/gallery-3-asks-first.png) | 1400×1526, 235 KB | The three confirmation dialogs from one report | Nothing happens until a person says so. |
+| [gallery-4-filings.png](devpost/gallery-4-filings.png) | 1400×1070, 200 KB | The filings page: figures, deadlines and open filings | Every deadline, in one place. |
+| [gallery-5-rovo-agent.png](devpost/gallery-5-rovo-agent.png) | 1400×789, 256 KB | Rovo in AVR-42: answer, review card, confirmation | Ask the desk's agent. It asks before it writes. |
+| [diagram-user-flow.png](devpost/diagram-user-flow.png) | 1400×518, 56 KB | The user journey (from `submission/diagrams/user-journey.mmd`) | The journey: people in blue, Which Car in grey. |
+| [diagram-architecture.png](devpost/diagram-architecture.png) | 1400×1816, 154 KB | The README's architecture diagram, laid out top to bottom so it reads at Devpost's width | How it works: everything inside the Atlassian site. |
 
 Suggested gallery order: thumbnail, gallery 1 to 5, then the two diagrams.
 
@@ -254,11 +254,11 @@ Needs the coordinator or the user:
 | Closed, all with "Comment Noted" | 1,163 | DATA.md lines 16–17 |
 | Median time to close | 7.8 days (186.8 h) | DATA.md line 18 |
 | Fire captain's quote | "I have stopped completing these forms because I have been told to include information that I do not have." | README "Why"; SF Standard, July 2026 (DEVPOST.md Inspiration) |
-| Vehicle named after the report was raised | 17 s, AVR-46, TW-0412 | [DONE.md](../DONE.md) line 15 (the walk on production); gallery 1 |
-| Events checked | 12 within 300 m and 30 minutes | Panel text in gallery 2 (AVR-41) |
-| The stop in the Confirm dialog | 02:33–02:42, 9 min, a field technician drove it away | Gallery 3 |
-| Filings and due dates | 3 (AVR-47 to AVR-49): DMV by 31 Dec 2026; two CPUC by 1 Feb 2027 | Gallery 3; DONE.md line 15 |
-| Regulator file names | AVD000.VIR.Q4.2026.csv and the two PSG0000000_202612_… files | Gallery 4 |
+| Vehicle named after the report was raised | 17 s, AVR-46, TW-0412 | [DONE.md](../DONE.md) line 15 (the walk on production) |
+| Events checked | 12 within 300 m and 30 minutes | DONE.md; the panel's text on AVR-41 before the UI upgrade |
+| The stop in the Confirm dialog | 14:23–14:32, 9 min | Gallery 3 (AVR-53, a walk report since deleted) |
+| Filings and due dates | 3 (AVR-47 to AVR-49): DMV by 31 Dec 2026; two CPUC by 1 Feb 2027 | DONE.md line 15; gallery 3 shows the same three for AVR-53 |
+| Regulator file names | AVD000.VIR.Q4.2026.csv and the two PSG0000000_202612_… files | The filings page, *Regulator files* tab |
 | Rovo answer time | 12 s (sent 11:33:24Z, answered 11:33:36Z) | [proof/rovo-in-report.txt](proof/rovo-in-report.txt) |
 | Rovo after confirming | Two CPUC filings, by 1 Feb 2027 | proof/rovo-in-report.txt (turn 2); gallery 5 |
 | MCP tools | 5, listed at 11:24:42Z | [proof/mcp-tools-list.json](proof/mcp-tools-list.json), [proof/mcp-call-times.txt](proof/mcp-call-times.txt) |
@@ -271,4 +271,4 @@ Needs the coordinator or the user:
 | Regulator template columns | CPUC Stoppage-Incident 29, Incidents-Complaints 50; DMV Immobilizations 11, OL 325 38 | `app/src/lib/rows.js` (TEMPLATES) |
 | Demo fleet | 24 vehicles, 63 events | DONE.md line 13 |
 | Decisions logged | 31 | [DECISIONS.md](../DECISIONS.md) (D1–D31) |
-| Production version | 3.7.0 | STATUS.md |
+| Production version | 3.8.0 | STATUS.md |

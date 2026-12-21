@@ -1,6 +1,6 @@
 # Which Car: end-to-end usage
 
-This guide covers Which Car from install to the last filing, in the order a real desk meets each screen. The app was called Yield until 21 December. The steps below were run on the **production install (3.4.0, then 3.7.0 after the UI upgrade)** on the shared Codegeist demo site on 21 December 2026, at 11:24–11:46 and 16:06–16:55 UTC. The few steps that were not checked on production are marked **Not checked on production**. Times shown by Which Car are Pacific (the operator's time zone). The screenshots are real crops from that install. Tollwind is a fictional operator and its fleet is synthetic; the app does not label them on screen, and [DATA.md](DATA.md) says exactly which records are real.
+This guide covers Which Car from install to the last filing, in the order a real desk meets each screen. The app was called Yield until 21 December. The steps below were run on the **production install (3.4.0, then 3.7.0 and 3.8.0 after the UI upgrade)** on the shared Codegeist demo site on 21 December 2026, at 11:24–11:46 and 16:06–16:55 UTC. The few steps that were not checked on production are marked **Not checked on production**. Times shown by Which Car are Pacific (the operator's time zone). The screenshots are real crops from that install. Tollwind is a fictional operator and its fleet is synthetic; the app does not label them on screen, and [DATA.md](DATA.md) says exactly which records are real.
 
 ```mermaid
 flowchart TB
@@ -95,7 +95,7 @@ Nobody clicks anything for the reading (section 6). AVR-50 was raised through th
 
 The panel sits under the request's description. If it is collapsed, click **Which Car** in the row of buttons under the title.
 
-![The Which Car panel on AVR-46, 17 seconds after the request was raised](submission/devpost/gallery-1-one-sentence.png)
+![A fire captain's sentence, and the Which Car panel naming the vehicle](submission/devpost/gallery-1-one-sentence.png)
 
 The line at the top says what to do next, for example "Confirm the vehicle: TW-0412 is a strong match". Under it a tracker shows how far the report is: Report, Vehicle, Filings, Reply. The panel opens on the tab of the next step and moves on when that step is done. Tabs: **Vehicle**, **Filings**, **Reply**, **Report**, **Activity**.
 
@@ -128,7 +128,7 @@ Each row then links to its sub-task (AVR-51, AVR-52). In Jira, each filing is a 
 - `PSG0000000_202612_AV_Stoppage-Incident_Part0.csv` attached: one row in the regulator's own template.
 - A description saying who prepared it, the deadline and its basis, why this report needs it, and the rules quoted ("CPUC Decision 24-11-002, Ordering Paragraph 5: Incident-level stoppage event data shall be reported for all stoppage events occurring in passenger service lasting two (2) minutes or more"), each with its source link.
 
-![Each write asks first: confirm the vehicle, create the filings, send the reply (AVR-46)](submission/devpost/gallery-3-asks-first.png)
+![Each write asks first: confirm the vehicle, create the filings, send the reply](submission/devpost/gallery-3-asks-first.png)
 
 ### 3.5 Report: check the facts
 

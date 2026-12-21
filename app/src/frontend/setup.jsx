@@ -135,7 +135,7 @@ function App() {
         <ProgressTracker
           label="Setup progress"
           spacing="cosy"
-          items={steps.map(([id, label, done]) => ({ id, label, percentageComplete: done ? 100 : 0, status: done ? 'visited' : id === next ? 'current' : 'unvisited', onClick: () => setTab(id) }))}
+          items={steps.map(([id, label, done], i) => ({ id, label, percentageComplete: done && i < steps.length - 1 ? 100 : 0, status: done ? 'visited' : id === next ? 'current' : 'unvisited', onClick: () => setTab(id) }))}
         />
       </Box>
       <TourCard tour={tour} />
