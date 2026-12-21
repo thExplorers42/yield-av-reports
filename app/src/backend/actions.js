@@ -1,18 +1,20 @@
 // Rovo actions, also exposed as MCP tools (rovo:mcp). Each one logs a line, so `forge logs` shows
-// when an agent or an MCP client used it. Reads only return reports the caller can see. The one
-// write a person makes through the agent (confirming a vehicle) is asked for first by the agent and
-// recorded on the work item; recording a fleet event comes from the fleet's own systems.
+// when an agent or an MCP client used it. Reads only return what the caller can see in Jira, checked
+// as the caller; when that check cannot be made, nothing is read (never a read as the app instead).
+// The one write a person makes through the agent (confirming a vehicle) is asked for first by the
+// agent and recorded on the work item; fleet events come from the fleet's own systems, signed in as
+// an administrator of the desk, and only for vehicles in the fleet registry.
 import { route } from '@forge/api';
-import api from '@forge/api';
-import { getProperty, searchIssues, PROPERTY } from './jira.js';
+import { getProperty, searchIssues, jira, PROPERTY } from './jira.js';
 import { analyzeIssue, confirmVehicle, draftFor, UserError } from './reports.js';
 import { listFilings } from './filings.js';
-import { getDesk } from './desk.js';
+import { getDesk, getProfile } from './desk.js';
 import { putEvent, getEvent, vehicleById } from './store.js';
+import { eventWhen } from './view.js';
 import { reportsForEvent, resolutionText } from '../lib/match.js';
 import { geocode, distanceMetres } from '../lib/geo.js';
 import { clock } from '../lib/time.js';
-import { parseFleetEvent } from '../lib/fleet-event.js';
+import { parseFleetEvent, senderRefusal, vehicleRefusal } from '../lib/fleet-event.js';
 import { FACT_LABELS } from '../lib/analyze.js';
 import { callSurface, contextKeys } from '../lib/caller.js';
 
@@ -31,28 +33,45 @@ function issueKeyFrom(payload) {
   return key;
 }
 
+/** Why a check made as the caller could not be made. Logged with the status only, never the caller. */
+function notCheckedError(e, what) {
+  console.warn('yield access check failed', JSON.stringify({ what, name: e?.name || null, status: e?.status || null }));
+  if (e?.name === 'NEEDS_AUTHENTICATION_ERR') {
+    return `Yield needs your permission to work as you in Jira first: open a report on the desk in Jira, allow access when asked, then try again. Nothing was ${what === 'permissions' ? 'stored' : 'read'}.`;
+  }
+  return `Yield could not check ${what === 'permissions' ? 'your permissions' : `what you can see (${what})`} in Jira just now, so nothing was ${what === 'permissions' ? 'stored' : 'read'}. Try again.`;
+}
+
 /**
- * Can the caller see this work item? Asked as the user. MCP clients outside Atlassian may have no
- * user consent for the app; then only a signed-in principal is accepted, and reads go as the app.
+ * Can the caller see this work item? Asked as the caller. 404 and 403 are a plain no; any other
+ * failure is an error, so a read never falls back to the app's own access.
+ * @returns {Promise<string|null>} the error to return, or null when the caller can see it
  */
-async function callerCanSee(issueKey, context) {
+async function cannotSee(issueKey) {
   try {
-    const res = await api.asUser().requestJira(route`/rest/api/3/issue/${issueKey}?fields=summary`, { headers: { Accept: 'application/json' } });
-    if (res.ok) return true;
-    if (res.status === 404 || res.status === 403) return false;
-    return Boolean(context?.principal?.accountId);
-  } catch {
-    return Boolean(context?.principal?.accountId);
+    await jira.get(route`/rest/api/3/issue/${issueKey}?fields=summary`, 'user');
+    return null;
+  } catch (e) {
+    if (e?.status === 404 || e?.status === 403) return `You cannot see ${issueKey}, or it does not exist.`;
+    return notCheckedError(e, issueKey);
   }
 }
 
+/** A search as the caller, so it returns only work items they can see; no fallback to the app. */
 async function searchAsCaller(jql, opts) {
   try {
-    return await searchIssues(jql, { ...opts, who: 'user' });
+    return { issues: await searchIssues(jql, { ...opts, who: 'user' }) };
   } catch (e) {
-    if (e.status === 400) throw e;
-    return searchIssues(jql, { ...opts, who: 'app' });
+    if (e?.status === 400) throw e;
+    return { error: notCheckedError(e, 'the desk') };
   }
+}
+
+/** Does the caller administer the desk project, or Jira itself? Asked as the caller. */
+async function canAdministerDesk(projectKey) {
+  const r = await jira.get(route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=ADMINISTER_PROJECTS,ADMINISTER`, 'user');
+  const p = r?.permissions || {};
+  return Boolean(p.ADMINISTER_PROJECTS?.havePermission || p.ADMINISTER?.havePermission);
 }
 
 function factLine(f) {
@@ -78,12 +97,14 @@ function dutyLine(d, filings) {
 async function getReportAnalysisBody(payload, context) {
   const issueKey = issueKeyFrom(payload);
   log('get-report-analysis', payload, context, { issueKey });
-  if (!(await callerCanSee(issueKey, context))) return { error: `You cannot see ${issueKey}, or it does not exist.` };
+  const denied = await cannotSee(issueKey);
+  if (denied) return { error: denied };
   const a = await getProperty(issueKey, PROPERTY);
   if (!a) return { issueKey, status: 'Yield has not read this report yet.' };
+  const { tz } = await getProfile();
   const required = a.duties.filter((d) => d.status === 'required');
   const vehicle = a.confirmed
-    ? { state: 'confirmed', fleetId: a.confirmed.fleetId, event: a.confirmedEvent ? describeEvent(a.confirmedEvent) : null, syntheticData: Boolean(a.confirmedEvent?.synthetic) }
+    ? { state: 'confirmed', fleetId: a.confirmed.fleetId, event: a.confirmedEvent ? describeEvent(a.confirmedEvent, tz) : null, syntheticData: Boolean(a.confirmedEvent?.synthetic) }
     : {
       state: a.candidates.length ? 'needs confirmation by a person' : 'no vehicle of ours found',
       searched: `within ${a.searched.metres} m and ${a.searched.minutes} minutes of the place and time in the report (${a.searched.events} fleet events checked)`,
@@ -112,9 +133,17 @@ function headline(issueKey, a) {
   return `${issueKey}: ${vehicle}; ${duties}.`;
 }
 
-function describeEvent(e) {
-  const span = e.end && e.end !== e.start ? `${clock(e.start)}–${clock(e.end)}` : clock(e.start);
-  return { type: e.type, when: `${e.start.slice(0, 10)} ${span} Pacific`, latitude: e.lat, longitude: e.lon, afterwards: e.resolution ? resolutionText(e.resolution) : null };
+/** The confirmed vehicle's event: its local date and times for people, its UTC instants for machines. */
+function describeEvent(e, tz) {
+  return {
+    type: e.type,
+    when: `${eventWhen(e, tz)} (Pacific time)`,
+    start: e.start,
+    end: e.end || e.start,
+    latitude: e.lat,
+    longitude: e.lon,
+    afterwards: e.resolution ? resolutionText(e.resolution) : null,
+  };
 }
 
 /** Open filings by deadline, optionally only those due within N days or for one regulator. */
@@ -125,9 +154,8 @@ async function listDueFilingsBody(payload, context) {
   let result;
   try {
     result = await listFilings({ who: 'user' });
-  } catch {
-    if (!context?.principal?.accountId) return { error: 'Sign in to see filings.' };
-    result = await listFilings({ who: 'app' });
+  } catch (e) {
+    return { error: notCheckedError(e, 'the filings') };
   }
   const rows = result.filings
     .filter((f) => !regulator || String(f.regulator).toLowerCase().includes(regulator))
@@ -147,7 +175,8 @@ async function listDueFilingsBody(payload, context) {
 async function draftReporterReplyBody(payload, context) {
   const issueKey = issueKeyFrom(payload);
   log('draft-reporter-reply', payload, context, { issueKey });
-  if (!(await callerCanSee(issueKey, context))) return { error: `You cannot see ${issueKey}, or it does not exist.` };
+  const denied = await cannotSee(issueKey);
+  if (denied) return { error: denied };
   const { text, basis, analysis } = await draftFor(issueKey);
   return {
     issueKey,
@@ -163,7 +192,8 @@ async function confirmVehicleMatchBody(payload, context) {
   const issueKey = issueKeyFrom(payload);
   const fleetId = String(payload?.fleetId || '').trim().toUpperCase();
   log('confirm-vehicle-match', payload, context, { issueKey, fleetId });
-  if (!(await callerCanSee(issueKey, context))) return { error: `You cannot see ${issueKey}, or it does not exist.` };
+  const denied = await cannotSee(issueKey);
+  if (denied) return { error: denied };
   const a = await getProperty(issueKey, PROPERTY);
   if (!a) return { error: 'Yield has not read this report yet.' };
   const candidate = (a.candidates || []).find((c) => (payload?.eventId && c.eventId === payload.eventId) || c.fleetId === fleetId);
@@ -179,29 +209,46 @@ async function confirmVehicleMatchBody(payload, context) {
   };
 }
 
-/** A vehicle event from the fleet's own systems; returns the open reports it may explain. */
+/**
+ * A vehicle event from the fleet's own systems; returns the open reports it may explain. Refused, with
+ * nothing stored, unless the caller administers the desk (or Jira) and the vehicle is in the registry.
+ */
 async function recordVehicleEventBody(payload, context) {
+  const fleetId = String(payload?.fleetId || '').trim().toUpperCase().slice(0, 20);
+  const outcome = (extra) => log('record-vehicle-event', payload, context, { fleetId, type: String(payload?.type || '').slice(0, 20), ...extra });
+  const desk = await getDesk();
+  let canAdminister = false;
+  if (desk?.projectKey) {
+    try {
+      canAdminister = await canAdministerDesk(desk.projectKey);
+    } catch (e) {
+      outcome({ ok: false, refused: 'permission-check' });
+      return { error: notCheckedError(e, 'permissions') };
+    }
+  }
+  // The sender first, then the input, then the registry: a caller without the role learns nothing more.
+  const notSender = senderRefusal({ deskKey: desk?.projectKey, canAdminister });
+  if (notSender) { outcome({ ok: false, refused: desk?.projectKey ? 'not-an-admin' : 'no-desk' }); return { error: notSender }; }
   const parsed = parseFleetEvent(payload);
-  log('record-vehicle-event', payload, context, { fleetId: String(payload?.fleetId || '').slice(0, 20), type: String(payload?.type || '').slice(0, 20), ok: !parsed.error });
-  if (parsed.error) return { error: parsed.error };
+  if (parsed.error) { outcome({ ok: false, refused: 'input' }); return { error: parsed.error }; }
   const vehicle = await vehicleById(parsed.event.fleetId);
-  const event = { ...parsed.event, synthetic: Boolean(vehicle?.synthetic) };
+  const unknown = vehicleRefusal({ fleetId: parsed.event.fleetId, vehicle });
+  if (unknown) { outcome({ ok: false, refused: 'unknown-vehicle' }); return { error: unknown }; }
+  outcome({ ok: true });
+
+  const event = { ...parsed.event, synthetic: Boolean(vehicle.synthetic) };
   const existed = Boolean(await getEvent(event.eventId));
   await putEvent(event);
 
   // Which open reports might this explain? Same matcher, the other way round.
-  const desk = await getDesk();
-  let explains = [];
-  if (desk?.projectKey) {
-    const issues = await searchIssues(`project = "${desk.projectKey}" AND issuetype not in subTaskIssueTypes() AND statusCategory != Done AND created >= -7d ORDER BY created DESC`, { fields: ['summary'], properties: [PROPERTY], max: 100 });
-    const reports = issues
-      .map((i) => ({ issueKey: i.key, a: i.properties?.[PROPERTY] }))
-      .filter((r) => r.a && !r.a.confirmed && !(r.a.rejected || []).includes(event.eventId))
-      .map((r) => ({ issueKey: r.issueKey, facts: r.a.facts }));
-    explains = reportsForEvent(event, reports).slice(0, 5);
-    for (const hit of explains) {
-      await analyzeIssue(hit.issueKey, { reason: 'new-event', log: { at: new Date().toISOString(), action: 'new-event', by: null, detail: `${event.fleetId} ${event.type}, ${clock(event.start)}–${clock(event.end)}` } });
-    }
+  const issues = await searchIssues(`project = "${desk.projectKey}" AND issuetype not in subTaskIssueTypes() AND statusCategory != Done AND created >= -7d ORDER BY created DESC`, { fields: ['summary'], properties: [PROPERTY], max: 100 });
+  const reports = issues
+    .map((i) => ({ issueKey: i.key, a: i.properties?.[PROPERTY] }))
+    .filter((r) => r.a && !r.a.confirmed && !(r.a.rejected || []).includes(event.eventId))
+    .map((r) => ({ issueKey: r.issueKey, facts: r.a.facts }));
+  const explains = reportsForEvent(event, reports).slice(0, 5);
+  for (const hit of explains) {
+    await analyzeIssue(hit.issueKey, { reason: 'new-event', log: { at: new Date().toISOString(), action: 'new-event', by: null, detail: `${event.fleetId} ${event.type}, ${clock(event.start)}–${clock(event.end)}` } });
   }
   console.log('yield event recorded', JSON.stringify({ eventId: event.eventId, updated: existed, explains: explains.map((h) => h.issueKey) }));
   return {
@@ -237,7 +284,9 @@ async function findReportsNearBody(payload, context) {
   const desk = await getDesk();
   if (!desk?.projectKey) return { error: 'The report desk is not set up yet.' };
   const at = payload?.at ? Date.parse(payload.at) : null;
-  const issues = await searchAsCaller(`project = "${desk.projectKey}" AND issuetype not in subTaskIssueTypes() AND created >= -${days}d ORDER BY created DESC`, { fields: ['summary', 'status', 'created'], properties: [PROPERTY], max: 200 });
+  const found = await searchAsCaller(`project = "${desk.projectKey}" AND issuetype not in subTaskIssueTypes() AND created >= -${days}d ORDER BY created DESC`, { fields: ['summary', 'status', 'created'], properties: [PROPERTY], max: 200 });
+  if (found.error) return { error: found.error };
+  const { issues } = found;
   const out = [];
   for (const i of issues) {
     const a = i.properties?.[PROPERTY];

@@ -4,7 +4,7 @@ import { route } from '@forge/api';
 import { searchIssues, getProperty, setProperty, attachText, transitionToDone, jira, adf, FILING_PROPERTY } from './jira.js';
 import { toCsv, exportFileName, TEMPLATES, choicesFor, normaliseChoice } from '../lib/rows.js';
 import { humanDate } from '../lib/duties.js';
-import { daysUntil } from '../lib/time.js';
+import { daysUntil, localDate } from '../lib/time.js';
 import { getDesk, getProfile } from './desk.js';
 
 export class FilingError extends Error {}
@@ -188,8 +188,12 @@ export async function markSubmitted(key, reference, { accountId = null, who = 'u
   await setProperty(key, { ...rec, submitted }, FILING_PROPERTY);
   // The reference goes at the top of the description, not in a comment: the service project's
   // default automation reopens a done work item when any comment lands on it (tested live).
-  const issue = await jira.get(route`/rest/api/3/issue/${key}?fields=description`, who).catch(() => null);
-  const note = adf.panel('success', adf.p(`Submitted to the ${rec.regulator} on ${humanDate(submitted.at.slice(0, 10))}. Reference: `, adf.strong(submitted.reference), '.'));
+  const [issue, profile] = await Promise.all([
+    jira.get(route`/rest/api/3/issue/${key}?fields=description`, who).catch(() => null),
+    getProfile(),
+  ]);
+  // The desk's own date: a submission at 17:00 in San Francisco is already the next day in UTC.
+  const note = adf.panel('success', adf.p(`Submitted to the ${rec.regulator} on ${humanDate(localDate(submitted.at, profile.tz))}. Reference: `, adf.strong(submitted.reference), '.'));
   const description = issue?.fields?.description?.content ? { ...issue.fields.description, content: [note, ...issue.fields.description.content] } : adf.doc(note);
   await jira.put(route`/rest/api/3/issue/${key}`, { fields: { description } }, who)
     .catch((e) => console.warn('yield submit note failed', String(e.message).slice(0, 160)));

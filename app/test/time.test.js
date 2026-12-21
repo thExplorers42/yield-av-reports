@@ -74,3 +74,10 @@ test('days to a due date count from today in the desk\'s time zone, wherever the
   assert.equal(daysUntil('2026-12-19', 'America/Los_Angeles', now), -1, 'a day late');
   assert.equal(daysUntil(null), null);
 });
+
+test('the local date of an evening instant is the San Francisco date, not the UTC one', () => {
+  // A filing submitted at 17:30 on 20 December in San Francisco: 01:30 UTC on 21 December.
+  assert.equal(localDate('2026-12-21T01:30:00.000Z'), '2026-12-20');
+  assert.equal(localDate('2026-12-21T07:59:00.000Z'), '2026-12-20');
+  assert.equal(localDate('2026-12-21T08:00:00.000Z'), '2026-12-21');
+});

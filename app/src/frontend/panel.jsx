@@ -1,5 +1,5 @@
-// The report panel on a desk work item: what the reporter said, which vehicle, what the report
-// requires, and the reply. Every suggestion shows its source and can be changed or undone; nothing
+// The report panel on a desk work item: which vehicle, what the report requires, what the reporter
+// said, and the reply. Every suggestion shows its source and can be changed or undone; nothing
 // consequential happens without a person's click.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
@@ -76,7 +76,7 @@ function Synthetic({ show }) {
 
 // ---------- what the reporter said ----------
 
-function FactRow({ f, busy, onCorrect }) {
+function FactRow({ f, busy, onCorrect, showWords }) {
   let action = null;
   if (f.corrected) {
     action = <TextAction isDisabled={busy} onClick={() => onCorrect(f.key, null)}>Undo change</TextAction>;
@@ -87,7 +87,11 @@ function FactRow({ f, busy, onCorrect }) {
       </TextAction>
     );
   }
-  // The quote sits right under its fact; facts are spaced apart (Jira adds a top margin to each paragraph).
+  // One line per fact. The reporter's words sit under it when shown; a fact with no quote always says
+  // where it came from (for example a time taken from when the report arrived).
+  const note = showWords
+    ? [f.quote ? `“${f.quote}”` : null, f.source].filter(Boolean).join(' · ')
+    : (!f.quote && f.source) || null;
   return (
     <Stack space="space.0">
       <Inline space="space.100" spread="space-between" alignBlock="baseline">
@@ -100,18 +104,16 @@ function FactRow({ f, busy, onCorrect }) {
         </Inline>
         {action}
       </Inline>
-      {f.quote || f.source ? (
-        <Text size="small" color="color.text.subtle">
-          {[f.quote ? `“${f.quote}”` : null, f.source].filter(Boolean).join(' · ')}
-        </Text>
-      ) : null}
+      {note ? <Text size="small" color="color.text.subtle">{note}</Text> : null}
     </Stack>
   );
 }
 
 function Reporter({ report, busy, reading, onCorrect, onReadAgain }) {
+  const [showWords, setShowWords] = useState(false);
   const facts = report.facts.filter((f) => !(f.value === false && !f.corrected && f.key !== 'injury'));
   const denied = report.facts.filter((f) => f.value === false && !f.corrected && f.key !== 'injury');
+  const quoted = report.facts.filter((f) => f.quote).length;
   return (
     <Section
       title="What the reporter said"
@@ -120,9 +122,16 @@ function Reporter({ report, busy, reading, onCorrect, onReadAgain }) {
       <Text size="small" color="color.text.subtle">
         {[report.report.requestType, report.report.organization, `received ${report.receivedText}`].filter(Boolean).join(' · ')}
       </Text>
-      <Stack space="space.250">
-        {facts.map((f) => <FactRow key={f.key} f={f} busy={busy} onCorrect={onCorrect} />)}
-        {denied.map((f) => <FactRow key={f.key} f={f} busy={busy} onCorrect={onCorrect} />)}
+      {quoted ? (
+        <Inline>
+          <TextAction onClick={() => setShowWords(!showWords)}>
+            {showWords ? "Hide the reporter's words" : `Show the reporter's words (${quoted})`}
+          </TextAction>
+        </Inline>
+      ) : null}
+      <Stack space={showWords ? 'space.250' : 'space.050'}>
+        {facts.map((f) => <FactRow key={f.key} f={f} busy={busy} onCorrect={onCorrect} showWords={showWords} />)}
+        {denied.map((f) => <FactRow key={f.key} f={f} busy={busy} onCorrect={onCorrect} showWords={showWords} />)}
       </Stack>
     </Section>
   );
@@ -237,48 +246,53 @@ function dueText(d) {
   return `Due ${d.due.label.replace(/^by /, '')}${when}${d.due.package ? ` · ${d.due.package}` : ''}`;
 }
 
+// Two lines per duty: what it is, then when it is due and its filing. Why it applies and the rule's own
+// words are one click away, so the panel's first screen shows the vehicle and every duty.
 function Duty({ d, busy, onFileOne }) {
-  const [showRule, setShowRule] = useState(false);
+  const [showWhy, setShowWhy] = useState(false);
   const urgent = d.late || (d.due?.daysLeft != null && d.due.daysLeft <= 7);
   return (
-    <Box xcss={card}>
-      <Stack space="space.100">
-        <Inline space="space.100" alignBlock="center" shouldWrap>
-          <Lozenge appearance={DUTY_LOZENGE[d.status]}>{DUTY_WORD[d.status]}</Lozenge>
-          <Text weight="semibold">{d.title}</Text>
-          {d.late ? <Lozenge appearance="danger">Late</Lozenge> : null}
-        </Inline>
+    <Stack space="space.050">
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Lozenge appearance={DUTY_LOZENGE[d.status]}>{DUTY_WORD[d.status]}</Lozenge>
+        <Text weight="semibold">{d.title}</Text>
+        {d.late ? <Lozenge appearance="danger">Late</Lozenge> : null}
+      </Inline>
+      <Inline space="space.150" alignBlock="center" shouldWrap>
         {d.due ? <Text color={urgent && d.status === 'required' ? 'color.text.danger' : 'color.text'}>{dueText(d)}</Text> : null}
-        <List type="unordered">
-          {d.reasons.map((r, i) => <ListItem key={`${d.id}-r${i}`}>{r}</ListItem>)}
-        </List>
-        {d.copies.length ? <Text size="small" color="color.text.subtle">{d.copies.join(' ')}</Text> : null}
-        <Inline space="space.100" alignBlock="center" shouldWrap>
-          {d.quotes.length ? (
-            <TextAction onClick={() => setShowRule(!showRule)}>{showRule ? 'Hide the rule' : 'Show the rule'}</TextAction>
-          ) : null}
-          {d.filing ? (
-            <Inline space="space.050" alignBlock="center">
-              <Lozenge appearance="success">Filing created</Lozenge>
-              <Link href={`/browse/${d.filing.key}`}>{d.filing.key}</Link>
-            </Inline>
-          ) : d.status === 'check' && d.due ? (
-            <Button appearance="default" spacing="compact" isDisabled={busy} onClick={() => onFileOne(d)}>Create filing anyway</Button>
-          ) : null}
+        {d.filing ? (
+          <Inline space="space.050" alignBlock="center">
+            <Lozenge appearance="success">Filing created</Lozenge>
+            <Link href={`/browse/${d.filing.key}`}>{d.filing.key}</Link>
+          </Inline>
+        ) : null}
+        <TextAction onClick={() => setShowWhy(!showWhy)}>{showWhy ? 'Hide why' : 'Show why'}</TextAction>
+      </Inline>
+      {showWhy ? (
+        <Box xcss={ruleBox}>
+          <Stack space="space.100">
+            <List type="unordered">
+              {d.reasons.map((r, i) => <ListItem key={`${d.id}-r${i}`}>{r}</ListItem>)}
+            </List>
+            {d.copies.length ? <Text size="small" color="color.text.subtle">{d.copies.join(' ')}</Text> : null}
+            {d.quotes.map((q, i) => (
+              <Stack key={`${d.id}-q${i}`} space="space.050">
+                <Text as="em">{q.text}</Text>
+                <Inline space="space.100">
+                  <Text size="small" color="color.text.subtle">{q.cite}</Text>
+                  {q.url ? <Link href={q.url} openNewTab>Source</Link> : null}
+                </Inline>
+              </Stack>
+            ))}
+          </Stack>
+        </Box>
+      ) : null}
+      {!d.filing && d.status === 'check' && d.due ? (
+        <Inline>
+          <Button appearance="default" spacing="compact" isDisabled={busy} onClick={() => onFileOne(d)}>Create filing anyway</Button>
         </Inline>
-        {showRule ? d.quotes.map((q, i) => (
-          <Box key={`${d.id}-q${i}`} xcss={ruleBox}>
-            <Stack space="space.050">
-              <Text as="em">{q.text}</Text>
-              <Inline space="space.100">
-                <Text size="small" color="color.text.subtle">{q.cite}</Text>
-                {q.url ? <Link href={q.url} openNewTab>Source</Link> : null}
-              </Inline>
-            </Stack>
-          </Box>
-        )) : null}
-      </Stack>
-    </Box>
+      ) : null}
+    </Stack>
   );
 }
 
@@ -295,7 +309,9 @@ function Requires({ report, busy, onCreate, onFileOne }) {
       {!report.vehicle && report.candidates.length ? (
         <Text size="small" color="color.text.subtle">Some duties depend on the vehicle's own record. Confirm the vehicle to settle them.</Text>
       ) : null}
-      {active.map((d) => <Duty key={d.id} d={d} busy={busy} onFileOne={onFileOne} />)}
+      <Stack space="space.200">
+        {active.map((d) => <Duty key={d.id} d={d} busy={busy} onFileOne={onFileOne} />)}
+      </Stack>
       {notRequired.length ? (
         <Stack space="space.100">
           <Inline>
@@ -485,14 +501,7 @@ function App() {
         {r.next ? <Text weight="semibold" color={r.next.done ? 'color.text.success' : 'color.text'}>{r.next.text}</Text> : null}
       </Stack>
 
-      <Reporter
-        report={r}
-        busy={busy}
-        reading={doing === 'readAgain'}
-        onCorrect={(key, value) => run('correct', { key, value }, () => flag('Fact updated', 'The vehicle match and the duties were worked out again.', 'info'))}
-        onReadAgain={() => run('readAgain', {}, () => flag('Read again', 'The report was read again against the latest fleet records.', 'info'))}
-      />
-
+      {/* The answer first: which vehicle, and what the report requires. Then the facts it rests on. */}
       <Vehicle
         report={r}
         busy={busy}
@@ -507,6 +516,14 @@ function App() {
         busy={busy}
         onCreate={() => setConfirm({ kind: 'file', duties: toFile })}
         onFileOne={(d) => setConfirm({ kind: 'file', duties: [d] })}
+      />
+
+      <Reporter
+        report={r}
+        busy={busy}
+        reading={doing === 'readAgain'}
+        onCorrect={(key, value) => run('correct', { key, value }, () => flag('Fact updated', 'The vehicle match and the duties were worked out again.', 'info'))}
+        onReadAgain={() => run('readAgain', {}, () => flag('Read again', 'The report was read again against the latest fleet records.', 'info'))}
       />
 
       <Reply report={r} busy={busy} onSend={(text) => setConfirm({ kind: 'send', text })} />

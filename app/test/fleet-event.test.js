@@ -63,3 +63,13 @@ test('bad input is named, all at once, and nothing is stored', () => {
   }
   assert.match(parseFleetEvent({ ...base, end: '2026-12-21T13:00:00-08:00' }).error, /end, after start/);
 });
+
+test('only a desk or Jira admin may send events, and only for registry vehicles', async () => {
+  const { senderRefusal, vehicleRefusal } = await import('../src/lib/fleet-event.js');
+  assert.match(senderRefusal({ deskKey: null, canAdminister: true }), /not set up yet/);
+  assert.match(senderRefusal({ deskKey: 'AVR', canAdminister: false }), /Only an administrator of the AVR desk or a Jira admin/);
+  assert.match(senderRefusal({ deskKey: 'AVR', canAdminister: false }), /nothing was stored/);
+  assert.equal(senderRefusal({ deskKey: 'AVR', canAdminister: true }), null);
+  assert.match(vehicleRefusal({ fleetId: 'TW-9999', vehicle: null }), /^TW-9999 is not in Yield's fleet registry, so the event was not stored/);
+  assert.equal(vehicleRefusal({ fleetId: 'TW-0412', vehicle: { fleetId: 'TW-0412' } }), null);
+});

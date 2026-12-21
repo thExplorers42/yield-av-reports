@@ -23,3 +23,16 @@ test('activity lines read the same for entries stored before and after the wordi
   assert.equal(historyText({ action: 'replied', detail: null }), 'Sent the reply');
   assert.equal(historyText({ action: 'confirmed', detail: 'TW-0412, stop at 16:03' }), 'Confirmed the vehicle: TW-0412, stop at 16:03');
 });
+
+test('an evening stop keeps its San Francisco date (UTC is already the next day)', async () => {
+  const { eventWhen } = await import('../src/backend/view.js');
+  const tz = 'America/Los_Angeles';
+  // 21:38–21:47 on 20 December in San Francisco is 05:38–05:47 UTC on 21 December.
+  assert.equal(eventWhen({ start: '2026-12-21T05:38:00.000Z', end: '2026-12-21T05:47:00.000Z' }, tz), '20 December 2026, 21:38–21:47');
+  // Just after 16:00 in San Francisco is already midnight-past in UTC.
+  assert.equal(eventWhen({ start: '2026-12-21T00:10:00.000Z', end: '2026-12-21T00:19:00.000Z' }, tz), '20 December 2026, 16:10–16:19');
+  // Across local midnight, both dates are named.
+  assert.equal(eventWhen({ start: '2026-12-21T07:55:00.000Z', end: '2026-12-21T08:05:00.000Z' }, tz), '20 December 2026, 23:55 to 21 December 2026, 00:05');
+  // A moment in time.
+  assert.equal(eventWhen({ start: '2026-12-21T05:38:00.000Z', end: '2026-12-21T05:38:00.000Z' }, tz), '20 December 2026, 21:38');
+});

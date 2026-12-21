@@ -19,13 +19,22 @@ function minutesBetween(a, b) {
   return Math.round(((Date.parse(b) - Date.parse(a)) / 60000) * 10) / 10;
 }
 
-function spanText(e, tz) {
+/**
+ * When a vehicle event happened, on the desk's own calendar: "20 December 2026, 21:38–21:47". The date is
+ * the local one: an evening stop in San Francisco is already the next day in UTC.
+ */
+export function eventWhen(e, tz) {
   if (!e?.start) return '';
   const day = localDate(e.start, tz);
   const date = humanDate(day);
-  if (!e.end || clock(e.end, tz) === clock(e.start, tz)) return `${date}, ${clock(e.start, tz)}`;
+  if (!e.end || e.end === e.start) return `${date}, ${clock(e.start, tz)}`;
+  const endDay = localDate(e.end, tz);
+  if (endDay !== day) return `${date}, ${clock(e.start, tz)} to ${humanDate(endDay)}, ${clock(e.end, tz)}`;
+  if (clock(e.end, tz) === clock(e.start, tz)) return `${date}, ${clock(e.start, tz)}`;
   return `${date}, ${clock(e.start, tz)}–${clock(e.end, tz)}`;
 }
+
+const spanText = eventWhen;
 
 export function eventView(e, tz) {
   if (!e) return null;

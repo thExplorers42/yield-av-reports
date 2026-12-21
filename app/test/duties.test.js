@@ -122,3 +122,17 @@ test('calendar helpers', () => {
   assert.equal(dmvQuarterlyDate('2026-12-21'), '2026-12-31');
   assert.equal(dmvQuarterlyDate('2027-01-05'), '2027-03-31');
 });
+
+test('a report raised during judging (January 2027) falls in Q1 2027', () => {
+  // The same golden stop, on Friday 15 January 2027 at 14:03 in San Francisco; the report at 15:02.
+  const received = '2027-01-15T23:02:00Z';
+  const stop = { ...STOP, start: '2027-01-15T22:03:00Z', end: '2027-01-15T22:12:00Z' };
+  const d = byId(assessDuties({ facts: facts(GOLDEN, { reporterRole: 'fire', receivedAt: received }), event: stop, noticeAt: received }));
+  assert.equal(d['dmv-immobilization'].status, 'required');
+  assert.equal(d['dmv-immobilization'].due.date, '2027-03-31');
+  assert.equal(d['cpuc-stoppage'].status, 'required');
+  // 1 May 2027 is a Saturday, so the Q1 package moves to Monday 3 May.
+  assert.equal(d['cpuc-stoppage'].due.date, '2027-05-03');
+  assert.equal(d['cpuc-stoppage'].due.package, 'Q1 2027 package');
+  assert.equal(d['cpuc-complaint'].due.date, '2027-05-03');
+});
