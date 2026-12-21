@@ -11,7 +11,8 @@ import { getDesk } from './desk.js';
 import { putEvent, getEvent, vehicleById } from './store.js';
 import { reportsForEvent, resolutionText } from '../lib/match.js';
 import { geocode, distanceMetres } from '../lib/geo.js';
-import { clock, localParts, DEFAULT_TZ } from '../lib/time.js';
+import { clock } from '../lib/time.js';
+import { parseFleetEvent } from '../lib/fleet-event.js';
 import { FACT_LABELS } from '../lib/analyze.js';
 
 const KEY_RE = /^[A-Z][A-Z0-9_]+-\d+$/;
@@ -180,52 +181,13 @@ async function confirmVehicleMatchBody(payload, context) {
   };
 }
 
-const TYPES = ['stop', 'remote-assistance', 'collision', 'emergency-yield', 'passed'];
-const RESOLUTIONS = ['resumed', 'remote-guidance', 'remote-driver', 'field-technician', 'first-responder', 'towed'];
-
-function eventIdFor(fleetId, startIso) {
-  const p = localParts(startIso, DEFAULT_TZ);
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${fleetId}-${p.year}${pad(p.month)}${pad(p.day)}-${pad(p.hour)}${pad(p.minute)}`;
-}
-
 /** A vehicle event from the fleet's own systems; returns the open reports it may explain. */
 async function recordVehicleEventBody(payload, context) {
-  const fleetId = String(payload?.fleetId || '').trim().toUpperCase();
-  const type = String(payload?.type || '').trim().toLowerCase();
-  log('record-vehicle-event', payload, context, { fleetId, type });
-  const start = new Date(payload?.start || '');
-  const end = payload?.end ? new Date(payload.end) : start;
-  const lat = Number(payload?.latitude);
-  const lon = Number(payload?.longitude);
-  const problems = [];
-  if (!/^[A-Z0-9-]{2,20}$/.test(fleetId)) problems.push('fleetId, such as TW-0412');
-  if (!TYPES.includes(type)) problems.push(`type, one of ${TYPES.join(', ')}`);
-  if (Number.isNaN(start.getTime())) problems.push('start, an ISO date-time such as 2026-12-21T14:03:00-08:00');
-  if (Number.isNaN(end.getTime()) || end < start) problems.push('end, after start');
-  if (!(lat > 37.6 && lat < 37.9 && lon > -122.6 && lon < -122.3)) problems.push('latitude and longitude in San Francisco');
-  const resolution = payload?.resolution ? String(payload.resolution).trim().toLowerCase() : null;
-  if (resolution && !RESOLUTIONS.includes(resolution)) problems.push(`resolution, one of ${RESOLUTIONS.join(', ')}`);
-  if (problems.length) return { error: `Check: ${problems.join('; ')}.` };
-
-  const vehicle = await vehicleById(fleetId);
-  const event = {
-    eventId: eventIdFor(fleetId, start.toISOString()),
-    fleetId,
-    type,
-    start: start.toISOString(),
-    end: end.toISOString(),
-    lat: Math.round(lat * 1e6) / 1e6,
-    lon: Math.round(lon * 1e6) / 1e6,
-    inService: payload?.inService === undefined ? true : Boolean(payload.inService),
-    travelLane: payload?.travelLane === undefined ? type === 'stop' : Boolean(payload.travelLane),
-    passengerPresent: Boolean(payload?.passengerPresent),
-    resolution,
-    adsEngaged: true,
-    synthetic: Boolean(vehicle?.synthetic),
-    source: 'Recorded by the fleet through the record-vehicle-event tool',
-    note: payload?.note ? String(payload.note).slice(0, 300) : null,
-  };
+  const parsed = parseFleetEvent(payload);
+  log('record-vehicle-event', payload, context, { fleetId: String(payload?.fleetId || '').slice(0, 20), type: String(payload?.type || '').slice(0, 20), ok: !parsed.error });
+  if (parsed.error) return { error: parsed.error };
+  const vehicle = await vehicleById(parsed.event.fleetId);
+  const event = { ...parsed.event, synthetic: Boolean(vehicle?.synthetic) };
   const existed = Boolean(await getEvent(event.eventId));
   await putEvent(event);
 

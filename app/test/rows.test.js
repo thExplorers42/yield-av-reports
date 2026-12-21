@@ -16,6 +16,19 @@ const event = {
 const vehicle = { fleetId: 'TW-0412', vin: 'SYNTH0TW000000412', plate: 'SYN0412', year: 2026, make: 'Demo', model: 'Robotaxi' };
 const cellOf = (row, column, n = 0) => row.cells.filter((c) => c.column === column)[n];
 
+test('a vehicle record that does not say who was aboard leaves those cells to a person, never a guessed N', () => {
+  const quiet = { ...event, passengerPresent: undefined, enRoute: null, rideComplete: undefined };
+  const row = buildRow('cpuc-stoppage', { facts, event: quiet, vehicle, profile: {} });
+  for (const column of ['PassengerPresent', 'RideComplete', 'EnRoute']) {
+    assert.equal(cellOf(row, column).state, 'needs-person', column);
+    assert.equal(cellOf(row, column).value, '', column);
+  }
+  const aboard = buildRow('cpuc-stoppage', { facts, event: { ...event, passengerPresent: true, rideComplete: false }, vehicle, profile: {} });
+  assert.equal(cellOf(aboard, 'PassengerPresent').value, 'Y');
+  assert.equal(cellOf(aboard, 'RideComplete').value, 'N');
+  assert.equal(cellOf(aboard, 'RideComplete').from, 'vehicle record');
+});
+
 test('CPUC stoppage row has the template\'s 29 columns, duplicate header included', () => {
   const row = buildRow('cpuc-stoppage', { facts, event, vehicle, profile: {} });
   assert.equal(row.cells.length, 29);

@@ -10,7 +10,7 @@
 // .dev/test.env. Output redacts the site host. A run record is written to .dev/runs/.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spokenTime } from '../app/src/lib/demo.js';
+import { filmTake } from './film-prep.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const ENV_FILE = process.env.CODEGEIST_ENV || '../../codegeist-context/.env';
@@ -318,15 +318,10 @@ const steps = {
     const type = st.desk.requestTypes.find((t) => t.kind === 'emergency');
     const minute = 60000;
     const now = Math.floor(Date.now() / minute) * minute;
-    const start = now - 20 * minute;
-    const end = now - 11 * minute;
-    const rec = await action('record-vehicle-event', {
-      fleetId: 'TW-0412', type: 'stop', start: new Date(start).toISOString(), end: new Date(end).toISOString(),
-      latitude: 37.75999, longitude: -122.41535, // about 18 m from Fire Station 7, 2300 Folsom St
-      resolution: 'field-technician', travelLane: true, inService: true,
-    });
+    // The same take scripts/film-prep.mjs prints for the recording.
+    const { args, sentence } = filmTake(now - 20 * minute);
+    const rec = await action('record-vehicle-event', args);
     check('the fleet records the stop (record-vehicle-event)', rec?.eventId && !rec.error, rec?.error || `${rec?.eventId}, ${rec?.stored}`);
-    const sentence = `One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes ${spokenTime(start + 7 * minute, Date.now())}, and Engine 7 couldn't get out on a call.`;
     const created = await rest('POST', '/rest/servicedeskapi/request', {
       serviceDeskId: st.desk.serviceDeskId, requestTypeId: type.id, requestFieldValues: { summary: sentence },
     });
@@ -346,6 +341,26 @@ const steps = {
     summarize(rep);
     const top = rep.report?.candidates?.[0];
     check('TW-0412 is the strong match', top?.fleetId === 'TW-0412' && top?.confidence === 'strong', top ? `${top.fleetId} (${top.strength}): ${top.reasons.join(' | ')}` : 'no candidate');
+    if (top?.fleetId !== 'TW-0412') return;
+    // The rest of the film: a person confirms, three filings, a complete stoppage row, the reply's draft.
+    const conf = await panel(created.issueKey, 'confirm', { eventId: top.eventId });
+    const toFile = conf.report.duties.filter((d) => d.status === 'required' && !d.filing);
+    check('three filings required after confirmation', toFile.length === 3, toFile.map((d) => `${d.title} [${d.due?.label || '-'}]`).join(' | '));
+    const notRequired = conf.report.duties.filter((d) => d.status === 'not-required');
+    check('two duties not required, each with its reason', notRequired.length === 2 && notRequired.every((d) => d.reasons?.length), notRequired.map((d) => d.title).join(' | '));
+    const made = await panel(created.issueKey, 'createFilings', { dutyIds: toFile.map((d) => d.id) });
+    check('filings created', made.created?.length === toFile.length, (made.created || []).map((c) => c.key).join(', '));
+    for (const c of made.created || []) {
+      const rec = await issueProperty(c.key, 'yield.filing');
+      if (rec?.template !== 'cpuc-stoppage') continue;
+      const { filing } = await queue('getFiling', { key: c.key });
+      const open = filing.row.filter((x) => x.state === 'needs-person').map((x) => x.column);
+      const cellText = (col) => { const x = filing.row.find((r) => r.column === col); return `${col}=${x?.value || '∅'} (${x?.from || x?.state})`; };
+      check('the stoppage row is complete from the fleet record', open.length === 0,
+        `${c.key}: ${['PassengerPresent', 'EnRoute', 'TimeDispatch', 'TimeArrive', 'LocDrivewayFD'].map(cellText).join(', ')}${open.length ? `; open: ${open.join(', ')}` : ''}`);
+    }
+    const draft = conf.report.reply?.draft || '';
+    check('the reply draft names the car and apologises to the crew', /TW-0412/.test(draft) && /held up your crew/.test(draft), draft.slice(0, 220));
   },
 
   async actions() {
@@ -360,7 +375,7 @@ const steps = {
     check('MCP find-reports-near', near?.count >= 1, `${near?.near}: ${(near?.reports || []).map((r) => `${r.issueKey} ${r.metres} m`).join(', ')}`);
     const start = new Date(Date.now() - 18 * 60000).toISOString();
     const end = new Date(Date.now() - 9 * 60000).toISOString();
-    const ev = await action('record-vehicle-event', { fleetId: 'TW-0233', type: 'stop', start, end, latitude: 37.76339, longitude: -122.42189, resolution: 'remote-guidance', note: 'Test run: stop in the bike lane.' });
+    const ev = await action('record-vehicle-event', { fleetId: 'TW-0233', type: 'stop', start, end, latitude: 37.76339, longitude: -122.42189, resolution: 'remote-guidance', trip: 'passenger', travelLane: 'false' });
     check('MCP record-vehicle-event', ev?.eventId, `${ev?.eventId} ${ev?.stored}; may explain ${(ev?.reportsItMayExplain || []).map((r) => r.issueKey).join(', ') || 'none'}`);
     if (state.crash) {
       const a = await action('get-report-analysis', { issueKey: state.crash });

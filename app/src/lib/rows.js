@@ -139,9 +139,12 @@ function stoppageRow({ facts, event, vehicle, profile }) {
     flag(facts, event, ['crosswalk'], 'crosswalk'),
     flag(facts, event, ['intersection'], 'intersection'),
     flag(facts, event, ['rail'], 'rail'),
-    cell(yn(event.passengerPresent), 'vehicle record'),
-    event.passengerPresent ? cell(yn(event.rideComplete), 'vehicle record') : notApplicable('No passenger was aboard'),
-    cell(yn(event.enRoute), 'vehicle record'),
+    // Never a guessed N: what the vehicle record does not say, a person fills in.
+    event.passengerPresent == null ? needs('Whether a passenger was aboard is not in the vehicle record', YN) : cell(yn(event.passengerPresent), 'vehicle record'),
+    event.passengerPresent === false ? notApplicable('No passenger was aboard')
+      : event.passengerPresent == null ? needs('Fill in if a passenger was aboard: was the ride completed?', YN)
+        : event.rideComplete == null ? needs('Whether the ride was completed is not in the vehicle record', YN) : cell(yn(event.rideComplete), 'vehicle record'),
+    event.enRoute == null ? needs('Whether it was on its way to pick someone up is not in the vehicle record', YN) : cell(yn(event.enRoute), 'vehicle record'),
     ...nhtsaIds(event),
     injury ? cell(injury, 'reporter') : notApplicable('No injury alleged'),
     resolution,

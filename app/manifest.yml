@@ -304,17 +304,22 @@ modules:
           title: In a travel lane
           type: boolean
           required: false
-          description: Whether the vehicle stopped in an active travel lane.
-        inService:
-          title: In passenger service
-          type: boolean
-          required: false
-          description: Whether the vehicle was in passenger service.
-        note:
-          title: Note
+          description: Whether the vehicle stopped in an active travel lane. Left empty, a stop counts as in a travel lane.
+        trip:
+          title: Trip
           type: string
           required: false
-          description: A short note from the fleet system.
+          description: >-
+            What the vehicle was doing, one of empty, to-pickup, passenger, passenger-completed,
+            passenger-not-completed, out-of-service. Left empty, it counts as in passenger service and
+            the regulator row asks a person about passengers.
+        response:
+          title: Help at the scene
+          type: string
+          required: false
+          description: >-
+            For a stop that needed someone at the scene, when they were sent and when they arrived, as
+            an ISO 8601 interval, for example 2026-12-21T14:05:00-08:00/2026-12-21T14:11:00-08:00.
 
   function:
     - key: on-issue-created
