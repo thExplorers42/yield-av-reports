@@ -26,6 +26,7 @@ Blue boxes are people; grey boxes are what Yield does on its own. Yield sends no
 - **Category:** Apps for Specialized Industries.
 - **Bonus prizes:** Best app with Atlassian MCP (`rovo:mcp`, five tools on the main path, plus an open `SKILL.md` for outside agents) and Best Agents (a Rovo agent with reusable actions and two skills).
 - **Demo video:** (YouTube link added when it is published). Script and story: [docs/demo/](docs/demo/).
+- **Usage, end to end:** [USAGE-E2E.md](USAGE-E2E.md) covers install, setup, every screen and button, the Rovo agent, the MCP tools, what runs on its own, resetting the demo data, limits and troubleshooting. Each step was checked on the production install.
 
 ## Why
 

@@ -1,0 +1,50 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"projectKey\":\"AVR\",\"count\":1,\"filings\":[{\"key\":\"AVR-47\",\"title\":\"DMV vehicle immobilization (quarterly report row)\",\"regulator\":\"California DMV\",\"due\":\"by 31 December 2026\",\"daysLeft\":10,\"late\":false,\"report\":\"AVR-46\",\"vehicle\":\"TW-0412\",\"cellsAPersonMustFill\":0,\"syntheticData\":true}],\"regulatorFiles\":[{\"file\":\"DMV Vehicle Immobilizations\",\"period\":\"Q4 2026\",\"due\":\"by 31 December 2026\",\"filings\":1,\"cellsAPersonMustFill\":0},{\"file\":\"CPUC Stoppage-Incident\",\"period\":\"Q4 2026\",\"due\":\"by 1 February 2027\",\"filings\":1,\"cellsAPersonMustFill\":0},{\"file\":\"CPUC Incidents-Complaints\",\"period\":\"Q4 2026\",\"due\":\"by 1 February 2027\",\"filings\":1,\"cellsAPersonMustFill\":0}]}"
+    }
+  ],
+  "structuredContent": {
+    "projectKey": "AVR",
+    "count": 1,
+    "filings": [
+      {
+        "key": "AVR-47",
+        "title": "DMV vehicle immobilization (quarterly report row)",
+        "regulator": "California DMV",
+        "due": "by 31 December 2026",
+        "daysLeft": 10,
+        "late": false,
+        "report": "AVR-46",
+        "vehicle": "TW-0412",
+        "cellsAPersonMustFill": 0,
+        "syntheticData": true
+      }
+    ],
+    "regulatorFiles": [
+      {
+        "file": "DMV Vehicle Immobilizations",
+        "period": "Q4 2026",
+        "due": "by 31 December 2026",
+        "filings": 1,
+        "cellsAPersonMustFill": 0
+      },
+      {
+        "file": "CPUC Stoppage-Incident",
+        "period": "Q4 2026",
+        "due": "by 1 February 2027",
+        "filings": 1,
+        "cellsAPersonMustFill": 0
+      },
+      {
+        "file": "CPUC Incidents-Complaints",
+        "period": "Q4 2026",
+        "due": "by 1 February 2027",
+        "filings": 1,
+        "cellsAPersonMustFill": 0
+      }
+    ]
+  },
+  "isError": false
+}

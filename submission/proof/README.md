@@ -16,6 +16,8 @@ At 11:24:17 a fire crew's report came in as AVR-42 ("stopped in the middle of Ha
 | `mcp-3-get-report-analysis-after.json` | `get-report-analysis` AVR-42 | "AVR-42: best match TW-0277 (strong), not yet confirmed" |
 | `mcp-4-draft-reporter-reply.json` | `draft-reporter-reply` AVR-42 | A draft from the confirmed facts only, with "Yield never sends replies" |
 | `mcp-5-record-vehicle-event-unknown-vehicle.json` | `record-vehicle-event` for TW-9999 | Refused: "TW-9999 is not in Yield's fleet registry, so the event was not stored." |
+| `mcp-6-list-due-filings.json` | `list-due-filings` with `withinDays: 14` (16:06:54, later the same day) | AVR-47, the DMV immobilization row for AVR-46, due by 31 December 2026 (10 days left), and the three Q4 2026 regulator files |
+| `mcp-7-find-reports-near.json` | `find-reports-near` with `place: "Hayes and Fillmore"` (16:07:06) | AVR-42 at Hayes St & Fillmore St, 0 m away, vehicle TW-0277, confirmed |
 
 `mcp-call-times.txt` has each call's start and end time from the client. `forge-logs-mcp.txt` has the app's own log lines for the same minutes. Each MCP call is labelled `surface=mcp`, because an outside client sends only `cloudId`, `moduleKey` and `userAccess` (decision D27). Each line falls inside its call's time window. The refusal is logged as `refused: unknown-vehicle`.
 

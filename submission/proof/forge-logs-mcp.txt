@@ -7,3 +7,7 @@ INFO    2026-12-21T11:25:05.904Z yield event recorded {"eventId":"TW-0277-202612
 INFO    2026-12-21T11:25:07.060Z yield action get-report-analysis {"surface":"mcp","contextKeys":"cloudId,moduleKey,userAccess","caller":"user","issueKey":"AVR-42"}
 INFO    2026-12-21T11:25:09.708Z yield action draft-reporter-reply {"surface":"mcp","contextKeys":"cloudId,moduleKey,userAccess","caller":"user","issueKey":"AVR-42"}
 INFO    2026-12-21T11:25:11.815Z yield action record-vehicle-event {"surface":"mcp","contextKeys":"cloudId,moduleKey,userAccess","caller":"user","fleetId":"TW-9999","type":"stop","ok":false,"refused":"unknown-vehicle"}
+
+# Later the same day (USAGE-E2E.md, section 5): two read-only calls from the same outside client.
+INFO    2026-12-21T16:06:58.053Z yield action list-due-filings {"surface":"mcp","contextKeys":"cloudId,moduleKey,userAccess","caller":"user","withinDays":14,"regulator":null}
+INFO    2026-12-21T16:07:08.364Z yield action find-reports-near {"surface":"mcp","contextKeys":"cloudId,moduleKey,userAccess","caller":"user","hasPlace":true,"hasPoint":false,"withinMetres":250,"days":14}

@@ -1,0 +1,27 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"near\":\"Hayes St & Fillmore St\",\"withinMetres\":250,\"days\":14,\"count\":1,\"reports\":[{\"issueKey\":\"AVR-42\",\"summary\":\"Engine 5 crew here. One of your driverless cars stopped in the middle of Hayes Street at Fillmore about 15 minutes ago and sat there for around 5 minutes with its hazards on. Traffic backed up behind it and nobody came out to it.\",\"status\":\"To Do\",\"metres\":0,\"place\":\"Hayes St & Fillmore St\",\"reportedTime\":\"2026-12-21 02:54–03:24\",\"vehicle\":\"TW-0277\",\"state\":\"confirmed\"}]}"
+    }
+  ],
+  "structuredContent": {
+    "near": "Hayes St & Fillmore St",
+    "withinMetres": 250,
+    "days": 14,
+    "count": 1,
+    "reports": [
+      {
+        "issueKey": "AVR-42",
+        "summary": "Engine 5 crew here. One of your driverless cars stopped in the middle of Hayes Street at Fillmore about 15 minutes ago and sat there for around 5 minutes with its hazards on. Traffic backed up behind it and nobody came out to it.",
+        "status": "To Do",
+        "metres": 0,
+        "place": "Hayes St & Fillmore St",
+        "reportedTime": "2026-12-21 02:54–03:24",
+        "vehicle": "TW-0277",
+        "state": "confirmed"
+      }
+    ]
+  },
+  "isError": false
+}
