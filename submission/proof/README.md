@@ -30,6 +30,6 @@ The app's `forge logs` show `get-report-analysis` at 11:33:29 and `confirm-vehic
 ## Reproduce
 
 1. Install Yield, then in Yield setup create the desk and load the demo fleet.
-2. Turn on the app's MCP tools (admin.atlassian.com → Apps → Sites → the site → Connected apps → Yield AV reports → Tools).
+2. Turn on the app's MCP tools (admin.atlassian.com → Apps → Sites → the site → Connected apps → Yield AV reports → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable).
 3. Raise a report that names a place and a time, then call `record-vehicle-event` for a registry vehicle at that place and time. `mcp-skill/SKILL.md` lists every input. Recording events needs an account that administers the desk project, or a Jira admin.
 4. Open the report, ask Rovo the two questions above, then run `forge logs -e production` to see the calls.

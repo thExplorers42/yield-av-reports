@@ -114,7 +114,7 @@ flowchart LR
 
 All on Forge, with state kept on the Jira site itself:
 
-- **Intake:** a `trigger` on work item creation and a queue `consumer` read each new report in the background, within about 10 seconds. The analysis is stored as an issue property, indexed with `jira:entityProperty` so reports and filings can be searched in JQL (`yieldVehicle`, `yieldNextDue`, `yieldRegulator`).
+- **Intake:** a `trigger` on work item creation and a queue `consumer` read each new report in the background, within about 20 seconds. The analysis is stored as an issue property, indexed with `jira:entityProperty` so reports and filings can be searched in JQL (`yieldVehicle`, `yieldNextDue`, `yieldRegulator`).
 - **Reading:** the Forge `llm` module (Claude Haiku) extracts facts as tool-call arguments; code accepts a fact only if its quote is really in the text. A rules extractor, tested on real public report wording, runs alongside and covers model outages and spend caps.
 - **Geocoding without leaving Atlassian:** a San Francisco gazetteer built from DataSF (2,450 street names, 9,001 corners, address ranges, 43 fire stations) ships inside the app. Against the coordinates DataSF publishes for real 311 records it places house-number addresses with a median error of 14 m and corners with a median of 0 m (930 records).
 - **Matching:** our own scorer weighs distance, time overlap with the reported window, and what happened (a stop, its duration, how it ended), explains each score in words, and keeps one line per vehicle.
@@ -165,7 +165,7 @@ Five tools are exposed: `record-vehicle-event`, `find-reports-near`, `get-report
 
 For agents outside Atlassian we ship an open skill, [`mcp-skill/SKILL.md`](../mcp-skill/SKILL.md): when to call each tool, every input with its format, an example call, how to read the answer, and the rules (send only what the vehicle's record says; never claim a match is confirmed).
 
-Judges: an organization admin turns the tools on first (admin.atlassian.com → Apps → Sites → your site → Connected apps → Yield AV reports → Tools). Then add `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` to any MCP client.
+Judges: an organization admin turns the tools on first (admin.atlassian.com → Apps → Sites → your site → Connected apps → Yield AV reports → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable). Then add `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` to any MCP client.
 
 We did exactly that against the production install on the demo site, with an outside client on the official MCP SDK (Atlassian's OAuth consent, then the five tools listed). A fire crew's report, AVR-42, came in first, and the desk answered "no vehicle of ours found nearby". Then the fleet's call to `record-vehicle-event` (TW-0277 stopped at Hayes and Fillmore) returned AVR-42 among the reports it may explain, with four lines of evidence. `get-report-analysis` now gave "best match TW-0277 (strong), not yet confirmed", and `draft-reporter-reply` returned a draft that says it is not sent. An event for a vehicle outside the registry was refused, with nothing stored. The app's own `forge logs` show every call at the same seconds, labelled `surface=mcp`. The outputs are in the repository under `submission/proof/`.
 
@@ -188,9 +188,9 @@ We tried it on the production install, from inside a report whose vehicle had ju
 
 1. **Install** with `<install link>` (site admin).
 2. **Set up (about one minute):** Jira settings (gear) → Apps → **Yield setup** → Create the desk (pick a free project key, for example `AVR`) → Load the demo fleet → optionally Add demo reporter (an `example.com` address works), so the sample is raised by a person → Raise a sample report ("A vehicle blocked a fire station").
-3. **The main journey (about three minutes):** open the new request. The Yield panel reads it within about ten seconds: the facts with the captain's words, **TW-0412** as a strong match with its evidence, and what the report requires. Confirm vehicle → Create filings (one per required filing; three for this sample) → edit and Send reply. Then open **Filings** in the project sidebar: Review row shows every value with its source; download a regulator file.
+3. **The main journey (about three minutes):** open the new request. The Yield panel reads it within about 20 seconds: the facts with the captain's words, **TW-0412** as a strong match with its evidence, and what the report requires. Confirm vehicle → Create filings (one per required filing; three for this sample) → edit and Send reply. Then open **Filings** in the project sidebar: Review row shows every value with its source; download a regulator file.
 4. **The Rovo agent:** Rovo chat → **Vehicle report desk** → "What filings are due in the next 14 days?" or, from a report, "Which vehicle was this, and how sure is the match?".
-5. **The MCP tools:** an admin turns on the app's tools first (admin.atlassian.com → Apps → Sites → your site → Connected apps → Yield AV reports → Tools). Then connect any MCP client to `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` and call `list-due-filings`, or record a stop with `record-vehicle-event` (example arguments in the README).
+5. **The MCP tools:** an admin turns on the app's tools first (admin.atlassian.com → Apps → Sites → your site → Connected apps → Yield AV reports → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable). Then connect any MCP client to `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` and call `list-due-filings`, or record a stop with `record-vehicle-event` (example arguments in the README).
 6. **Optional:** to show the request types on the help center, add them to a portal group (Project settings → Request types). Email and agent-raised requests work without it.
 
 ---

@@ -39,7 +39,7 @@ Five tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, 
 
 We tried it on the production install from an outside client (official MCP SDK, Atlassian's OAuth). Report AVR-42 started with no vehicle found. One `record-vehicle-event` call for TW-0277 returned AVR-42 with four lines of evidence, and `get-report-analysis` then showed "best match TW-0277 (strong), not yet confirmed". An event for a vehicle outside the registry was refused, with nothing stored. The app's `forge logs` show each call as `surface=mcp` ([submission/proof/](proof/)).
 
-**Judges: an organization admin must switch on the app's MCP tools first: admin.atlassian.com → Apps → Sites → your site → Connected apps → Yield AV reports → Tools. Then add `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` to any MCP client.**
+**Judges: an organization admin must switch on the app's MCP tools first: admin.atlassian.com → Apps → Sites → your site → Connected apps → Yield AV reports → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable. Then add `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` to any MCP client.**
 
 ### Bonus write-up: Best Agents
 
@@ -120,7 +120,7 @@ Yield is a Forge app (Node.js 24 runtime, UI Kit). It integrates with **Jira Ser
 2. **Set up (about a minute):** Jira settings → Apps → **Yield setup** → Create the desk (for example key `AVR`) → Load the demo fleet → optionally Add demo reporter (an `example.com` address works) → Raise a sample report ("A vehicle blocked a fire station").
 3. **The main journey (about three minutes):** open the new request. Within about 20 seconds the panel shows the facts with the captain's words and **TW-0412** as a strong match with its evidence. Then Confirm vehicle → Create filings (three for this sample) → Send reply. Open **Filings** in the project sidebar to review each row and download a regulator file.
 4. **Rovo:** Rovo chat → **Vehicle report desk** → "What filings are due in the next 14 days?", or from a report, "Which vehicle was this, and how sure is the match?".
-5. **MCP:** an admin switches on the app's tools (admin.atlassian.com → Apps → Sites → your site → Connected apps → Yield AV reports → Tools). Then connect any MCP client to the server link above and call `list-due-filings`, or record a stop with `record-vehicle-event` (example in the README).
+5. **MCP:** an admin switches on the app's tools (admin.atlassian.com → Apps → Sites → your site → Connected apps → Yield AV reports → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable). Then connect any MCP client to the server link above and call `list-due-filings`, or record a stop with `record-vehicle-event` (example in the README).
 
 ## AI assistance
 

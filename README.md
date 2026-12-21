@@ -77,7 +77,7 @@ Optional: in Project settings > Request types, add the four Yield request types 
 
 ### 3. The main journey (about three minutes)
 
-1. Open the request the sample created. The **Yield** panel reads it in about ten seconds: the facts with the captain's words, **TW-0412** as a strong match with the evidence, and what the report requires.
+1. Open the request the sample created. The **Yield** panel reads it within about 20 seconds (17 s on the production walk): the facts with the captain's words, **TW-0412** as a strong match with the evidence, and what the report requires.
 2. **Confirm vehicle.** The duties update from the vehicle's record: a DMV immobilization row, a CPUC stoppage row and a CPUC complaint row.
 3. **Create filings.** One sub-task per required filing (three for this sample), each with its due date and its CSV attached.
 4. Edit the drafted reply if you like, then **Send reply**. The reporter gets it as a normal JSM reply.
