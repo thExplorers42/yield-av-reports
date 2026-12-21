@@ -103,7 +103,8 @@ None for the build. Human-only steps are in BLOCKERS.md.
 
 ## Buddy watch
 SQE (supplier-quality, account shi):
-- Checked at 23:46, 00:08, 00:45, 03:23, 03:59, 04:40, 05:13, 05:34 and 06:39 UTC.
+- Checked at 23:46, 00:08, 00:45, 03:23, 03:59, 04:40, 05:13, 05:34, 06:39 and 07:37 UTC.
 - From 00:35 to 04:40 it was stopped by shi's 5-hour limit, logged in COORDINATION.md.
 - At 04:40, 05:13 and 05:34 it was running on shi (run 8), so there was nothing to do.
 - At 06:39 it was running (run 9, started 05:38 UTC), so there was nothing to do. Rotation is now shi → yog → mon → sau; vik is not used.
+- At 07:37 it was running on mon (run 10, started 06:54 UTC), so there was nothing to do.
