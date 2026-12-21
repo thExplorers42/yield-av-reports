@@ -1,11 +1,11 @@
 # STATUS.md
 
 **Phase:** done, waiting on people (2026-12-21 06:45 UTC). **DONE.md** has the proof, the real-browser before and after, and the steps left.
-- Looked at in Jira itself (the shared signed-in Safari window, 05:40 to 06:30 UTC): seven things fixed (DONE.md, "Real-browser UI pass"), and the Vehicle report panel now shows only on the desk's own requests (D26).
+- Looked at in Jira itself (the shared signed-in Safari window, 05:40 to 06:45 UTC): seven things fixed (DONE.md, "Real-browser UI pass"); the Vehicle report panel now shows only on the desk's own requests, and the Filings page in any other project points to the desk (D26), both checked in the browser.
 - Full live run 69/69 on AVR2 with the final code (06:38 to 06:40 UTC); 80 unit tests; lint clean; production 3.0.0 (a major version because D26 added two narrow scopes).
 - Diagrams: the user's journey at the top of the README, the architecture under "How it works", both in submission/DEVPOST.md, PNG and SVG in submission/diagrams/.
 - Submission kit: README, submission/DEVPOST.md, the film's story brief and timed script (docs/demo/), scripts/film-prep.mjs, an open SKILL.md for outside MCP agents (mcp-skill/).
-- Waiting on a person: the "confirm you are human" check in the shared browser (BLOCKERS.md 1), MCP tools switched on and the Rovo agent tried once (then `node scripts/proof-logs.mjs`), the install link, the film, the repo, the Devpost form.
+- Waiting on a person: MCP tools switched on and the Rovo agent tried once (then `node scripts/proof-logs.mjs`), the install link, the film, the repo, the Devpost form.
 
 ## Works (verified live on the demo site, development environment)
 - **Setup** (the setup page's resolver calls): creates the AVR desk (JSM project, 4 request types, 3 customer organizations), loads the demo fleet (24 vehicles, 63 events), raises the golden, crash and police-notice samples, replays real 311 records.
@@ -92,19 +92,17 @@
 - AVR (the earlier test desk) is renamed "Tollwind vehicle reports (test runs)"; AVR2 is the clean demo desk.
 
 ## Not verified yet
-- **The Filings page opened from another service project** (it should say "Filings are in the AVR2 desk" and link there). Deployed and unit-tested; the browser look was stopped by the site's "confirm you are human" check (BLOCKERS.md 1).
 - Rovo chat with the agent and MCP from an external client (need a person: BLOCKERS.md 2 and 3).
 
 ## Next
-1. When a person has cleared the browser check: `../tools/look` the Filings page under SDL's queues, then record it in DONE.md.
-2. **`forge logs` proof** for the bonus prizes once the MCP tools are on and the agent has been asked once (BLOCKERS.md 2 and 3): `node scripts/proof-logs.mjs`, then add the lines to DONE.md.
+1. **`forge logs` proof** for the bonus prizes once the MCP tools are on and the agent has been asked once (BLOCKERS.md 2 and 3): `node scripts/proof-logs.mjs`, then add the lines to DONE.md.
 
 ## Blockers
 None for the build. Human-only steps are in BLOCKERS.md.
 
 ## Buddy watch
 SQE (supplier-quality, account shi):
-- Checked at 23:46, 00:08, 00:45, 03:23, 03:59, 04:40, 05:13, 05:34 and 06:42 UTC.
+- Checked at 23:46, 00:08, 00:45, 03:23, 03:59, 04:40, 05:13, 05:34 and 06:39 UTC.
 - From 00:35 to 04:40 it was stopped by shi's 5-hour limit, logged in COORDINATION.md.
 - At 04:40, 05:13 and 05:34 it was running on shi (run 8), so there was nothing to do.
-- At 06:42 it was running (run 9, started 05:38 UTC), so there was nothing to do. Rotation is now shi → yog → mon → sau; vik is not used.
+- At 06:39 it was running (run 9, started 05:38 UTC), so there was nothing to do. Rotation is now shi → yog → mon → sau; vik is not used.
