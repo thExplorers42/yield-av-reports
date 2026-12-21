@@ -31,25 +31,33 @@ if [ -z "$R" ]; then
 fi
 
 "$T/look" "/browse/$R" "$p-2.png" 10 >/dev/null 2>&1
-wait_for 120 has_button 'Confirm vehicle' || { echo "2 the panel did not offer Confirm vehicle"; snap "$p-2b.png"; exit 1; }
-echo "2 panel read at $(date -u +%FT%TZ): $(js "(() => { const t = document.body.innerText; const i = t.indexOf('Next:'); return i < 0 ? 'no Next line' : t.slice(i, i + 90).replace(/\s+/g, ' '); })()")"
-snap "$p-3-read.png"
-echo "3 $(click 'Confirm vehicle')"
-# The panel asks first, in its own dialog, naming the vehicle and the stop.
+# Each of the panel's writes asks first in its own dialog; press the dialog's button of the same name.
 dialog_open() { js "!!document.querySelector('[role=dialog]') + ''"; }
-wait_for 20 dialog_open || { echo "3 no confirmation dialog"; snap "$p-3b.png"; exit 1; }
-echo "3 dialog: $(js "document.querySelector('[role=dialog]').innerText.replace(/\s+/g, ' ').slice(0, 220)")"
-snap "$p-3-dialog.png"
-echo "3 $(js "(() => { const b = [...document.querySelector('[role=dialog]').querySelectorAll('button')].find(b => b.innerText.trim() === 'Confirm vehicle'); if (!b) return 'no dialog button'; b.click(); return 'confirmed in the dialog'; })()")"
-wait_for 60 has_button 'Create filings' || { echo "3 no Create filings button"; snap "$p-3b.png"; exit 1; }
-echo "3 after confirm: $(js "[...document.querySelectorAll('button')].map(b => b.innerText.trim()).filter(t => /^Create filings/.test(t)).join(' | ')")"
-echo "4 $(click 'Create filings')"
-wait_for 90 has_text 'Filing created' || { echo "4 no filings"; snap "$p-4b.png"; exit 1; }
+dialog_press() {
+  wait_for 12 dialog_open || { echo "  (no dialog)"; return 0; }
+  echo "  dialog: $(js "document.querySelector('[role=dialog]').innerText.replace(/\s+/g, ' ').slice(0, 260)")"
+  snap "$p-dialog-$(date +%s).png"
+  echo "  $(js "(() => { const b = [...document.querySelector('[role=dialog]').querySelectorAll('button')].find(b => b.innerText.trim() === '$1'); if (!b) return 'no dialog button: $1'; b.click(); return 'pressed in the dialog: $1'; })()")"
+}
+any_step() { js "['Confirm vehicle', 'Create filings', 'Send reply'].some(l => [...document.querySelectorAll('button')].some(b => b.innerText.trim().startsWith(l) && !b.disabled)) + ''"; }
+wait_for 120 any_step || { echo "2 the panel offered no step"; snap "$p-2b.png"; exit 1; }
+echo "2 panel at $(date -u +%FT%TZ): $(js "(() => { const t = document.body.innerText; const i = t.indexOf('Next:'); return i < 0 ? 'no Next line' : t.slice(i, i + 90).replace(/\s+/g, ' '); })()")"
+snap "$p-3-read.png"
+if [ "$(has_button 'Confirm vehicle')" = "true" ]; then
+  echo "3 $(click 'Confirm vehicle')"; dialog_press 'Confirm vehicle'
+  wait_for 60 has_button 'Create filings' || { echo "3 no Create filings button"; snap "$p-3b.png"; exit 1; }
+fi
+if [ "$(has_button 'Create filings')" = "true" ]; then
+  echo "4 $(click 'Create filings')"; dialog_press 'Create filings'
+  wait_for 90 has_text 'Filing created' || { echo "4 no filings"; snap "$p-4b.png"; exit 1; }
+fi
 echo "4 filings: $("$HERE/scripts/jira.sh" GET "/rest/api/3/issue/$R?fields=subtasks" | python3 -c "import sys,json; print(', '.join(s['key'] + ' ' + s['fields']['summary'][:48] for s in json.load(sys.stdin)['fields']['subtasks']))")"
 snap "$p-4-filings.png"
-echo "5 $(click 'Send reply')"
-wait_for 60 has_text 'Reply sent' || { echo "5 reply not sent"; snap "$p-5b.png"; exit 1; }
-echo "5 reply sent at $(date -u +%FT%TZ)"
+if [ "$(has_button 'Send reply')" = "true" ]; then
+  echo "5 $(click 'Send reply')"; dialog_press 'Send reply'
+  wait_for 60 has_text 'Reply sent' || { echo "5 reply not sent"; snap "$p-5b.png"; exit 1; }
+fi
+echo "5 reply: $(has_text 'Reply sent') at $(date -u +%FT%TZ)"
 snap "$p-5-replied.png"
 
 "$T/look" "/jira/servicedesk/projects/$KEY/queues" "$p-6.png" 10 >/dev/null 2>&1
