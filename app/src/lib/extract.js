@@ -167,7 +167,10 @@ export function extractFacts(text, opts = {}) {
   if (notice) {
     add('policeNotice', true, notice);
     const pr = first(src, RE.priorityReview);
-    if (pr && !negated(src, pr.index, 15)) add('priorityReview', true, pr);
+    // "priority review is not marked" negates after the words, so look both ways.
+    const after = pr ? src.slice(pr.index + pr.quote.length, pr.index + pr.quote.length + 30) : '';
+    const deniedAfter = /^\s*(?:box\s+)?(?:is|was)?\s*(?:not|n't|un)(?:\s*(?:marked|checked|ticked|selected))|^\s*(?:box\s+)?(?:is|was)?\s*(?:left\s+)?(?:blank|unchecked|unmarked)/i.test(after);
+    if (pr && !negated(src, pr.index, 15) && !deniedAfter) add('priorityReview', true, pr);
   }
   const viol = first(src, RE.violation);
   if (viol && !negated(src, viol.index, 12)) add('trafficViolation', true, viol);

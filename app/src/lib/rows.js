@@ -4,6 +4,7 @@
 import { localParts, DEFAULT_TZ } from './time.js';
 import { factValue } from './extract.js';
 import { cpucQuarter, complaintKinds } from './duties.js';
+import { censusTract, zipCode } from './areas.js';
 
 // Demo identifiers, clearly not real permits; a real operator sets its own in the profile.
 export const DEMO_IDS = { tcpId: 'PSG0000000', dmvPermitId: 'AVD000' };
@@ -148,10 +149,12 @@ function stoppageRow({ facts, event, vehicle, profile }) {
   ];
 }
 
-function complaintRow({ facts, event, vehicle, profile, place }) {
+function complaintRow({ facts, event, vehicle, profile, zip: givenZip }) {
   const tz = profile.tz || DEFAULT_TZ;
   const v = (k) => factValue(facts, k) === true;
   const pt = point(facts, event);
+  const tract = pt ? censusTract([pt.lon, pt.lat]) : null;
+  const zip = pt ? zipCode([pt.lon, pt.lat]) : null;
   const timeFact = (facts || []).find((f) => f.key === 'time');
   const when = event?.start
     ? cell(cpucDateTime(event.start, tz), 'vehicle record')
@@ -172,8 +175,9 @@ function complaintRow({ facts, event, vehicle, profile, place }) {
     when,
     pt ? cell(pt.lat.toFixed(6), pt.from) : needs('No location'),
     pt ? cell(pt.lon.toFixed(6), pt.from) : needs('No location'),
-    place?.tract ? cell(place.tract, 'census tract (geocoded)') : needs('Census tract (11-digit GEOID)'),
-    place?.zip ? cell(place.zip, 'ZIP code (geocoded)') : needs('ZIP code'),
+    tract ? cell(tract, 'DataSF 2020 census tracts') : needs('Census tract (11-digit GEOID): the point is outside the San Francisco tracts'),
+    givenZip ? cell(givenZip, 'reporter address')
+      : zip ? cell(zip, 'DataSF ZIP code areas', { note: 'ZIP areas follow postal routes only roughly; check near a boundary' }) : needs('ZIP code'),
     vehicle?.vin ? cell(vehicle.vin, 'fleet registry') : needs('Confirm the vehicle to fill the VIN'),
     collisionParty, collisionParty, collisionParty, collisionParty, collisionParty, collisionParty, collisionParty,
     severity('property'), severity('possible'), severity('minor'), severity('severe'), severity('fatality'),

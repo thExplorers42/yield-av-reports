@@ -39,6 +39,8 @@ test('CPUC complaint row: 50 columns, optional blanks say "Not provided."', () =
   for (const col of TEMPLATES['cpuc-complaint'].optional) assert.equal(cellOf(row, col).value, 'Not provided.', col);
   assert.equal(cellOf(row, 'TimeofIncident').value, '20261221 14:03:00');
   assert.equal(cellOf(row, 'IncLat').value, s7[1].toFixed(6));
+  assert.equal(cellOf(row, 'IncidenceTract').value, '06075022801');
+  assert.equal(cellOf(row, 'IncidenceZip').value, '94110');
 });
 
 test('complaint row before a vehicle is confirmed asks for the VIN', () => {

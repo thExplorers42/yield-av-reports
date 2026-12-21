@@ -54,6 +54,13 @@ test('police notice and priority review', () => {
   assert.equal(factValue(f, 'reporterRole'), 'police');
 });
 
+test('priority review that is not marked is not priority', () => {
+  assert.ok(!has(facts('I issued an OL 325. Priority review is not marked.'), 'priorityReview'));
+  assert.ok(!has(facts('I issued an OL 325; the priority review box was left blank.'), 'priorityReview'));
+  assert.ok(!has(facts('I issued an OL 325, no priority review.'), 'priorityReview'));
+  assert.ok(has(facts('I issued an OL 325 and checked priority review.'), 'priorityReview'));
+});
+
 test('"the station" means a fire station only in a fire context', () => {
   assert.ok(!has(facts('A car was blocking the station entrance at Caltrain'), 'blockedFireStation'));
   assert.ok(has(facts('It was blocking our station and the engine could not leave'), 'blockedFireStation'));

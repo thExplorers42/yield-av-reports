@@ -31,6 +31,7 @@ const TYPE_TEXT = {
   collision: 'was in a collision',
   'emergency-yield': 'yielded to an emergency vehicle',
   'remote-assistance': 'asked for remote assistance',
+  passed: 'passed',
 };
 
 function hasFact(facts, key) {
@@ -75,6 +76,7 @@ export function rankCandidates(report, events, { tz = DEFAULT_TZ, limits = MATCH
   const wantsStop = ['blockedFireStation', 'emergencyVehicleDelayed', 'stopped', 'doubleParked', 'emergencyScene'].some((k) => hasFact(facts, k));
   const wantsCrash = hasFact(facts, 'crashAlleged');
   const fleetHint = factOf(facts, 'fleetNumber')?.value;
+  const duration = factOf(facts, 'duration');
 
   const out = [];
   for (const ev of events || []) {
@@ -108,22 +110,30 @@ export function rankCandidates(report, events, { tz = DEFAULT_TZ, limits = MATCH
     if (tStart != null && !Number.isNaN(tStart)) {
       apart = minutesApart(eStart, eEnd, tStart, tEnd);
       if (apart > limits.maxMinutesApart) continue;
-      sTime = apart === 0 ? 1 : Math.max(0, 1 - apart / limits.maxMinutesApart) * 0.8;
-      const span = ev.end ? `${clock(ev.start, tz)}–${clock(ev.end, tz)}` : clock(ev.start, tz);
-      const mins = ev.end ? Math.round((eEnd - eStart) / MIN) : null;
+      // A vague window ("this morning", or no time at all) is weaker evidence than "around 2:10".
+      const widthMin = (tEnd - tStart) / MIN;
+      const sharpness = widthMin <= 45 ? 1 : widthMin <= 150 ? 0.8 : 0.6;
+      sTime = (apart === 0 ? 1 : Math.max(0, 1 - apart / limits.maxMinutesApart) * 0.8) * sharpness;
+      const span = ev.end && clock(ev.end, tz) !== clock(ev.start, tz) ? `${clock(ev.start, tz)}–${clock(ev.end, tz)}` : `At ${clock(ev.start, tz)}`;
       const said = time.quote ? `the report says "${time.quote}"` : 'the report gives no time, so the window is the hours before it arrived';
-      reasons.push(`${span}${mins != null ? ` (${mins} min)` : ''}; ${said}${apart ? `, ${Math.round(apart)} min apart` : ''}`);
+      reasons.push(`${span}; ${said}${apart ? `, ${Math.round(apart)} min apart` : ''}`);
     }
 
-    // What
-    let sType = 0.5;
-    if (wantsCrash) sType = ev.type === 'collision' ? 1 : 0.2;
-    else if (wantsStop) sType = ev.type === 'stop' ? 1 : ev.type === 'remote-assistance' ? 0.8 : 0.3;
+    // What: the kind of event, and how long it lasted against what the reporter said
+    let sWhat = 0.5;
+    if (wantsCrash) sWhat = ev.type === 'collision' ? 1 : 0.2;
+    else if (wantsStop) sWhat = ev.type === 'stop' ? 1 : ev.type === 'remote-assistance' ? 0.8 : 0.3;
+    if (duration?.value > 0 && ev.end) {
+      const evMin = (eEnd - eStart) / MIN;
+      const ratio = Math.min(evMin, duration.value) / Math.max(evMin, duration.value, 0.1);
+      sWhat *= 0.5 + 0.5 * Math.min(1, ratio * 2);
+      reasons.push(`It lasted ${formatMinutes(evMin)}; the report says "${duration.quote}"`);
+    }
     if (ev.type === 'stop' && ev.resolution) reasons.push(`Afterwards ${resolutionText(ev.resolution)}`);
     const st = stationNear(point);
     if (st && hasFact(facts, 'blockedFireStation')) reasons.push(`The stop is ${Math.round(st.d)} m from ${st.name} (DataSF)`);
 
-    let score = 0.5 * sPlace + 0.35 * sTime + 0.15 * sType;
+    let score = 0.45 * sPlace + 0.3 * sTime + 0.25 * sWhat;
     // A fleet number from the reporter lifts that vehicle and lowers the others (it may be misread, so not to zero).
     if (fleetHint && fleetHint === ev.fleetId) {
       score = Math.min(1, score + 0.15);
@@ -155,6 +165,11 @@ export function reportsForEvent(event, reports, opts) {
     if (best && best.score >= 0.55) hits.push({ issueKey: r.issueKey, score: best.score, reasons: best.reasons });
   }
   return hits.sort((a, b) => b.score - a.score);
+}
+
+function formatMinutes(m) {
+  if (m < 1) return `${Math.round(m * 60)} seconds`;
+  return `${Math.round(m)} minute${Math.round(m) === 1 ? '' : 's'}`;
 }
 
 function round2(x) {
