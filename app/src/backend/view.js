@@ -1,7 +1,7 @@
 // What the report panel shows, shaped on the server so the panel stays simple and every string
 // uses the operator's time zone.
 import { FACT_LABELS, CORRECTABLE } from '../lib/analyze.js';
-import { clock, localDate } from '../lib/time.js';
+import { clock, localDate, daysUntil } from '../lib/time.js';
 import { resolutionText } from '../lib/match.js';
 import { humanDate } from '../lib/duties.js';
 
@@ -164,9 +164,8 @@ function strengthText(c) {
 
 export function panelView(a, { issueKey, tz, draft, profile }) {
   const filings = a.filings || {};
-  const today = localDate(new Date().toISOString(), tz);
   const duty = (d) => {
-    const daysLeft = d.due?.date ? Math.round((Date.parse(`${d.due.date}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86400000) : null;
+    const daysLeft = daysUntil(d.due?.date, tz);
     return {
       id: d.id,
       status: d.status,

@@ -117,7 +117,7 @@ export function rankCandidates(report, events, { tz = DEFAULT_TZ, limits = MATCH
       const sharpness = widthMin <= 45 ? 1 : widthMin <= 150 ? 0.8 : 0.6;
       sTime = (apart === 0 ? 1 : Math.max(0, 1 - apart / limits.maxMinutesApart) * 0.8) * sharpness;
       const span = ev.end && clock(ev.end, tz) !== clock(ev.start, tz) ? `${clock(ev.start, tz)}–${clock(ev.end, tz)}` : `At ${clock(ev.start, tz)}`;
-      const said = time.quote ? `the report says "${time.quote}"` : 'the report gives no time, so the window is the hours before it arrived';
+      const said = time.quote ? `the report says “${time.quote}”` : 'the report gives no time, so the window is the hours before it arrived';
       reasons.push(`${span}; ${said}${apart ? `, ${Math.round(apart)} min apart` : ''}`);
     }
 
@@ -129,7 +129,7 @@ export function rankCandidates(report, events, { tz = DEFAULT_TZ, limits = MATCH
       const evMin = (eEnd - eStart) / MIN;
       const ratio = Math.min(evMin, duration.value) / Math.max(evMin, duration.value, 0.1);
       sWhat *= 0.5 + 0.5 * Math.min(1, ratio * 2);
-      reasons.push(`It lasted ${formatMinutes(evMin)}; the report says "${duration.quote}"`);
+      reasons.push(`It lasted ${formatMinutes(evMin)}; the report says “${duration.quote}”`);
     }
     if (ev.type === 'stop' && ev.resolution) reasons.push(`Afterwards ${resolutionText(ev.resolution)}`);
     const st = stationNear(point);

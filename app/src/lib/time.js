@@ -372,3 +372,13 @@ export function localDate(iso, tz = DEFAULT_TZ) {
   const p = localParts(iso, tz);
   return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
 }
+
+/**
+ * Whole days from today in the operator's zone to a "YYYY-MM-DD" date: 0 today, negative once past.
+ * Every screen and tool counts days this way, so they agree whoever looks and from wherever.
+ */
+export function daysUntil(date, tz = DEFAULT_TZ, now = new Date()) {
+  if (!date) return null;
+  const today = localDate(now.toISOString(), tz);
+  return Math.round((Date.parse(`${date}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86400000);
+}

@@ -129,10 +129,8 @@ async function listDueFilingsBody(payload, context) {
     if (!context?.principal?.accountId) return { error: 'Sign in to see filings.' };
     result = await listFilings({ who: 'app' });
   }
-  const today = Date.now();
   const rows = result.filings
     .filter((f) => !regulator || String(f.regulator).toLowerCase().includes(regulator))
-    .map((f) => ({ ...f, daysLeft: f.due?.at ? Math.ceil((Date.parse(f.due.at) - today) / 86400000) : null }))
     .filter((f) => withinDays == null || (f.daysLeft != null && f.daysLeft <= withinDays));
   return {
     projectKey: result.projectKey,
@@ -230,7 +228,7 @@ async function findReportsNearBody(payload, context) {
     placeLabel = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
   } else if (placeText) {
     const g = geocode(placeText);
-    if (!g) return { error: `Yield could not place "${placeText}" in San Francisco. Try a corner ("Mission and 24th"), an address or a fire station.` };
+    if (!g) return { error: `Yield could not place “${placeText}” in San Francisco. Try a corner (“Mission and 24th”), an address or a fire station.` };
     point = g.point;
     placeLabel = g.label;
   } else {

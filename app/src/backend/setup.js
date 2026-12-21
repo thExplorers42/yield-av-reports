@@ -11,13 +11,45 @@ import { UserError } from './reports.js';
 const TEMPLATE = 'com.atlassian.servicedesk:company-managed-general-service-project';
 const MARKER = 'Set up by Yield.';
 
+// The project property that marks the desk. The manifest shows the Vehicle report panel only on projects
+// that have it, so other projects on the site never see the panel (D26).
+export const DESK_PROPERTY = 'yield-desk';
+
+/** Marks the desk project, once; true when the mark is there. Never fails the caller: the panel is all it decides. */
+export async function markDesk(projectKey, who = 'user') {
+  if (!projectKey) return false;
+  const path = route`/rest/api/3/project/${projectKey}/properties/${DESK_PROPERTY}`;
+  try {
+    const found = await jira.get(path, who).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+    if (found) return true;
+    await jira.put(path, { app: 'Yield', desk: projectKey, markedAt: new Date().toISOString() }, who);
+    console.log('yield setup desk marked', JSON.stringify({ projectKey }));
+    return true;
+  } catch (e) {
+    console.warn('yield setup desk mark failed', JSON.stringify({ projectKey, status: e.status || null }));
+    return false;
+  }
+}
+
+/** Takes the mark off a project that is no longer the desk, so the panel leaves with it. */
+async function unmarkDesk(projectKey, who = 'user') {
+  try {
+    await jira.del(route`/rest/api/3/project/${projectKey}/properties/${DESK_PROPERTY}`, who);
+  } catch (e) {
+    if (e.status !== 404) console.warn('yield setup desk unmark failed', JSON.stringify({ projectKey, status: e.status || null }));
+  }
+}
+
 /** What exists so far, for the setup page's checklist. */
 export async function setupStatus() {
   const [desk, fleet, profile, demoLoadedAt] = await Promise.all([getDesk(), getFleet(), getProfile(), getSetting('demo-loaded-at', null)]);
   let events = [];
   try { events = await recentEvents(5); } catch { events = []; }
+  // A desk set up before the panel checked for the mark gets it here, the next time an admin opens Setup.
+  const marked = desk?.projectKey ? await markDesk(desk.projectKey) : false;
   return {
     desk,
+    marked,
     profile,
     fleet: { vehicles: fleet.length, recentEvents: events.length, loadedAt: demoLoadedAt },
     steps: {
@@ -79,6 +111,8 @@ export async function createProject({ projectKey, projectName, accountId }) {
     subtaskTypeId: subtask ? String(subtask.id) : null,
     createdAt: previous?.createdAt || new Date().toISOString(),
   });
+  await markDesk(key);
+  if (previous?.projectKey && previous.projectKey !== key) await unmarkDesk(previous.projectKey);
   console.log('yield setup project', JSON.stringify({ projectKey: key, serviceDeskId: desk.serviceDeskId, subtask: Boolean(subtask) }));
   return desk;
 }

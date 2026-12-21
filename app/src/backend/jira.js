@@ -56,9 +56,25 @@ export async function setProperty(issueKey, value, key = PROPERTY) {
   await jira.put(route`/rest/api/3/issue/${issueKey}/properties/${encodeURIComponent(key)}`, value);
 }
 
-/** A reply the reporter sees (public) or an internal note, through JSM so SLAs and email follow. */
+/**
+ * A comment on a request, public (the reporter gets it by email) or internal. It goes in as ADF through the
+ * platform API with JSM's sd.public.comment property: the request API reads text as wiki markup, which turns the
+ * work item key in "Your reference is AVR-1" into a large link card in the help centre.
+ */
 export async function addComment(issueKey, body, { isPublic, who = 'user' }) {
-  return jira.post(route`/rest/servicedeskapi/request/${issueKey}/comment`, { body, public: Boolean(isPublic) }, who);
+  return jira.post(route`/rest/api/3/issue/${issueKey}/comment`, {
+    body: textToAdf(body),
+    properties: [{ key: 'sd.public.comment', value: { internal: !isPublic } }],
+  }, who);
+}
+
+/** Plain text to ADF: blank lines separate paragraphs, single line breaks stay line breaks. */
+export function textToAdf(text) {
+  const paragraphs = String(text || '').replace(/\r\n?/g, '\n').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  return adf.doc(paragraphs.map((p) => ({
+    type: 'paragraph',
+    content: p.split('\n').flatMap((line, i) => [...(i ? [{ type: 'hardBreak' }] : []), ...(line ? [{ type: 'text', text: line }] : [])]),
+  })));
 }
 
 export async function searchIssues(jql, { fields = ['summary', 'duedate', 'status', 'parent'], properties = [], max = 100, who = 'app' } = {}) {

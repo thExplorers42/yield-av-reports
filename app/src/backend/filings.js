@@ -4,6 +4,7 @@ import { route } from '@forge/api';
 import { searchIssues, getProperty, setProperty, attachText, transitionToDone, jira, adf, FILING_PROPERTY } from './jira.js';
 import { toCsv, exportFileName, TEMPLATES, choicesFor, normaliseChoice } from '../lib/rows.js';
 import { humanDate } from '../lib/duties.js';
+import { daysUntil } from '../lib/time.js';
 import { getDesk, getProfile } from './desk.js';
 
 export class FilingError extends Error {}
@@ -51,9 +52,10 @@ export async function listFilings({ includeDone = false, who = 'app' } = {}) {
   if (!desk?.projectKey) return { projectKey: null, filings: [], packages: [] };
   const jql = `project = "${desk.projectKey}" AND issuetype in subTaskIssueTypes()${includeDone ? '' : ' AND statusCategory != Done'} ORDER BY duedate ASC, created ASC`;
   const issues = await searchIssues(jql, { fields: ['summary', 'duedate', 'status', 'parent', 'assignee'], properties: [FILING_PROPERTY], max: 300, who });
-  const filings = issues.map(filingView).filter(Boolean)
-    .sort((a, b) => (a.due?.at || '9999').localeCompare(b.due?.at || '9999'));
   const profile = await getProfile();
+  const filings = issues.map(filingView).filter(Boolean)
+    .map((f) => ({ ...f, daysLeft: daysUntil(f.due?.date, profile.tz) }))
+    .sort((a, b) => (a.due?.at || '9999').localeCompare(b.due?.at || '9999'));
   return { projectKey: desk.projectKey, filings, packages: packagesOf(filings, profile) };
 }
 

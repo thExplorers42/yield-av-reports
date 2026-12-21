@@ -25,7 +25,7 @@ test('the golden match is strong and explains itself', () => {
   assert.equal(best.confidence, 'strong');
   assert.equal(rest.length, 0, 'events too far away or too late are not candidates');
   assert.match(best.reasons[0], /^Stopped 14 m from Fire Station 7/);
-  assert.ok(best.reasons.some((r) => r.includes('"this afternoon around 2:10"')));
+  assert.ok(best.reasons.some((r) => r.includes('“this afternoon around 2:10”')));
   assert.ok(best.reasons.some((r) => r.includes('field technician')));
   assert.equal(best.reasons.filter((r) => r.includes('Fire Station 7')).length, 1, 'the station is named once, not twice');
 });

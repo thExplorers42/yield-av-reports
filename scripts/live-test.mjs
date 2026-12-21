@@ -13,7 +13,7 @@ import path from 'node:path';
 import { filmTake } from './film-prep.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const ENV_FILE = process.env.CODEGEIST_ENV || '../../codegeist-context/.env';
+const ENV_FILE = process.env.CODEGEIST_ENV || path.resolve(ROOT, '../../codegeist-context/.env');
 
 function loadEnv(file) {
   const out = {};
@@ -117,6 +117,7 @@ const steps = {
     check('demo fleet loaded', fleet.vehicles > 0 && fleet.events > 0, `${fleet.vehicles} vehicles, ${fleet.events} events, ${fleet._ms} ms`);
     st = await setup('setupStatus');
     check('setup checklist complete', Object.values(st.steps).every(Boolean), JSON.stringify(st.steps));
+    check('desk project marked, so the panel shows only there', st.marked === true, `${st.desk.projectKey} has the yield-desk property: ${st.marked}`);
     state.desk = { projectKey: st.desk.projectKey, requestTypes: st.desk.requestTypes };
     saveState();
   },

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseTimeWindow, findDuration, zonedTime, clock, localDate } from '../src/lib/time.js';
+import { parseTimeWindow, findDuration, zonedTime, clock, localDate, daysUntil } from '../src/lib/time.js';
 
 // 15:02 in San Francisco on Monday 21 December 2026.
 const RECEIVED = '2026-12-21T23:02:00Z';
@@ -64,4 +64,13 @@ test('durations', () => {
   assert.equal(findDuration('blocked us for half an hour').minutes, 30);
   assert.equal(findDuration('waited for a few minutes').minutes, 3);
   assert.equal(findDuration('20 minutes ago'), null);
+});
+
+test('days to a due date count from today in the desk\'s time zone, wherever the viewer is', () => {
+  const now = new Date('2026-12-21T05:50:00Z'); // still 20 December in San Francisco, already 21 December in India
+  assert.equal(daysUntil('2026-12-31', 'America/Los_Angeles', now), 11);
+  assert.equal(daysUntil('2026-12-31', 'Asia/Kolkata', now), 10);
+  assert.equal(daysUntil('2026-12-20', 'America/Los_Angeles', now), 0, 'due today');
+  assert.equal(daysUntil('2026-12-19', 'America/Los_Angeles', now), -1, 'a day late');
+  assert.equal(daysUntil(null), null);
 });

@@ -87,8 +87,9 @@ function FactRow({ f, busy, onCorrect }) {
       </TextAction>
     );
   }
+  // The quote sits right under its fact; facts are spaced apart (Jira adds a top margin to each paragraph).
   return (
-    <Stack space="space.025">
+    <Stack space="space.0">
       <Inline space="space.100" spread="space-between" alignBlock="baseline">
         <Inline space="space.100" alignBlock="baseline" shouldWrap>
           <Text weight="semibold">{f.label}</Text>
@@ -119,7 +120,7 @@ function Reporter({ report, busy, reading, onCorrect, onReadAgain }) {
       <Text size="small" color="color.text.subtle">
         {[report.report.requestType, report.report.organization, `received ${report.receivedText}`].filter(Boolean).join(' · ')}
       </Text>
-      <Stack space="space.150">
+      <Stack space="space.250">
         {facts.map((f) => <FactRow key={f.key} f={f} busy={busy} onCorrect={onCorrect} />)}
         {denied.map((f) => <FactRow key={f.key} f={f} busy={busy} onCorrect={onCorrect} />)}
       </Stack>
@@ -325,11 +326,15 @@ function Reply({ report, busy, onSend }) {
     return (
       <Section title="Reply to reporter">
         <SectionMessage appearance="success" title="Reply sent">
-          <Inline space="space.050" alignBlock="center" shouldWrap>
-            <Text>{`Sent ${report.reply.sent.when} by`}</Text>
-            {report.reply.sent.by ? <User accountId={report.reply.sent.by} /> : <Text>a person</Text>}
-            <Text>as a public reply, so the reporter got it by email.</Text>
-          </Inline>
+          <Stack space="space.100">
+            <Text>{`Sent ${report.reply.sent.when} as a public reply, so the reporter got it by email.`}</Text>
+            {report.reply.sent.by ? (
+              <Inline space="space.075" alignBlock="center">
+                <Text size="small" color="color.text.subtle">By</Text>
+                <User accountId={report.reply.sent.by} />
+              </Inline>
+            ) : null}
+          </Stack>
         </SectionMessage>
       </Section>
     );
@@ -354,8 +359,8 @@ function Reply({ report, busy, onSend }) {
 function History({ items }) {
   if (!items.length) return null;
   return (
-    <Section title="Activity">
-      <Stack space="space.100">
+    <Section title="History">
+      <Stack space="space.200">
         {items.map((h, i) => (
           <Stack key={`h${i}`} space="space.0">
             <Text size="small">{h.text}</Text>
@@ -441,6 +446,14 @@ function App() {
   }
   if (data.state === 'not-desk') {
     return <Text color="color.text.subtle">{`Yield reads reports in the ${data.projectKey} desk. This work item is in another project.`}</Text>;
+  }
+  if (data.state === 'filing') {
+    return data.parentKey ? (
+      <Inline space="space.050" alignBlock="center" shouldWrap>
+        <Text color="color.text.subtle">This is a filing. Its vehicle report is on</Text>
+        <Link href={`/browse/${data.parentKey}`}>{data.parentKey}</Link>
+      </Inline>
+    ) : <Text color="color.text.subtle">This is a filing. Its vehicle report is on the request it came from.</Text>;
   }
   if (data.state === 'reading') {
     return tries.current < 30 ? (

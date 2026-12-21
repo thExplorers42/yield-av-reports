@@ -2,7 +2,7 @@
 // the report panel, the Filings queue page and the setup page, and the Rovo actions / MCP tools.
 import { makeResolver } from '@forge/resolver';
 import { Queue } from '@forge/events';
-import { getProperty } from './backend/jira.js';
+import { getProperty, FILING_PROPERTY } from './backend/jira.js';
 import { getDesk, getProfile, isDeskReport, saveProfile } from './backend/desk.js';
 import {
   analyzeIssue, showPanelByDefault, confirmVehicle, rejectVehicle, unconfirmVehicle, restoreVehicle,
@@ -82,7 +82,12 @@ guarded('getReport', PANEL, async (req) => {
   if (!desk?.projectKey) return { state: 'no-desk' };
   if (issueKey.split('-')[0] !== desk.projectKey) return { state: 'not-desk', projectKey: desk.projectKey };
   const analysis = await getProperty(issueKey);
-  if (!analysis) return { state: 'reading', issueKey };
+  if (!analysis) {
+    // A filing keeps its report on the request it came from; it is never read as a report itself.
+    const filing = await getProperty(issueKey, FILING_PROPERTY);
+    if (filing) return { state: 'filing', parentKey: filing.parent || null };
+    return { state: 'reading', issueKey };
+  }
   return { state: 'ready', ...(await reportView(issueKey, analysis)) };
 });
 
@@ -132,7 +137,14 @@ guarded('sendReply', PANEL, async (req) => {
 });
 
 // Filings queue page
-guarded('listFilings', QUEUE, async (req) => listFilings({ includeDone: Boolean(req.payload?.includeDone), who: 'user' }));
+// JSM lists the Filings page in every service project's queues (queue pages take no display conditions),
+// so in any project but the desk it only points to the desk's own page.
+guarded('listFilings', QUEUE, async (req) => {
+  const desk = await getDesk();
+  const here = req.context?.extension?.project?.key || null;
+  if (desk?.projectKey && here && here !== desk.projectKey) return { projectKey: desk.projectKey, elsewhere: here, filings: [], packages: [] };
+  return listFilings({ includeDone: Boolean(req.payload?.includeDone), who: 'user' });
+});
 guarded('getFiling', QUEUE, async (req) => ({ filing: await getFiling(req.payload?.key, { who: 'user' }) }));
 guarded('saveCells', QUEUE, async (req) => ({ filing: await saveCells(req.payload?.key, req.payload?.values || {}, { accountId: req.context.accountId }) }));
 guarded('markSubmitted', QUEUE, async (req) => markSubmitted(req.payload?.key, req.payload?.reference, { accountId: req.context.accountId, who: 'user' }));

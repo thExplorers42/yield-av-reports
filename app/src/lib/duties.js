@@ -217,7 +217,7 @@ function quoteOf(facts, key) {
 
 function because(facts, key, text) {
   const q = quoteOf(facts, key);
-  return q ? `${text}: "${q}"` : text;
+  return q ? `${text}: “${q}”` : text;
 }
 
 function make(id, status, reasons, due = null, extra = {}) {

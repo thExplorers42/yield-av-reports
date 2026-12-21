@@ -109,7 +109,6 @@ function App() {
   return (
     <Stack space="space.300">
       <Stack space="space.100">
-        <Heading size="large" as="h1">Yield setup</Heading>
         <Text>
           Yield turns outside reports about a driverless fleet into a confirmed vehicle, the regulatory filings the report requires, and an answer for the reporter. This page creates a Jira Service Management desk for those reports and loads a demo fleet.
         </Text>

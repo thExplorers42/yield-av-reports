@@ -208,7 +208,7 @@ export function replayDescription(r) {
     `Category: ${category}`,
     `Operator recorded: ${operator}`,
     `Location: ${r.place}${r.zip ? `, ${r.zip}` : ''}${r.neighborhood ? ` (${r.neighborhood})` : ''}`,
-    `City status: ${r.status || 'unknown'}${r.statusNotes ? `. "${r.statusNotes}"` : ''}`,
+    `City status: ${r.status || 'unknown'}${r.statusNotes ? `. “${r.statusNotes}”` : ''}`,
   ].join('\n');
 }
 

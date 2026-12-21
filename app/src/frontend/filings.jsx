@@ -3,9 +3,11 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
   Box, Stack, Inline, Heading, Text, Lozenge, Button, LoadingButton, SectionMessage, Spinner, Textfield, Label, Link,
-  DynamicTable, EmptyState, FileCard, Toggle, Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, xcss,
+  DynamicTable, EmptyState, FileCard, Toggle, Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, LinkButton, xcss,
+  useProductContext,
 } from '@forge/react';
 import { invoke, showFlag } from '@forge/bridge';
+import { deskFilingsHref } from '../lib/links.js';
 
 const card = xcss({
   padding: 'space.200',
@@ -45,14 +47,6 @@ const FROM_WORDS = {
 
 const yesNoColumn = (c) => c.choices || (/\(Yes\/No\)/.test(c.column) ? ['Yes', 'No'] : null);
 
-function daysLeft(due) {
-  if (!due?.date) return null;
-  const today = new Date();
-  const t = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  const [y, m, d] = due.date.split('-').map(Number);
-  return Math.round((Date.UTC(y, m - 1, d) - t) / 86400000);
-}
-
 // Filings with no regulator template to fill: what the person does instead.
 const NO_TEMPLATE = {
   'nhtsa-5day': "On NHTSA's web form",
@@ -62,7 +56,7 @@ const NO_TEMPLATE = {
 
 function DueCell({ f }) {
   if (!f.due) return <Text color="color.text.subtle">No fixed date</Text>;
-  const left = daysLeft(f.due);
+  const left = f.daysLeft ?? null; // counted on the server, in the desk's time zone
   const urgent = left != null && left <= 7 && !f.done;
   const when = left == null ? '' : left < 0 ? `${-left} days ago` : left === 0 ? 'today' : `in ${left} day${left === 1 ? '' : 's'}`;
   return (
@@ -186,6 +180,7 @@ function SubmitModal({ f, onClose, onDone }) {
 }
 
 function App() {
+  const context = useProductContext();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [includeDone, setIncludeDone] = useState(false);
@@ -225,6 +220,15 @@ function App() {
   }
   if (!data) return <Inline space="space.100" alignBlock="center"><Spinner size="small" /><Text>Loading filings</Text></Inline>;
   if (!data.projectKey) return <EmptyState header="Yield is not set up yet" description="An admin creates the report desk from Apps > Yield setup." />;
+  if (data.elsewhere) {
+    return (
+      <EmptyState
+        header={`Filings are in the ${data.projectKey} desk`}
+        description={`Yield prepares filings from the reports in ${data.projectKey}. ${data.elsewhere} is another service project, so it has none.`}
+        primaryAction={<LinkButton appearance="primary" href={deskFilingsHref(context?.extension?.location, data.elsewhere, data.projectKey)}>{`Open ${data.projectKey} filings`}</LinkButton>}
+      />
+    );
+  }
 
   const rows = data.filings.map((f) => ({
     key: f.key,
@@ -267,7 +271,6 @@ function App() {
   return (
     <Stack space="space.300">
       <Stack space="space.100">
-        <Heading size="large" as="h1">Filings</Heading>
         <Text>Regulatory filings prepared from reports, soonest deadline first. A person checks each row, submits it on the regulator's portal and records the reference here. Yield never files anything itself.</Text>
       </Stack>
 

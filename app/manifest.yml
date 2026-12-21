@@ -56,8 +56,16 @@ modules:
       render: native
       title: Vehicle report
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      # Only on the desk's own reports: setup marks the desk project with this property, and filings
+      # (sub-tasks with a yield.filing record) keep their report on the parent request (D26).
       displayConditions:
-        projectType: service_desk
+        entityPropertyExists:
+          entity: project
+          propertyKey: yield-desk
+        not:
+          entityPropertyExists:
+            entity: issue
+            propertyKey: yield.filing
 
   jiraServiceManagement:queuePage:
     - key: yield-filings
@@ -363,4 +371,6 @@ permissions:
     - manage:servicedesk-customer
     - read:requesttype:jira-service-management
     - write:requesttype:jira-service-management
+    - write:project.property:jira
+    - delete:project.property:jira
     - storage:app
