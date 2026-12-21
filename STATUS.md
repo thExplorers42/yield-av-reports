@@ -12,19 +12,22 @@
   - Austin's log, for testing only.
 - Phase 3, JUDGING-PLAN.md: category Specialized Industries; bonus targets Best MCP and Best Agents.
 - Phase 4, SPEC.md: golden journey, screens, modules, data model, and what is not built.
-- Built so far:
-  - Local SF geocoder (`app/src/lib/geo.js`) with 11 unit tests. Measured against real 311 coordinates: addresses median 14 m, corners median 0 m.
+- Built so far (all with node tests, 63 passing; `cd app && npm test`):
+  - Local SF geocoder (`app/src/lib/geo.js`). Measured against real 311 coordinates: addresses median 14 m, corners median 0 m.
+  - Time windows from the reporter's words (`time.js`), the rules extractor (`extract.js`; every quote is verbatim on all 378 real Austin reports), the vehicle matcher (`match.js`; place, time, kind and duration, with reasons in words).
+  - Duty engine (`duties.js`): NHTSA 5-Day and Monthly, DMV collision, OL 325, immobilization, CPUC stoppage and complaint rows, CPUC copies, the First Responder plan note. Each duty quotes its rule with section and link, and says why not when it does not apply. Federal-holiday business days, CPUC and DMV quarter dates.
+  - Regulator rows (`rows.js`): exact template headers for CPUC Stoppage-Incident (29) and Incidents-Complaints (50), DMV Vehicle Immobilizations (11) and OL 325 (38); each cell says where its value came from or that a person must fill it. Census tract and ZIP from DataSF boundaries (`areas.js`).
+  - Analysis pipeline (`analyze.js`) and reply drafting (`reply.js`); demo fleet and scenarios generated relative to now (`demo.js`); 40 real 311 records for replay (`data/sf311-replay.js`).
   - The skeleton Forge app is registered, deployed and installed on the demo site; `forge lint` is clean.
 
 ## Next
-1. Libraries with tests: time-window parsing, rules extractor (tested on Austin's real text), vehicle matcher, duty engine (NHTSA, DMV, CPUC), CSV rows.
-2. Forge storage for the fleet and its events; synthetic demo fleet generator; 311 replay.
-3. Product trigger to analyse new reports; issue panel; setup admin page; Filings queue page.
-4. Forge LLM extraction with quote checks; Rovo agent, actions and skills; MCP server and SKILL.md.
-5. Deploy, create the AVR desk, then run the golden journey and the variants end to end.
+1. Forge backend: storage for fleet and events; product trigger that analyses new reports (model, with the rules as fallback); confirm, reject, correct; filings as sub-tasks with the CSV attached; reply as a JSM comment.
+2. UI Kit screens: issue panel, Filings queue page, setup admin page.
+3. Rovo agent, actions and skills; MCP server and SKILL.md.
+4. Deploy, create the AVR desk, then run the golden journey and the variants end to end.
 
 ## Blockers
 None yet; see BLOCKERS.md for human-only steps.
 
 ## Buddy watch
-The SQE thread (supplier-quality, account shi) was checked at 23:46 UTC: running.
+The SQE thread (supplier-quality, account shi) was checked at 23:46 UTC and 00:08 UTC: running.

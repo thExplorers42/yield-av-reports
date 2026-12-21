@@ -57,3 +57,16 @@ Each entry: the decision, why, and what would change it. Newest at the bottom.
 - **Decision:** The fictional operator is "Tollwind"; vehicle fleet numbers look like `TW-0412`. VINs and plates are visibly synthetic (`SYNTH...`), never valid real-world VINs.
 - **Why:** A web search found no company using the name. The first choice, "Fogline", is a real venture firm (fogline.vc), so it was dropped.
 - **Would change if:** a company named Tollwind turns up.
+
+## D11. The language model is optional, capped and checked (2026-12-21)
+- **Decision:** Fact extraction calls Forge LLMs (`claude-haiku-5-5`, the cheapest active model) once per new report, with a hard cap of 30 calls per hour per installation. If the call fails, is over the cap, or returns quotes that are not in the text, the rules extractor's facts are used and the panel says "Read by rules". Model and rules facts are merged conservatively: a safety fact either reader sees (crash, hospital, fire station blocked, police notice) is kept and marked "Check" when they disagree.
+- **Why:** Forge LLM usage is billed to the app's developer with no free allowance (docs: "All token usage is billed"; unpaid apps are capped at $1.00 an hour). One extraction is a few thousand tokens on the cheapest model, so the cost is a fraction of a cent, but a judge's site must never be able to run up a bill, and the desk must work if the model is unavailable.
+- **Would change if:** the rules extractor proves good enough on real reports that the model adds nothing; then the model is dropped.
+
+## D12. Demo scenarios are generated relative to "now" (2026-12-21)
+- **Decision:** The golden journey, the crash and the police-notice scenarios are created on demand from the setup page: the synthetic fleet event is placed about 50 minutes before the click, and the sample report's words ("this afternoon around 2:10") are written from that time.
+- **Why:** A judge may run the demo at any hour. Fixed timestamps would make "this afternoon" wrong or in the future, and the matcher (correctly) would find nothing.
+
+## D13. Census tract and ZIP code come from DataSF boundaries (2026-12-21)
+- **Decision:** The CPUC complaint row's mandatory `IncidenceTract` and `IncidenceZip` are filled by point-in-polygon lookups against DataSF's 2020 census tracts (`tmph-tgz9`) and ZIP code areas (`uq3t-6t53`), both PDDL. A ZIP from the reporter's own address (311 records) wins over the polygon.
+- **Why:** Leaving mandatory columns blank defeats the point of preparing the row. Measured against the ZIPs printed in 955 real 311 addresses, the polygon ZIP agrees 89% of the time (849/955), with the misses on boundaries, so the cell says where it came from and to check near a boundary.
