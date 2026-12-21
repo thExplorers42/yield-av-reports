@@ -1,6 +1,6 @@
 # STATUS.md
 
-**Phase:** done, waiting on people (2026-12-21 05:40 UTC). **DONE.md** has the proof and the steps left.
+**Phase:** done, waiting on people (2026-12-21 05:34 UTC). **DONE.md** has the proof and the steps left.
 - Full live run 66/66 on AVR2 (05:22 UTC); fresh install 59/59; 76 unit tests; lint clean; production deployed (2.0.0, D24).
 - Submission kit drafted: README, docs/DEVPOST.md, the film's story brief and timed script (docs/demo/), scripts/film-prep.mjs, an open SKILL.md for outside MCP agents (mcp-skill/), the architecture diagram.
 - Scripting the film found real bugs, all fixed and deployed (see "Found while scripting the film").
@@ -18,8 +18,10 @@
   - `node scripts/live-test.mjs all` runs the live checks through the same resolver handler, action functions and queue consumer the UI and Rovo use.
   - `node scripts/render-ui.mjs capture` then `node scripts/render-ui.mjs` renders every screen state in Node from real resolver output and writes an outline per state to `.dev/ui/`. `--click "<label>"` presses a button first, for modals.
   - `node tools/ui-preview/shoot.mjs <state>:<width>` draws those states with the Atlaskit components UI Kit is built on and screenshots them (tools/ui-preview/README.md).
-  - Last full live run, after the visual pass (golden, trigger, crash, notice, replay, undo, filings, actions on AVR2): 57/57. Since then `film actions`: 16/16 (05:10 UTC).
-  - `node scripts/live-test.mjs film` rehearses the film's take: the stop recorded through record-vehicle-event, the captain's sentence read by the product trigger (9 s), TW-0412 strong, confirmed, three filings, the CPUC stoppage row complete from the fleet's record, the reply draft.
+  - Last full live run (golden, trigger, film, crash, notice, replay, undo, filings, actions on AVR2): **66/66** (05:20 to 05:22 UTC), after every fix above.
+  - `node scripts/proof-logs.mjs [since]` reads `forge logs` and separates action calls made by the test hook from calls made by Rovo or an MCP client (each with its caller surface).
+  - `node tools/ui-preview/look-live.mjs` screenshots the real screens in Jira once the agent browser is signed in; it stops without a picture if the session has no access.
+  - `node scripts/live-test.mjs film` rehearses the film's take: the stop recorded through record-vehicle-event, the captain's sentence read by the product trigger (4 s in the last run), TW-0412 strong, confirmed, three filings, the CPUC stoppage row complete from the fleet's record, the reply draft.
   - Unit tests: 76 (`cd app && npm test`).
   - `forge lint`: no issues.
   - A TypeScript check of the UI Kit props: no errors. It caught `appearance="link"`, which UI Kit's Button does not take.
@@ -103,6 +105,6 @@ None for the build. Human-only steps are in BLOCKERS.md.
 
 ## Buddy watch
 SQE (supplier-quality, account shi):
-- Checked at 23:46, 00:08, 00:45, 03:23, 03:59, 04:40 and 05:13 UTC.
+- Checked at 23:46, 00:08, 00:45, 03:23, 03:59, 04:40, 05:13 and 05:34 UTC.
 - From 00:35 to 04:40 it was stopped by shi's 5-hour limit, logged in COORDINATION.md.
-- At 04:40 and 05:13 it was running on shi (run 8), so there was nothing to do.
+- At 04:40, 05:13 and 05:34 it was running on shi (run 8), so there was nothing to do.
