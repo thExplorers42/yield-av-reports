@@ -162,3 +162,6 @@ Each entry: the decision, why, and what would change it. Newest at the bottom.
 
 ## D33. Yield is now Which Car (2026-12-21)
 - **Decision:** The new name is on every screen, the Rovo agent, the MCP server, the developer console and the documents. The repository, app ID, project keys and internal keys (`yield.analysis`, `yield-desk`, the `yield*` JQL aliases) stay, because changing them would lose data or need a reinstall. Proof files from before the rename keep the old name.
+
+## D34. One theme for every visual (2026-12-21)
+- **Decision:** Diagrams, gallery frames and video cards use the app's own Atlassian tokens and its map's meaning: purple for what was reported, blue for Which Car, green for what a person approved. Values and rules are in `submission/THEME.md`; `scripts/render-visuals.mjs` applies them.

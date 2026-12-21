@@ -1,3 +1,4 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Atlassian Sans, Segoe UI, Helvetica Neue, Arial','fontSize':'16px','background':'#FFFFFF','primaryColor':'#E9F2FE','primaryBorderColor':'#1868DB','primaryTextColor':'#292A2E','lineColor':'#7D818A','textColor':'#292A2E','titleColor':'#292A2E','clusterBkg':'#F8F8F8','clusterBorder':'#DDDEE1','edgeLabelBackground':'#FFFFFF'},'flowchart':{'wrappingWidth':320}}}%%
 flowchart LR
   reporter(["Reporter<br/>fire, police, city, public"])
   fleet(["Fleet's own systems<br/>any MCP client"])
@@ -23,5 +24,11 @@ flowchart LR
   panel --> filings
   panel -->|reply by email| inbox
   filings -->|a person files them| regulator
-  classDef person fill:#e9f2ff,stroke:#0c66e4,color:#172b4d
-  class reporter,fleet,analyst,regulator,inbox person
+  classDef reported fill:#F8EEFE,stroke:#AF59E1,color:#292A2E
+  classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+  classDef person fill:#EFFFD6,stroke:#5B7F24,color:#292A2E
+  classDef outside fill:#FFFFFF,stroke:#7D818A,color:#292A2E
+  class reporter,request,inbox reported
+  class trigger,llm,rules,mcp,store,agent,panel,filings app
+  class analyst person
+  class fleet,regulator outside

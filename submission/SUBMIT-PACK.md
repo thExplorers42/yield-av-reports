@@ -220,13 +220,13 @@ All screenshots are real: production Which Car (3.7.0 and 3.8.0 for galleries 1 
 |---|---|---|---|
 | [v2/thumb-devpost.png](devpost/v2/thumb-devpost.png) | 1500×1000, 68 KB | "Which Car. No plate? Find the robotaxi." with a drawn car | Which Car: No plate? Find the robotaxi. |
 | [v2/thumb-youtube.png](devpost/v2/thumb-youtube.png) | 1280×720, 56 KB | The same design for YouTube | (YouTube, later) |
-| [gallery-1-one-sentence.png](devpost/gallery-1-one-sentence.png) | 1400×1275, 246 KB | A captain's sentence and the panel naming TW-0412 | One sentence in. No plate, no fleet number. |
-| [gallery-2-match-evidence.png](devpost/gallery-2-match-evidence.png) | 1400×1430, 263 KB | The map and timeline that single out TW-0412 | The match explains itself. |
-| [gallery-3-asks-first.png](devpost/gallery-3-asks-first.png) | 1400×1526, 235 KB | The three confirmation dialogs from one report | Nothing happens until a person says so. |
-| [gallery-4-filings.png](devpost/gallery-4-filings.png) | 1400×1070, 200 KB | The filings page: figures, deadlines and open filings | Every deadline, in one place. |
-| [gallery-5-rovo-agent.png](devpost/gallery-5-rovo-agent.png) | 1400×789, 256 KB | Rovo in AVR-42: answer, review card, confirmation | Ask the desk's agent. It asks before it writes. |
-| [diagram-user-flow.png](devpost/diagram-user-flow.png) | 1400×518, 56 KB | The user journey (from `submission/diagrams/user-journey.mmd`) | The journey: people in blue, Which Car in grey. |
-| [diagram-architecture.png](devpost/diagram-architecture.png) | 1400×1816, 154 KB | The README's architecture diagram, laid out top to bottom so it reads at Devpost's width | How it works: everything inside the Atlassian site. |
+| [gallery-1-one-sentence.png](devpost/gallery-1-one-sentence.png) | 1400×1277, 241 KB | A captain's sentence and the panel naming TW-0412 | One sentence in. No plate, no fleet number. |
+| [gallery-2-match-evidence.png](devpost/gallery-2-match-evidence.png) | 1400×1432, 260 KB | The map and timeline that single out TW-0412 | The match explains itself. |
+| [gallery-3-asks-first.png](devpost/gallery-3-asks-first.png) | 1400×1481, 242 KB | The three confirmation dialogs from one report | Nothing happens until a person says so. |
+| [gallery-4-filings.png](devpost/gallery-4-filings.png) | 1400×1072, 194 KB | The filings page: figures, deadlines and open filings | Every deadline, in one place. |
+| [gallery-5-rovo-agent.png](devpost/gallery-5-rovo-agent.png) | 1400×790, 249 KB | Rovo in AVR-42: answer, review card, confirmation | Ask the desk's agent. It asks before it writes. |
+| [diagram-user-flow.png](devpost/diagram-user-flow.png) | 1400×428, 44 KB | The user journey (from `submission/diagrams/user-journey.mmd`) | The journey: the report in purple, Which Car in blue, a person's approval in green. |
+| [diagram-architecture.png](devpost/diagram-architecture.png) | 1400×1808, 150 KB | The README's architecture diagram, laid out top to bottom so it reads at Devpost's width | How it works: everything inside the Atlassian site. |
 
 Suggested gallery order: thumbnail, gallery 1 to 5, then the two diagrams.
 

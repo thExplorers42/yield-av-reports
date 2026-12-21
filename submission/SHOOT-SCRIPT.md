@@ -14,22 +14,22 @@ Record it top to bottom. **Say** is the voice-over, word for word. **Do** is wha
 | 1 | 0:00–0:10 | A car across the doors | Prop 1: the post, on a phone | "There's a car across the fire station's doors." |
 | 2 | 0:10–0:24 | "What was the plate?" | Prop 2: the inbox | "The captain reports it." |
 | 3 | 0:24–0:36 | My spreadsheet | Prop 3: the tracker | "Now it's my problem." |
-| 4 | 0:36–0:45 | The city's answer | Real 311 data | "Residents tell the city, too." |
-| 5 | 0:45–0:58 | One sentence is enough | The request in Jira | "But the captain did tell us something." |
+| 4 | 0:36–0:47 | The city's answer, then the title card | Real 311 data, `cards/title.png` | "Residents tell the city, too." |
+| 5 | 0:47–0:58 | One sentence is enough | The request in Jira | "But the captain did tell us something." |
 | 6 | 0:58–1:20 | The reveal | The map and timeline | "One car was there." |
 | 7 | 1:20–1:42 | Rovo asks first | Rovo chat | "I ask our Rovo agent how sure it is." |
 | 8 | 1:42–2:02 | What the law wants | Filings tab, then the filings page | "Now it can work out what we owe." |
 | 9 | 2:02–2:18 | Another assistant asks | Claude Code, over MCP | "Legal doesn't live in Jira." |
 | 10 | 2:18–2:36 | A real answer | Reply tab, then the email | "And the captain?" |
-| 11 | 2:36–2:50 | Close | Email, architecture, name card | "They didn't know which car it was." |
+| 11 | 2:36–2:50 | Close | Email, architecture, end card | "They didn't know which car it was." |
 
-Running long? Cut shot 4 first, then the *Show the rule* click in shot 8. Never cut 6, 7 or 10.
+Running long? Cut shot 4's data first (keep the title card), then the *Show the rule* click in shot 8. Never cut 6, 7 or 10.
 
 ---
 
-## Part 1. The pain today (45 s)
+## Part 1. The pain today (47 s)
 
-Put a small caption in the lower left on shots 1 to 3: **Re-enactment**.
+Put a small caption in the lower left on shots 1 to 3: **Re-enactment**. All captions and on-screen quotes: text `#292A2E` on a white box with an 8 px corner and a 1 px `#DDDEE1` border, in Atlassian Sans or the system font ([THEME.md](THEME.md)).
 
 The props are staged. What they show is real:
 - Operators ask first responders for the vehicle's "numerical identifier" and "license plate" (Waymo's guide), or "The VIN or license plate" (Tesla's plan).
@@ -75,18 +75,18 @@ All three props take the time from the address. Use the time in your raised repo
 **Prop 3:** [shoot-props/tracker.html](shoot-props/tracker.html), full screen. It looks like *AV complaints FINAL v3 (use this one).xlsx*. The top two rows are the same incident with different vehicles (*TW-0388 ???* and *TW-0107 or 0233*). Other cells say *due when??*, *MISSED?* and *Dan knows*.
 **Film:** screen recording. Move from *TW-0388 ???* down to *TW-0107 or 0233*, then across to *due when??*. All the guesses are wrong; that pays off in shot 6.
 
-### Shot 4 · The city's answer (0:36–0:45) · real data, no "Re-enactment" caption
+### Shot 4 · The city's answer (0:36–0:47) · real data, no "Re-enactment" caption
 **Say:** "Residents tell the city, too. Eleven hundred complaints closed. Every one with the same two words." Let the viewer read them.
 
 **Do:** data.sfgov.org → *311 Cases* → filter *Service Name* to **Autonomous Vehicle Complaints**. Show only the *Status Notes* column, and hide every address and company column. Scroll down the column of **Comment Noted**.
 **Caption:** *1,163 closed complaints. San Francisco 311, April 2025 to December 2026.*
-Cut to black for half a second.
+Then the **title card**, [cards/title.png](cards/title.png), full screen for 2 s with no voice. It is the app's own map with no vehicle found yet.
 
 ---
 
 ## Part 2. The golden journey (production)
 
-### Shot 5 · One sentence is enough (0:45–0:58)
+### Shot 5 · One sentence is enough (0:47–0:58)
 **Say:** "But the captain did tell us something. Where. When. How long. This is Which Car, in Jira. One sentence is enough."
 
 **Before rolling:** raise the report (prep step 4) and wait until it has been read.
@@ -150,7 +150,7 @@ Cut to black for half a second.
 **Do:**
 1. Hold the email, 5 s.
 2. [diagrams/architecture.png](diagrams/architecture.png), full screen, 5 s, no voice.
-3. Name card, 4 s: **Which Car** · for Jira Service Management · built on Atlassian Forge · github.com/thexplorers42/yield-av-reports
+3. **End card**, 4 s: [cards/end.png](cards/end.png). The same map, now with the vehicle found, plus the app name and the repo address.
 
 ---
 

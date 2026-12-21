@@ -3,6 +3,7 @@
 This guide covers Which Car from install to the last filing, in the order a real desk meets each screen. The app was called Yield until 21 December. The steps below were run on the **production install (3.4.0, then 3.7.0 and 3.8.0 after the UI upgrade)** on the shared Codegeist demo site on 21 December 2026, at 11:24–11:46 and 16:06–16:55 UTC. The few steps that were not checked on production are marked **Not checked on production**. Times shown by Which Car are Pacific (the operator's time zone). The screenshots are real crops from that install. Tollwind is a fictional operator and its fleet is synthetic; the app does not label them on screen, and [DATA.md](DATA.md) says exactly which records are real.
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Atlassian Sans, Segoe UI, Helvetica Neue, Arial','fontSize':'16px','background':'#FFFFFF','primaryColor':'#E9F2FE','primaryBorderColor':'#1868DB','primaryTextColor':'#292A2E','lineColor':'#7D818A','textColor':'#292A2E','titleColor':'#292A2E','clusterBkg':'#F8F8F8','clusterBorder':'#DDDEE1','edgeLabelBackground':'#FFFFFF'},'flowchart':{'wrappingWidth':320}}}%%
 flowchart TB
   subgraph row1[" "]
     direction LR
@@ -13,15 +14,17 @@ flowchart TB
     E["Which Car works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>the captain gets it by email"] --> H["Analyst: Record submission<br/>once the regulator has it"]
   end
   row1 --> row2
-  classDef person fill:#e9f2ff,stroke:#0c66e4,color:#172b4d
-  classDef app fill:#f1f2f4,stroke:#8590a2,color:#172b4d
-  class A,D,F,G,H person
-  class B,C,E app
   style row1 fill:none,stroke:none
   style row2 fill:none,stroke:none
+  classDef reported fill:#F8EEFE,stroke:#AF59E1,color:#292A2E
+  classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+  classDef person fill:#EFFFD6,stroke:#5B7F24,color:#292A2E
+  class A reported
+  class B,C,E app
+  class D,F,G,H person
 ```
 
-Blue boxes are people; grey boxes are what Which Car does on its own.
+Purple is what the reporter sent, blue is what Which Car does on its own, and green is a step a person approves.
 
 ## 1. Who uses it, and what for
 

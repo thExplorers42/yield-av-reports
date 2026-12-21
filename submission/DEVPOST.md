@@ -47,6 +47,7 @@ Here is the odd part: **the reporter doesn't know which car it was, but the car 
 Which Car is a Forge app for Jira Service Management.
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Atlassian Sans, Segoe UI, Helvetica Neue, Arial','fontSize':'16px','background':'#FFFFFF','primaryColor':'#E9F2FE','primaryBorderColor':'#1868DB','primaryTextColor':'#292A2E','lineColor':'#7D818A','textColor':'#292A2E','titleColor':'#292A2E','clusterBkg':'#F8F8F8','clusterBorder':'#DDDEE1','edgeLabelBackground':'#FFFFFF'},'flowchart':{'wrappingWidth':320}}}%%
 flowchart TB
   subgraph row1[" "]
     direction LR
@@ -57,15 +58,17 @@ flowchart TB
     E["Which Car works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>the captain gets it by email"] --> H["Analyst: Record submission<br/>once the regulator has it"]
   end
   row1 --> row2
-  classDef person fill:#e9f2ff,stroke:#0c66e4,color:#172b4d
-  classDef app fill:#f1f2f4,stroke:#8590a2,color:#172b4d
-  class A,D,F,G,H person
-  class B,C,E app
   style row1 fill:none,stroke:none
   style row2 fill:none,stroke:none
+  classDef reported fill:#F8EEFE,stroke:#AF59E1,color:#292A2E
+  classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+  classDef person fill:#EFFFD6,stroke:#5B7F24,color:#292A2E
+  class A reported
+  class B,C,E app
+  class D,F,G,H person
 ```
 
-*Image for Devpost: `diagrams/user-journey.png`. Blue boxes are people; grey boxes are what Which Car does on its own.*
+*Image for Devpost: `diagrams/user-journey.png`. Purple is what the reporter sent, blue is what Which Car does on its own, and green is a step a person approves.*
 
 1. **The reporter writes one sentence.** A fire captain, a police officer, city staff or a resident uses the help center or email. The request type says it outright: "You do not need the plate or the vehicle number."
 2. **Which Car reads it in seconds.** A product trigger queues the new request; Forge LLM pulls out the facts (place, time, how long, what was blocked, which unit), each with the reporter's exact words, and code checks every quote against the text. A rules reader fills gaps, or takes over if the model is unavailable. A local geocoder places "Station 7", "19th and Shotwell" or "682 Broadway".
@@ -81,6 +84,7 @@ Everything consequential (confirming a vehicle, creating filings, sending a repl
 ### How we built it
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Atlassian Sans, Segoe UI, Helvetica Neue, Arial','fontSize':'16px','background':'#FFFFFF','primaryColor':'#E9F2FE','primaryBorderColor':'#1868DB','primaryTextColor':'#292A2E','lineColor':'#7D818A','textColor':'#292A2E','titleColor':'#292A2E','clusterBkg':'#F8F8F8','clusterBorder':'#DDDEE1','edgeLabelBackground':'#FFFFFF'},'flowchart':{'wrappingWidth':320}}}%%
 flowchart LR
   reporter(["Reporter<br/>fire, police, city, public"])
   fleet(["Fleet's own systems<br/>any MCP client"])
@@ -106,8 +110,14 @@ flowchart LR
   panel --> filings
   panel -->|reply by email| inbox
   filings -->|a person files them| regulator
-  classDef person fill:#e9f2ff,stroke:#0c66e4,color:#172b4d
-  class reporter,fleet,analyst,regulator,inbox person
+  classDef reported fill:#F8EEFE,stroke:#AF59E1,color:#292A2E
+  classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+  classDef person fill:#EFFFD6,stroke:#5B7F24,color:#292A2E
+  classDef outside fill:#FFFFFF,stroke:#7D818A,color:#292A2E
+  class reporter,request,inbox reported
+  class trigger,llm,rules,mcp,store,agent,panel,filings app
+  class analyst person
+  class fleet,regulator outside
 ```
 
 *Image for Devpost: `diagrams/architecture.png`. Data comes from the reporter's words, the fleet's own records and the regulators' rules; a person approves at the panel and on the Filings page.*

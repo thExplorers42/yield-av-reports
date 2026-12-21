@@ -3,6 +3,7 @@
 **A Forge app for Jira Service Management.** A fire captain writes one sentence: "One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this afternoon around 2:10, and Engine 7 couldn't get out on a call." Which Car reads it, finds the vehicle in the operator's own data, works out which regulators must hear about it and by when, prepares those filings with the regulators' own column headers, and drafts a reply the captain will actually get. A person confirms each consequential step.
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Atlassian Sans, Segoe UI, Helvetica Neue, Arial','fontSize':'16px','background':'#FFFFFF','primaryColor':'#E9F2FE','primaryBorderColor':'#1868DB','primaryTextColor':'#292A2E','lineColor':'#7D818A','textColor':'#292A2E','titleColor':'#292A2E','clusterBkg':'#F8F8F8','clusterBorder':'#DDDEE1','edgeLabelBackground':'#FFFFFF'},'flowchart':{'wrappingWidth':320}}}%%
 flowchart TB
   subgraph row1[" "]
     direction LR
@@ -13,15 +14,17 @@ flowchart TB
     E["Which Car works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>the captain gets it by email"] --> H["Analyst: Record submission<br/>once the regulator has it"]
   end
   row1 --> row2
-  classDef person fill:#e9f2ff,stroke:#0c66e4,color:#172b4d
-  classDef app fill:#f1f2f4,stroke:#8590a2,color:#172b4d
-  class A,D,F,G,H person
-  class B,C,E app
   style row1 fill:none,stroke:none
   style row2 fill:none,stroke:none
+  classDef reported fill:#F8EEFE,stroke:#AF59E1,color:#292A2E
+  classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+  classDef person fill:#EFFFD6,stroke:#5B7F24,color:#292A2E
+  class A reported
+  class B,C,E app
+  class D,F,G,H person
 ```
 
-Blue boxes are people; grey boxes are what Which Car does on its own. Which Car sends nothing to the reporter or a regulator until a person says so.
+Purple is what the reporter sent, blue is what Which Car does on its own, and green is a step a person approves. Which Car sends nothing to the reporter or a regulator until a person says so.
 
 - **Category:** Apps for Specialized Industries.
 - **Bonus prizes:** Best app with Atlassian MCP (`rovo:mcp`, five tools on the main path, plus an open `SKILL.md` for outside agents) and Best Agents (a Rovo agent with reusable actions and two skills).
@@ -109,6 +112,7 @@ Recording a vehicle event needs an account that administers the desk project, or
 ## How it works
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Atlassian Sans, Segoe UI, Helvetica Neue, Arial','fontSize':'16px','background':'#FFFFFF','primaryColor':'#E9F2FE','primaryBorderColor':'#1868DB','primaryTextColor':'#292A2E','lineColor':'#7D818A','textColor':'#292A2E','titleColor':'#292A2E','clusterBkg':'#F8F8F8','clusterBorder':'#DDDEE1','edgeLabelBackground':'#FFFFFF'},'flowchart':{'wrappingWidth':320}}}%%
 flowchart LR
   reporter(["Reporter<br/>fire, police, city, public"])
   fleet(["Fleet's own systems<br/>any MCP client"])
@@ -134,8 +138,14 @@ flowchart LR
   panel --> filings
   panel -->|reply by email| inbox
   filings -->|a person files them| regulator
-  classDef person fill:#e9f2ff,stroke:#0c66e4,color:#172b4d
-  class reporter,fleet,analyst,regulator,inbox person
+  classDef reported fill:#F8EEFE,stroke:#AF59E1,color:#292A2E
+  classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E
+  classDef person fill:#EFFFD6,stroke:#5B7F24,color:#292A2E
+  classDef outside fill:#FFFFFF,stroke:#7D818A,color:#292A2E
+  class reporter,request,inbox reported
+  class trigger,llm,rules,mcp,store,agent,panel,filings app
+  class analyst person
+  class fleet,regulator outside
 ```
 
 Data comes in from three places: the reporter's words (a JSM request), the fleet's own records (Forge storage, written through the MCP tool `record-vehicle-event` or loaded by the setup page) and the regulators' rules (code with tests). A person approves at two places: the Which Car panel (Confirm vehicle, Create filings, Send reply) and the Filings page (Record submission). The Rovo agent and the MCP tools call the same actions as the panel.
