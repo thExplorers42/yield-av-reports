@@ -5,7 +5,7 @@ allowed-tools: get-report-analysis list-due-filings
 ---
 # Prepare a regulator filing
 
-Yield prepares filings; a person submits them on the regulator's portal and records the reference. Each filing is a sub-task of the report with its due date, the rule quoted and, where the regulator has a template, the prepared row attached as CSV.
+Which Car prepares filings; a person submits them on the regulator's portal and records the reference. Each filing is a sub-task of the report with its due date, the rule quoted and, where the regulator has a template, the prepared row attached as CSV.
 
 ## For one report
 

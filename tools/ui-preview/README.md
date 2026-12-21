@@ -1,6 +1,6 @@
 # UI preview
 
-Draws Yield's three screens (the report panel, the Filings page, Yield setup) with the Atlaskit components that UI Kit is built on, then screenshots them at real widths. It is for checking spacing, long text, empty and error states and narrow widths when a browser signed in to the site is not available.
+Draws Which Car's three screens (the report panel, the Filings page, Which Car setup) with the Atlaskit components that UI Kit is built on, then screenshots them at real widths. It is for checking spacing, long text, empty and error states and narrow widths when a browser signed in to the site is not available.
 
 How it works:
 
@@ -19,11 +19,11 @@ Setup: `cd tools/ui-preview && npm install`. It needs Google Chrome installed; p
 
 ## The real thing: `look-live.mjs`
 
-Once the agent browser is signed in to the demo site (BLOCKERS.md, step 1), one command looks at Yield in Jira itself:
+Once the agent browser is signed in to the demo site (BLOCKERS.md, step 1), one command looks at Which Car in Jira itself:
 
 ```sh
 node tools/ui-preview/look-live.mjs           # every view
 node tools/ui-preview/look-live.mjs filings   # only the views whose name contains "filings"
 ```
 
-It opens the report panel (confirmed and needs-confirmation; 1440 and 1024 px; the confirm dialog open), the Filings page (1440 and 1024 px; Review row open), Yield setup, and the help-centre view of a request. It saves `shots/live-<view>.png` and the text of Yield's frames as `shots/live-<view>.txt`. It opens dialogs but never confirms them, so no data changes. The site host and every email address are removed from everything it prints or writes, and if the session has no access to the site it stops before taking any screenshot. `YIELD_DESK_KEY`, `YIELD_LOOK_CONFIRMED`, `YIELD_LOOK_CANDIDATE`, `YIELD_ENV_ID` and `YIELD_BROWSER_PROFILE` change what it opens.
+It opens the report panel (confirmed and needs-confirmation; 1440 and 1024 px; the confirm dialog open), the Filings page (1440 and 1024 px; Review row open), Which Car setup, and the help-centre view of a request. It saves `shots/live-<view>.png` and the text of Which Car's frames as `shots/live-<view>.txt`. It opens dialogs but never confirms them, so no data changes. The site host and every email address are removed from everything it prints or writes, and if the session has no access to the site it stops before taking any screenshot. `YIELD_DESK_KEY`, `YIELD_LOOK_CONFIRMED`, `YIELD_LOOK_CANDIDATE`, `YIELD_ENV_ID` and `YIELD_BROWSER_PROFILE` change what it opens.

@@ -1,16 +1,16 @@
-# Yield: outside reports about driverless vehicles, answered
+# Which Car: outside reports about driverless vehicles, answered
 
-**A Forge app for Jira Service Management.** A fire captain writes one sentence: "One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this afternoon around 2:10, and Engine 7 couldn't get out on a call." Yield reads it, finds the vehicle in the operator's own data, works out which regulators must hear about it and by when, prepares those filings with the regulators' own column headers, and drafts a reply the captain will actually get. A person confirms each consequential step.
+**A Forge app for Jira Service Management.** A fire captain writes one sentence: "One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this afternoon around 2:10, and Engine 7 couldn't get out on a call." Which Car reads it, finds the vehicle in the operator's own data, works out which regulators must hear about it and by when, prepares those filings with the regulators' own column headers, and drafts a reply the captain will actually get. A person confirms each consequential step.
 
 ```mermaid
 flowchart TB
   subgraph row1[" "]
     direction LR
-    A["Fire captain writes one sentence<br/>on the help center or by email"] --> B["Yield reads the facts,<br/>each with the captain's words"] --> C["Yield finds the vehicle<br/>in the fleet's own records"] --> D["Analyst: Confirm vehicle"]
+    A["Fire captain writes one sentence<br/>on the help center or by email"] --> B["Which Car reads the facts,<br/>each with the captain's words"] --> C["Which Car finds the vehicle<br/>in the fleet's own records"] --> D["Analyst: Confirm vehicle"]
   end
   subgraph row2[" "]
     direction LR
-    E["Yield works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>the captain gets it by email"] --> H["Analyst: Record submission<br/>once the regulator has it"]
+    E["Which Car works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>the captain gets it by email"] --> H["Analyst: Record submission<br/>once the regulator has it"]
   end
   row1 --> row2
   classDef person fill:#e9f2ff,stroke:#0c66e4,color:#172b4d
@@ -21,7 +21,7 @@ flowchart TB
   style row2 fill:none,stroke:none
 ```
 
-Blue boxes are people; grey boxes are what Yield does on its own. Yield sends nothing to the reporter or a regulator until a person says so.
+Blue boxes are people; grey boxes are what Which Car does on its own. Which Car sends nothing to the reporter or a regulator until a person says so.
 
 - **Category:** Apps for Specialized Industries.
 - **Bonus prizes:** Best app with Atlassian MCP (`rovo:mcp`, five tools on the main path, plus an open `SKILL.md` for outside agents) and Best Agents (a Rovo agent with reusable actions and two skills).
@@ -43,21 +43,21 @@ Outside reports about driverless vehicles go nowhere today.
 | Step | Who | What happens |
 |---|---|---|
 | Report | Fire, police, city staff, residents (JSM customers) | One sentence through the portal or by email. No plate, no fleet number. A City 311 record can be relayed as is. |
-| Read | Yield, automatically | Forge LLM extracts the facts, each with the reporter's exact words; code checks every quote against the text and a rules reader fills gaps or takes over if the model is unavailable. A local geocoder places the corner, address or fire station. |
-| Match | Yield, then a person | The vehicle events near that place and time are ranked, with reasons in words ("Stopped 18 m from Fire Station 7, 2300 Folsom St"; "It lasted 9 minutes; the report says “for about 8 minutes”"). A person confirms the vehicle or rules it out; both can be undone. |
-| Duties | Yield (deterministic rules), then a person | Each duty shows its rule text, its deadline and why it applies; duties that do not apply say why not. The model never decides a duty. |
-| Filings | A person, prepared by Yield | Each filing becomes a sub-task with its due date and a CSV in the regulator's template: exact headers, exact file name, every cell marked with where its value came from, and the cells only a person can answer left open. The Filings page builds the quarterly files and records the regulator's reference when a person submits. Yield never files anything itself. |
-| Reply | A person, drafted by Yield | A reply in plain words that says what was found and what happens next, with the basis for each sentence. A person edits and sends it as a JSM reply. |
+| Read | Which Car, automatically | Forge LLM extracts the facts, each with the reporter's exact words; code checks every quote against the text and a rules reader fills gaps or takes over if the model is unavailable. A local geocoder places the corner, address or fire station. |
+| Match | Which Car, then a person | The vehicle events near that place and time are ranked, with reasons in words ("Stopped 18 m from Fire Station 7, 2300 Folsom St"; "It lasted 9 minutes; the report says “for about 8 minutes”"). A person confirms the vehicle or rules it out; both can be undone. |
+| Duties | Which Car (deterministic rules), then a person | Each duty shows its rule text, its deadline and why it applies; duties that do not apply say why not. The model never decides a duty. |
+| Filings | A person, prepared by Which Car | Each filing becomes a sub-task with its due date and a CSV in the regulator's template: exact headers, exact file name, every cell marked with where its value came from, and the cells only a person can answer left open. The Filings page builds the quarterly files and records the regulator's reference when a person submits. Which Car never files anything itself. |
+| Reply | A person, drafted by Which Car | A reply in plain words that says what was found and what happens next, with the basis for each sentence. A person edits and sends it as a JSM reply. |
 
-The same matching runs the other way: when the fleet's systems record a new vehicle event (MCP tool `record-vehicle-event`), Yield re-checks the open reports it may explain.
+The same matching runs the other way: when the fleet's systems record a new vehicle event (MCP tool `record-vehicle-event`), Which Car re-checks the open reports it may explain.
 
 ## Try it (judges)
 
-Needs a Jira Cloud site with Jira Service Management. The Rovo agent needs Rovo on the site. If Forge LLM is not available on the site, Yield reads reports with its rules and says so on each report.
+Needs a Jira Cloud site with Jira Service Management. The Rovo agent needs Rovo on the site. If Forge LLM is not available on the site, Which Car reads reports with its rules and says so on each report.
 
 ### 1. Install
 
-**From the install link** ([Install Yield (production)](https://developer.atlassian.com/console/install/5fea41b1-4b21-4461-aa39-59edcbe3d0b1?signature=AYABeOBN9KelvCGZNVjJqJ%2FR4iQAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBA6hTAYU5coIP0SeZtBdmtgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9by7QFoYYCUwFL2AIBEIA78AmzTKrT6SIrPOFASwI3YGIl2HRF7tHUb%2BpoVWLOJXDAhw%2FjSpaiBn%2F5TttzNbo%2BknyKm1EH6D%2BJYnAAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF%2FzNh4l902j9EvVU%2FHSt%2BtAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjgB3HJ5iwC4g9IO6AgEQgDv9YC7VnQpjzj9z9EojMxVWbIRGG0rcw1w4rLbikICsmYIxz56CkLuQkNQeETFC1eHMEcVPK3me8wP9ZwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZwyCrO%2FnTRVesS9GOKne20AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzY7qn%2FlzDIwuC%2FGH8CARCAO66LhDYNcbbBLkTr6XrRjI47t4zfrhYC9J6pNswoG4a7iOi7rGTawU9T%2BkoXZacst2j2xBguymil%2FLjVAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFnccKj5JR9uzLHnoynW99H%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI7xKaVxm%2FBJECmMwTMcxaF4Vp1LQ9rvBWFE1e7e7%2FdYemz5Q8SiZWOqMhJ%2FO2i5rURDILmLo83f39ayuFsGDHByb4%3D&product=jira)), or **from source**:
+**From the install link** ([Install Which Car (production)](https://developer.atlassian.com/console/install/5fea41b1-4b21-4461-aa39-59edcbe3d0b1?signature=AYABeOBN9KelvCGZNVjJqJ%2FR4iQAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBA6hTAYU5coIP0SeZtBdmtgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9by7QFoYYCUwFL2AIBEIA78AmzTKrT6SIrPOFASwI3YGIl2HRF7tHUb%2BpoVWLOJXDAhw%2FjSpaiBn%2F5TttzNbo%2BknyKm1EH6D%2BJYnAAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF%2FzNh4l902j9EvVU%2FHSt%2BtAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjgB3HJ5iwC4g9IO6AgEQgDv9YC7VnQpjzj9z9EojMxVWbIRGG0rcw1w4rLbikICsmYIxz56CkLuQkNQeETFC1eHMEcVPK3me8wP9ZwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZwyCrO%2FnTRVesS9GOKne20AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzY7qn%2FlzDIwuC%2FGH8CARCAO66LhDYNcbbBLkTr6XrRjI47t4zfrhYC9J6pNswoG4a7iOi7rGTawU9T%2BkoXZacst2j2xBguymil%2FLjVAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFnccKj5JR9uzLHnoynW99H%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI7xKaVxm%2FBJECmMwTMcxaF4Vp1LQ9rvBWFE1e7e7%2FdYemz5Q8SiZWOqMhJ%2FO2i5rURDILmLo83f39ayuFsGDHByb4%3D&product=jira)), or **from source**:
 
 ```sh
 git clone https://github.com/thexplorers42/yield-av-reports && cd yield-av-reports/app
@@ -69,16 +69,16 @@ forge install -e production --product jira --site <your-site>.atlassian.net
 
 ### 2. Set up (about one minute)
 
-In Jira, open **Settings (gear) > Apps > Yield setup**:
-1. **Create the desk.** Pick a project key (for example `AVR`). Yield creates a JSM service project with four single-field request types (three for reports, one for City 311 records) and three customer organizations (fire department, police, City 311).
-2. **Load the demo fleet.** 24 synthetic vehicles of a fictional operator, Tollwind, and a day of their events. Everything synthetic is labelled "Synthetic data" wherever it appears.
-3. **Raise a sample report.** "A vehicle blocked a fire station" is the main journey. "A crash with a cyclist" and "A police notice (OL 325)" show the other rules. Step 4 replays real City 311 complaints.
+In Jira, open **Settings (gear) > Apps > Which Car setup**:
+1. **Create the desk.** Pick a project key (for example `AVR`). Which Car creates a JSM service project with four single-field request types (three for reports, one for City 311 records) and three customer organizations (fire department, police, City 311).
+2. **Load the fleet** (Fleet tab). 24 synthetic vehicles of a fictional operator, Tollwind, and a day of their events.
+3. **Raise a report** (Raise a report tab). "Blocked fire station" is the main journey. "Crash with a cyclist" and "Police notice (OL 325)" show the other rules. The City 311 tab raises real City 311 complaints.
 
-Optional: in Project settings > Request types, add the four Yield request types to a portal group to show them on the help center (no API can do this). Requests by email or from agents work without it.
+Optional: in Project settings > Request types, add the four Which Car request types to a portal group to show them on the help center (no API can do this). Requests by email or from agents work without it.
 
 ### 3. The main journey (about three minutes)
 
-1. Open the request the sample created. The **Yield** panel reads it within about 20 seconds (17 s on the production walk): the facts with the captain's words, **TW-0412** as a strong match with the evidence, and what the report requires.
+1. Open the request the sample created. The **Which Car** panel reads it within about 20 seconds (17 s on the production walk): the facts with the captain's words, **TW-0412** as a strong match with the evidence, and what the report requires.
 2. **Confirm vehicle.** The duties update from the vehicle's record: a DMV immobilization row, a CPUC stoppage row and a CPUC complaint row.
 3. **Create filings.** One sub-task per required filing (three for this sample), each with its due date and its CSV attached.
 4. Edit the drafted reply if you like, then **Send reply**. The reporter gets it as a normal JSM reply.
@@ -87,14 +87,14 @@ Optional: in Project settings > Request types, add the four Yield request types 
 
 ### 4. The Rovo agent
 
-Open Rovo chat and choose **Vehicle report desk**, or open it from a report. Try: "Which vehicle was this, and how sure is the match?", "What does this report require, and by when?", "Draft a reply to the reporter", "What filings are due in the next 14 days?". The agent asks before confirming a vehicle.
+Open Rovo chat and choose **Which Car**, or open it from a report. Try: "Which vehicle was this, and how sure is the match?", "What does this report require, and by when?", "Draft a reply to the reporter", "What filings are due in the next 14 days?". The agent asks before confirming a vehicle.
 
 Tried on the production install, from inside a report that had a strong but unconfirmed match: "Which vehicle was this report about, and how sure is the match?" got the vehicle and its evidence in 12 s. "Yes, that is the one. Please confirm TW-0277" made Rovo show its own review card for the write. Once that was pressed, the agent recorded the confirmation, said it can be undone in the panel, and listed the filings now required. Both calls are in the app's `forge logs` as `rovo-in-jira` ([submission/proof/rovo-in-report.txt](submission/proof/rovo-in-report.txt)).
 
 ### 5. The MCP tools
 
 External MCP access is off until an admin turns it on:
-1. In [Atlassian Administration](https://admin.atlassian.com/): **Apps > Sites > your site > Connected apps**, select **Yield AV reports**, open its app details and turn on its tools ([Atlassian's guide](https://support.atlassian.com/organization-administration/docs/configure-tools-for-an-external-mcp-server/)).
+1. In [Atlassian Administration](https://admin.atlassian.com/): **Apps > Sites > your site > Connected apps**, select **Which Car**, open its app details and turn on its tools ([Atlassian's guide](https://support.atlassian.com/organization-administration/docs/configure-tools-for-an-external-mcp-server/)).
 2. In any MCP client (for example the MCP Inspector), add the remote server `https://mcp.atlassian.com/forge/<appId>`. With the install link, `<appId>` is `5fea41b1-4b21-4461-aa39-59edcbe3d0b1`; from source, it is the UUID in `app.id` of `app/manifest.yml` after `forge register`. The client opens Atlassian's OAuth consent; pick the site.
 3. Tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings`, `draft-reporter-reply`. Confirming a vehicle is deliberately not an MCP tool (a person does that). On a development installation the names end in `_development`.
 
@@ -115,10 +115,10 @@ flowchart LR
     trigger["Forge trigger<br/>and queue"]
     llm["Forge LLM<br/>facts, each with a quote"]
     rules["Rules in code<br/>place, match, duties, rows"]
-    mcp["Atlassian MCP server<br/>5 Yield tools"]
+    mcp["Atlassian MCP server<br/>5 Which Car tools"]
     store[("Forge storage<br/>fleet events")]
-    agent["Rovo agent<br/>Vehicle report desk"]
-    panel["Vehicle report panel<br/>on the request"]
+    agent["Rovo agent<br/>Which Car"]
+    panel["Which Car panel<br/>on the request"]
     filings["Filings page<br/>sub-tasks with CSVs"]
   end
   analyst(["Analyst<br/>JSM agent"])
@@ -136,7 +136,7 @@ flowchart LR
   class reporter,fleet,analyst,regulator,inbox person
 ```
 
-Data comes in from three places: the reporter's words (a JSM request), the fleet's own records (Forge storage, written through the MCP tool `record-vehicle-event` or loaded by the setup page) and the regulators' rules (code with tests). A person approves at two places: the Vehicle report panel (Confirm vehicle, Create filings, Send reply) and the Filings page (Record submission). The Rovo agent and the MCP tools call the same actions as the panel.
+Data comes in from three places: the reporter's words (a JSM request), the fleet's own records (Forge storage, written through the MCP tool `record-vehicle-event` or loaded by the setup page) and the regulators' rules (code with tests). A person approves at two places: the Which Car panel (Confirm vehicle, Create filings, Send reply) and the Filings page (Record submission). The Rovo agent and the MCP tools call the same actions as the panel.
 
 | Piece | Forge module | Code |
 |---|---|---|
@@ -159,7 +159,7 @@ State lives on Jira itself: the analysis is an issue property on the report, eac
 
 All of them are in [DECISIONS.md](DECISIONS.md). The ones that shape the product:
 - **The model reads; rules decide** (D7). The language model only extracts facts with quotes. Which regulator must hear about what, and by when, is ordinary code with tests against the quoted rule text.
-- **Yield prepares; people submit** (D9). No regulator offers a filing API, and a person should sign off anyway.
+- **Which Car prepares; people submit** (D9). No regulator offers a filing API, and a person should sign off anyway.
 - **Legal deadlines are due dates on filings, not SLAs** (D5). Some are calendar rules ("by the 15th of the next month") that an SLA cannot express. JSM SLAs stay for the promise to the reporter.
 - **One sentence, no identifiers** (D4). The reporter never needs a plate or fleet number.
 - **Unknown stays unknown** (D22). A regulator row never carries a guess: a value that neither the report nor the vehicle's record gives is left open for a person, and marked so.
@@ -173,7 +173,7 @@ All of them are in [DECISIONS.md](DECISIONS.md). The ones that shape the product
 | NHTSA Standing General Order ADS incident reports | Field names and narrative style for the crash filing | US Government work, public domain |
 | Regulator templates (CPUC, DMV) | Exact column headers and file names | Public regulatory documents, quoted |
 | Austin AV incident log | Local test set for the reader only; not shipped | No open licence, so not redistributed |
-| Tollwind fleet and events | The vehicle data a real operator would supply | Synthetic, made for this demo and labelled |
+| Tollwind fleet and events | The vehicle data a real operator would supply | Synthetic, made for this demo. Plates start with `SYN`; the app's screens do not label them |
 
 Details and measured accuracy (the geocoder places 531 house-number addresses with a median error of 14 m and 399 intersections with a median error of 0 m) are in [DATA.md](DATA.md).
 
@@ -181,7 +181,7 @@ Details and measured accuracy (the geocoder places 531 house-number addresses wi
 
 - Real 311 locations are shown to the block, never the door.
 - The operator is fictional. No real company is shown running this desk or replying.
-- Demo email goes only to addresses the person installing it owns (setup step 5 says so).
+- Demo email goes only to addresses the person installing it owns (use an `example.com` address or your own).
 - Every AI output shows its source and can be corrected or undone; consequential steps (confirming a vehicle, creating filings, sending a reply, recording a submission) need a person.
 
 ## Tests
@@ -203,7 +203,7 @@ This project was built with an AI coding assistant (Claude, by Anthropic) workin
 
 - Built and tested for California rules and San Francisco places. Other cities need their own geocoder data; other states need their own rules.
 - Request types made through the API are not on the help center until an admin adds them to a portal group.
-- Yield never submits to a regulator and never controls a vehicle.
+- Which Car never submits to a regulator and never controls a vehicle.
 
 ## Licence
 

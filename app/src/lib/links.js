@@ -1,4 +1,4 @@
-// Links between Yield's pages, shared by the UI and its tests.
+// Links between Which Car's pages, shared by the UI and its tests.
 
 /**
  * The desk's Filings page, reached from the same page opened in another service project. JSM lists an app's

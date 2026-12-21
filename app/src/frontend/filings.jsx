@@ -249,7 +249,7 @@ function App() {
     try {
       res = await invoke('listFilings', { includeDone: false });
     } catch (e) {
-      setError('Yield did not answer in time. Try again in a moment.');
+      setError('Which Car did not answer in time. Try again in a moment.');
       return;
     }
     if (res?.error) { setError(res.error); return; }
@@ -281,7 +281,7 @@ function App() {
     );
   }
   if (!data) return <Inline space="space.100" alignBlock="center"><Spinner size="small" /><Text>Loading filings</Text></Inline>;
-  if (!data.projectKey) return <EmptyState header="Yield is not set up yet" description="A Jira admin creates the report desk in Yield setup." />;
+  if (!data.projectKey) return <EmptyState header="Which Car is not set up yet" description="A Jira admin creates the report desk in Which Car setup." />;
   if (data.elsewhere) {
     return (
       <EmptyState

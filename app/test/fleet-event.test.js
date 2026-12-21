@@ -70,6 +70,6 @@ test('only a desk or Jira admin may send events, and only for registry vehicles'
   assert.match(senderRefusal({ deskKey: 'AVR', canAdminister: false }), /Only an administrator of the AVR desk or a Jira admin/);
   assert.match(senderRefusal({ deskKey: 'AVR', canAdminister: false }), /nothing was stored/);
   assert.equal(senderRefusal({ deskKey: 'AVR', canAdminister: true }), null);
-  assert.match(vehicleRefusal({ fleetId: 'TW-9999', vehicle: null }), /^TW-9999 is not in Yield's fleet registry, so the event was not stored/);
+  assert.match(vehicleRefusal({ fleetId: 'TW-9999', vehicle: null }), /^TW-9999 is not in Which Car's fleet registry, so the event was not stored/);
   assert.equal(vehicleRefusal({ fleetId: 'TW-0412', vehicle: { fleetId: 'TW-0412' } }), null);
 });

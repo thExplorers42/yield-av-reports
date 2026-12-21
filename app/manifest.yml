@@ -54,7 +54,7 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Vehicle report
+      title: Which Car
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
       # Only on the desk's own reports: setup marks the desk project with this property, and filings
       # (sub-tasks with a yield.filing record) keep their report on the parent request (D26).
@@ -73,7 +73,7 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Filings
+      title: Which Car filings
 
   jira:adminPage:
     - key: yield-setup
@@ -81,7 +81,7 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Yield setup
+      title: Which Car setup
 
   # The analysis and each filing are issue properties; these make them searchable in JQL,
   # e.g. yieldVehicle = "TW-0412" or yieldFilingDue <= 7d.
@@ -117,8 +117,8 @@ modules:
 
   rovo:agent:
     - key: yield-desk-agent
-      name: Vehicle report desk
-      description: Explains outside reports about the fleet's driverless vehicles, drafts replies to reporters and lists filings that are due.
+      name: Which Car
+      description: Finds which fleet vehicle a report is about, drafts the reply and lists the filings that are due.
       prompt: resource:agent-prompts;agent.md
       conversationStarters:
         - Which vehicle was this, and how sure is the match?
@@ -155,7 +155,7 @@ modules:
 
   rovo:mcp:
     - key: yield-mcp
-      name: Yield vehicle reports
+      name: Which Car
       tools:
         - record-vehicle-event
         - find-reports-near

@@ -1,7 +1,7 @@
 #!/bin/bash
 # The README's judge setup (step 2), walked in the shared signed-in Safari window as one locked run:
 #   ../tools/with-browser scripts/walk-setup.sh <out-prefix> [desk-key=AVR] [samples...=golden crash notice 311 311]
-# Opens Settings > Apps > Yield setup on the production install, creates the desk (a key Yield already
+# Opens Settings > Apps > Which Car setup on the production install, creates the desk (a key Yield already
 # owns is adopted, never someone else's), loads the demo fleet, adds a synthetic demo reporter (an
 # example.com address, so no mail is delivered), raises the three samples and two real City 311 records,
 # and prints the keys it raised. Screenshots go to <out-prefix>-N.png: keep them out of git.
@@ -27,6 +27,9 @@ type_into() { js "(() => { const i = document.querySelector('input[id\$=\"-$1\"]
   i.focus(); i.select(); document.execCommand('insertText', false, '$2'); return '$1 = ' + i.value; })()"; }
 flag_text() { js "[...document.querySelectorAll('[role=alert], [data-testid*=flag]')].map(e => e.innerText.trim().replace(/\\s+/g, ' ')).filter(Boolean).slice(-2).join(' | ')"; }
 
+tab() { js "(() => { const t = [...document.querySelectorAll('[role=tab]')].find(t => t.innerText.trim() === '$1'); if (!t) return 'no tab: $1'; t.click(); return 'tab: $1'; })()"; sleep 2; }
+raise_nth() { js "(() => { const b = [...document.querySelectorAll('button')].filter(b => b.innerText.trim() === 'Raise' && !b.disabled)[$1]; if (!b) return 'no Raise button $1'; b.click(); return 'clicked Raise $1'; })()"; }
+
 "$T/look" "$PAGE" "$p-0.png" 20 >/dev/null 2>&1; rc=$?; [ $rc -eq 3 ] && { echo "human check: stop and tell the coordinator"; exit 3; }
 wait_for 60 has_text "Create the desk" || wait_for 5 has_text "Check the desk again" || { echo "0 setup page did not load: $(js 'document.title')"; snap "$p-0b.png"; exit 1; }
 echo "0 page: $(js 'document.title')"
@@ -39,18 +42,20 @@ fi
 echo "1 desk: $(flag_text)"
 snap "$p-1.png"
 
-FLEET=$(js "[...document.querySelectorAll('button')].map(b => b.innerText.trim()).find(t => /^Load (the demo fleet|again)$/.test(t)) || ''")
-if [ "$FLEET" = "Load the demo fleet" ]; then
-  echo "2 $(click 'Load the demo fleet')"
+tab Fleet
+FLEET=$(js "[...document.querySelectorAll('button')].map(b => b.innerText.trim()).find(t => /^Load (the fleet|again)$/.test(t)) || ''")
+if [ "$FLEET" = "Load the fleet" ]; then
+  echo "2 $(click 'Load the fleet')"
   wait_for 120 has_button 'Load again' || { echo "2 fleet not loaded: $(flag_text)"; snap "$p-2.png"; exit 1; }
 fi
 echo "2 fleet: $(flag_text)"
 
-if [ "$(has_text "$REPORTER_EMAIL")" != "true" ] && [ "$(has_text 'Demo captain (synthetic)')" != "true" ]; then
+tab "Raise a report"
+if [ "$(has_text "$REPORTER_EMAIL")" != "true" ] && [ "$(has_text 'Captain, Station 7')" != "true" ]; then
   echo "3 $(type_into email "$REPORTER_EMAIL")"
   sleep 1
-  echo "3 $(click 'Add demo reporter')"
-  wait_for 60 has_text 'Demo reporter added' || echo "3 (no confirmation flag seen)"
+  echo "3 $(click 'Add reporter')"
+  wait_for 60 has_text 'Reporter added' || echo "3 (no confirmation flag seen)"
 fi
 echo "3 reporter: $(flag_text)"
 snap "$p-3.png"
@@ -58,11 +63,10 @@ snap "$p-3.png"
 n=$(raised_count)
 for s in "${SAMPLES[@]}"; do
   case "$s" in
-    golden) echo "4 $(click 'A vehicle blocked a fire station')" ;;
-    crash) echo "4 $(click 'A crash with a cyclist')" ;;
-    notice) echo "4 $(click 'A police notice (OL 325)')" ;;
-    311) echo "5 $(js "(() => { const b = [...document.querySelectorAll('button')].filter(b => b.innerText.trim() === 'Raise' && !b.disabled)[0];
-      if (!b) return 'no Raise button'; b.click(); return 'clicked Raise (311)'; })()")" ;;
+    golden) tab 'Raise a report'; echo "4 $(raise_nth 0)" ;;
+    crash) tab 'Raise a report'; echo "4 $(raise_nth 1)" ;;
+    notice) tab 'Raise a report'; echo "4 $(raise_nth 2)" ;;
+    311) tab 'City 311'; echo "5 $(raise_nth 0)" ;;
     *) echo "unknown sample: $s"; continue ;;
   esac
   wait_for 90 raised_more_than "$n" || { echo "4 not raised: $s: $(flag_text)"; snap "$p-4.png"; exit 1; }

@@ -1,4 +1,4 @@
-// A plain reply to the reporter, drafted only from confirmed facts. Yield never sends it: a person
+// A plain reply to the reporter, drafted only from confirmed facts. Which Car never sends it: a person
 // edits it and sends it as a normal Jira Service Management reply.
 import { clock, localDate, DEFAULT_TZ } from './time.js';
 import { factValue } from './extract.js';

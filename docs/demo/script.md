@@ -1,4 +1,4 @@
-# Demo film script: Yield (about 2:58)
+# Demo film script: Which Car (about 2:58)
 
 The story, choices and disclosures are in `story-brief.md`. This file is the timed narration, the picture under each line, what to record and in what order, and the upload text. Every on-screen word below is what the product really shows (checked against `app/src/frontend/*.jsx` and live runs on AVR2, then on the production install's desk, AVR); every number is from `DATA.md` or `USER.md`.
 
@@ -23,15 +23,15 @@ The story, choices and disclosures are in `story-brief.md`. This file is the tim
 | 0:30 | "One thousand, one hundred and eighty-seven so far, about driverless cars." | Same; small caption: *SF 311 Autonomous Vehicle Complaints, 10 Apr 2025 to 19 Dec 2026 · DataSF* | |
 | 0:35 | "Every closed one says the same thing." | Scroll stops; zoom on the status note column: "Comment Noted - This report has been logged and will help the City collect data on incidents involving autonomous vehicles." row after row | |
 | 0:39 | "About a week later." | Holds | Pulse ends on the line |
-| 0:42 | "You don't know which car it was." | **MCP client:** connected to Yield's MCP server, its five tools listed (record-vehicle-event first) | Silence |
+| 0:42 | "You don't know which car it was." | **MCP client:** connected to Which Car's MCP server, its five tools listed (record-vehicle-event first) | Silence |
 | 0:45 | "The car does." | Click record-vehicle-event; the form fills with TW-0412's stop | Silence |
 | 0:48 | "The operator logs every stop like this one: where, how long, who moved it." | The arguments: start and end, latitude and longitude, `"resolution": "field-technician"`, `"trip": "to-pickup"` and when the technician was sent and arrived | Soft bed starts |
-| 0:53 | "Yield takes those stops straight from the fleet, through an open MCP tool." [M-C-P] | Run the tool; the result: the event id and "created" | |
+| 0:53 | "Which Car takes those stops straight from the fleet, through an open MCP tool." [M-C-P] | Run the tool; the result: the event id and "created" | |
 | 0:58 | "So you write one sentence." | **Help centre**, signed in as the demo reporter: the request type "A vehicle blocked an emergency response"; hold on its help text: "Tell us what happened and where, in one sentence. You do not need the plate or the vehicle number." | |
 | 1:01 | (no voice) | The sentence is typed (sped up): "One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this evening around 8:41, and Engine 7 couldn't get out on a call." Send. The request page appears | Keys, the send click |
-| 1:13 | "At the operator, Yield reads it in seconds." | **Jira**, as the agent: the new request; the Yield panel shows "Reading the report and checking the fleet records…", then fills in | |
+| 1:13 | "At the operator, Which Car reads it in seconds." | **Jira**, as the agent: the new request; the Which Car panel shows "Reading the report and checking the fleet records…", then fills in | |
 | 1:17 | "Every fact it takes keeps your own words beside it, so a person can check." | "What the reporter said": Place, Fire Station 7, 2300 Folsom St, beside "Station 7"; Time, beside "this evening around 8:41"; How long, beside "for about 8 minutes"; Responder unit, beside "Engine 7" | |
-| 1:30 | "Then it asks the fleet's own records." | Scroll to **Vehicle**: TW-0412, Strong match, Synthetic data | |
+| 1:30 | "Then it asks the fleet's own records." | Scroll to **Vehicle**: TW-0412, Strong match | |
 | 1:34 | "T-W oh-four-one-two. Eighteen meters from your station. Nine minutes. A technician had to drive it away." | The reasons, one by one: "Stopped 18 m from Fire Station 7, 2300 Folsom St"; "20:34–20:43; the report says "this evening around 8:41""; "It lasted 9 minutes; the report says "for about 8 minutes""; "Afterwards a field technician drove it away" | |
 | 1:43 | "A person checks the evidence, and confirms." | Click **Confirm vehicle**; the dialog "Confirm TW-0412? You can undo this later."; Confirm vehicle; the flag "The duties now use the vehicle record." | |
 | 1:50 | "Now it can work out what the law requires." | **What this report requires**: three rows marked Required: DMV vehicle immobilization (by 31 December 2026), CPUC stoppage event and CPUC incident and complaint (by 1 February 2027); a Note: First Responder Interaction Plan review | |
@@ -40,13 +40,13 @@ The story, choices and disclosures are in `story-brief.md`. This file is the tim
 | 2:03 | (no voice) | Click **Create filings (3)**; the dialog; Create filings; the flag "Filings created" | |
 | 2:08 | "Each one becomes a row in the regulator's own file." | **Filings** (project sidebar): the three new filings with their dates; the CPUC stoppage one marked Complete. **Review row** on it: Column, Value, Where it came from (LocDrivewayFD = Y from "The reporter's words"; DateTime, LocLat, PassengerPresent and TimeArrive from "Vehicle record") | |
 | 2:13 | "Every value says where it came from." | Close; **Regulator files**: download the CPUC Stoppage-Incident file; the flag shows the regulator's file name | |
-| 2:18 | "And anyone on the desk can ask its agent in Rovo what's due next." [ROH-voh] | **Rovo chat**, agent "Vehicle report desk"; click the starter "What filings are due in the next 14 days?"; the answer lists the DMV rows due 31 December (shortened wait) | |
+| 2:18 | "And anyone on the desk can ask its agent in Rovo what's due next." [ROH-voh] | **Rovo chat**, agent "Which Car"; click the starter "What filings are due in the next 14 days?"; the answer lists the DMV rows due 31 December (shortened wait) | |
 | 2:32 | "The reply is drafted from the confirmed facts only." | Back in the request: **Reply to reporter**: "A draft from the confirmed facts only. Edit it, then send it as a normal reply." and the draft | |
 | 2:37 | "A person reads it, and sends it." | Click **Send reply**; the dialog "Send this reply?"; Send reply; the flag "Reply sent. The reporter will get it by email." | |
 | 2:44 | (no voice) | **The phone:** the notification arrives; open the email; hold on: "Our vehicle TW-0412 was stopped at Fire Station 7, 2300 Folsom St today from 20:34 to 20:43. It could not continue on its own, and a field technician drove it away. We are sorry that it held up your crew." | The phone's own notification sound; warm pad starts |
 | 2:50 | "You didn't know which car it was." | The email holds | |
 | 2:53 | "The car did." | Holds | |
-| 2:55 | "Now you do too." | Holds; caption fades in: *Yield · vehicle reports for Jira Service Management* | Pad resolves |
+| 2:55 | "Now you do too." | Holds; caption fades in: *Which Car · vehicle reports for Jira Service Management* | Pad resolves |
 | 2:58 | (end) | | |
 
 The times in the panel (20:34–20:43, "around 8:41") are examples; the take uses what `scripts/film-prep.mjs` prints on the day, and the voice line stays the same ("Nine minutes" holds as long as the stop lasts 9 minutes, which film-prep always gives).
@@ -64,10 +64,10 @@ If the images look artificial, use the fallback: open directly on the real 311 d
 
 ## Before recording
 
-1. **MCP tools on** (BLOCKERS 2): an admin turns on the tools for Yield AV reports; an MCP client (the MCP Inspector is the clearest on screen) is connected to `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` and lists five tools.
-2. **Rovo on the site** and the agent "Vehicle report desk" visible in Rovo chat (BLOCKERS 3).
+1. **MCP tools on** (BLOCKERS 2): an admin turns on the tools for Which Car; an MCP client (the MCP Inspector is the clearest on screen) is connected to `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` and lists five tools.
+2. **Rovo on the site** and the agent "Which Car" visible in Rovo chat (BLOCKERS 3).
 3. **Request types on the help centre** (BLOCKERS 4): "A vehicle blocked an emergency response" must be in a portal group, or the demo reporter cannot see it.
-4. **A demo reporter you can read mail for:** Apps → Yield setup → Add demo reporter, with a plus-addressed variant of your own address (`you+captain@…`), in the San Francisco Fire Department organization. Sign in to the help centre as that customer in a second browser profile. Never use a real person's address.
+4. **A demo reporter you can read mail for:** Apps → Which Car setup → Add demo reporter, with a plus-addressed variant of your own address (`you+captain@…`), in the San Francisco Fire Department organization. Sign in to the help centre as that customer in a second browser profile. Never use a real person's address.
 5. **The reply email works:** add one public comment to a test request raised by that reporter and check that the phone gets the email.
 6. **Rehearse** at least an hour before the take: call `record-vehicle-event` with `node scripts/film-prep.mjs`'s arguments, then raise its sentence on the desk (AVR, production). That way the rehearsal's stop is not a second candidate. (`scripts/live-test.mjs film` needs the development install and its test hook, which the demo site no longer has.) (A second stop by the same car close in time is shown as "TW-0412 also stopped nearby", which is correct but adds a line.)
 7. **Screen:** 1920×1080, browser zoom 110 to 125 %, bookmarks bar hidden, other notifications off on the laptop and the phone.
@@ -82,7 +82,7 @@ If the images look artificial, use the fallback: open directly on the real 311 d
 | C | Customer profile: help centre, the request type, hold on the help text, type the sentence, send | 0:58–1:13 |
 | D | Agent profile: open the new request; let the panel read; facts; Vehicle; Confirm vehicle; Show the rule; Not required (2), and why; Create filings (3) | 1:13–2:08 |
 | E | Filings: Review row on the CPUC stoppage filing; Regulator files, CPUC Stoppage-Incident | 2:08–2:18 |
-| F | Rovo chat: Vehicle report desk, "What filings are due in the next 14 days?" | 2:18–2:32 |
+| F | Rovo chat: Which Car, "What filings are due in the next 14 days?" | 2:18–2:32 |
 | G | The request again: Reply to reporter; Send reply | 2:32–2:44 |
 | H | The phone: the email arriving and opened (film the phone, or mirror it) | 2:44–2:58 |
 | I | Any time: data.sf.gov "311 Cases" filtered to Autonomous Vehicle Complaints; hide the address, service details and media columns (they hold addresses and company names); scroll the status notes | 0:27–0:42 |
@@ -102,11 +102,11 @@ Raise the request (take C) before midnight San Francisco time on the day of take
 | The operator logs every stop like this one | CPUC Decision 24-11-002 OP 5 and the Stoppage-Incident template: every stop of two minutes or more in passenger service, with time, place, resolution time and how it was resolved (research/REGULATIONS.md) |
 | Fire Station 7, 2300 Folsom St | DataSF City Facilities `nc68-ngbr`, PDDL |
 | The rules and dates in the panel | `app/src/lib/duties.js` (each rule carries its quote and source URL) |
-| TW-0412, its stop, the operator and the reply | Synthetic, labelled "Synthetic data" in the product (DATA.md 2) |
+| TW-0412, its stop, the operator and the reply | Synthetic (DATA.md 2); say so in the film description |
 
 ## Upload text (YouTube description and Devpost video caption)
 
-> A fire crew can't get out of its own station because a car with nobody in it is stopped across the door. Afterwards they are asked for a plate number they never had time to note. Yield, a Forge app for Jira Service Management, lets them write one sentence instead. The operator's own vehicle records find the car, a person confirms it, Yield works out which regulator filings the report requires (each with its rule and date), and the reporter gets a real answer.
+> A fire crew can't get out of its own station because a car with nobody in it is stopped across the door. Afterwards they are asked for a plate number they never had time to note. Which Car, a Forge app for Jira Service Management, lets them write one sentence instead. The operator's own vehicle records find the car, a person confirms it, Which Car works out which regulator filings the report requires (each with its rule and date), and the reporter gets a real answer.
 >
 > Built with Atlassian Forge: a Jira Service Management issue panel, queue page and admin page in UI Kit; a product trigger; Forge LLM; a Rovo agent with skills and actions; and an Atlassian MCP server tool (rovo:mcp) that the fleet uses to report each stop.
 >

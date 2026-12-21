@@ -30,13 +30,13 @@ const blank = (x) => x === undefined || x === null || x === '';
 // the caller), and only for a vehicle in the fleet registry. Each returns the refusal in words, or null.
 
 export function senderRefusal({ deskKey, canAdminister }) {
-  if (!deskKey) return 'The report desk is not set up yet, so there are no reports to match events to. A Jira admin sets it up from Apps > Yield setup.';
+  if (!deskKey) return 'The report desk is not set up yet, so there are no reports to match events to. A Jira admin sets it up from Apps > Which Car setup.';
   if (!canAdminister) return `Only an administrator of the ${deskKey} desk or a Jira admin can record vehicle events, so nothing was stored. A fleet system signs in with an account that has one of those roles.`;
   return null;
 }
 
 export function vehicleRefusal({ fleetId, vehicle }) {
-  return vehicle ? null : `${fleetId} is not in Yield's fleet registry, so the event was not stored. Only vehicles in the registry are matched to reports.`;
+  return vehicle ? null : `${fleetId} is not in Which Car's fleet registry, so the event was not stored. Only vehicles in the registry are matched to reports.`;
 }
 
 /**

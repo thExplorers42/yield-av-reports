@@ -1,4 +1,4 @@
-// Draws Yield's two pictures as SVG: the match (map and clock) and the filing deadlines. Pure
+// Draws Which Car's two pictures as SVG: the match (map and clock) and the filing deadlines. Pure
 // functions from data to markup, so they are tested in Node and look the same everywhere. Colours
 // are classes in picture.css, which follow the Atlassian theme; no inline styles, no network.
 

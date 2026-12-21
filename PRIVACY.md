@@ -1,6 +1,6 @@
-# Privacy: Yield
+# Privacy: Which Car
 
-Yield is a hackathon entry (Atlassian Codegeist 2026), built on Atlassian Forge.
+Which Car is a hackathon entry (Atlassian Codegeist 2026), built on Atlassian Forge.
 
 - **What it stores:** report readings, filings and settings in Forge storage and on the work items, including the account IDs of people who act on them.
 - **Where:** only inside Atlassian: the app's Forge storage and your own site (work items, comments and issue properties). There is no outside server run by us.

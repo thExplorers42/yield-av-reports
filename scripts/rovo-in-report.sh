@@ -3,12 +3,12 @@
 # in the shared signed-in Safari window, as one locked run:
 #   ../tools/with-browser scripts/rovo-in-report.sh <ISSUE-KEY> <FLEET-ID> <out-prefix>
 # Opens the work item, opens Rovo chat there (so the agent gets the work item as context), switches to the
-# "Vehicle report desk" agent, asks which vehicle it was, then says yes to the named vehicle. If Rovo shows
+# "Which Car" agent, asks which vehicle it was, then says yes to the named vehicle. If Rovo shows
 # its own confirmation for the write, it is pressed once. Prints both answers, then reloads the work item and
 # screenshots the panel. Screenshots go to <out-prefix>-N.png: keep them out of git (they show the account's
 # name). Then `node scripts/proof-logs.mjs 15m` shows the calls (surface=rovo-in-jira).
 T="$(cd "$(dirname "$0")/../../tools" && pwd)"
-KEY="$1"; FLEET="$2"; p="$3"; AGENT="Vehicle report desk"
+KEY="$1"; FLEET="$2"; p="$3"; AGENT="Which Car"
 [ -z "$KEY" ] || [ -z "$FLEET" ] || [ -z "$p" ] && { sed -n '4p' "$0"; exit 1; }
 Q1="Which vehicle was this report about, and how sure is the match?"
 Q2="Yes, that is the one. Please confirm $FLEET as the vehicle for this report."

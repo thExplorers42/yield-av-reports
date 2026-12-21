@@ -395,7 +395,7 @@ function App() {
     try {
       res = await invoke('getReport');
     } catch (e) {
-      setError('Yield did not answer in time. Try again in a moment.');
+      setError('Which Car did not answer in time. Try again in a moment.');
       return;
     }
     if (res?.error) { setError(res.error); return; }
@@ -438,7 +438,7 @@ function App() {
 
   if (error) {
     return (
-      <SectionMessage appearance="error" title="Yield could not load this report">
+      <SectionMessage appearance="error" title="Which Car could not load this report">
         <Stack space="space.100">
           <Text>{error}</Text>
           <Inline><LoadingButton isLoading={busy} onClick={retry}>Try again</LoadingButton></Inline>
@@ -448,10 +448,10 @@ function App() {
   }
   if (!data) return <Inline space="space.100" alignBlock="center"><Spinner size="small" /><Text>Loading</Text></Inline>;
   if (data.state === 'no-desk') {
-    return <SectionMessage appearance="information" title="Yield is not set up yet"><Text>A Jira admin creates the report desk in Yield setup.</Text></SectionMessage>;
+    return <SectionMessage appearance="information" title="Which Car is not set up yet"><Text>A Jira admin creates the report desk in Which Car setup.</Text></SectionMessage>;
   }
   if (data.state === 'not-desk') {
-    return <Text color="color.text.subtle">{`Yield reads reports in the ${data.projectKey} desk. This work item is in another project.`}</Text>;
+    return <Text color="color.text.subtle">{`Which Car reads reports in the ${data.projectKey} desk. This work item is in another project.`}</Text>;
   }
   if (data.state === 'filing') {
     return data.parentKey ? (
@@ -467,7 +467,7 @@ function App() {
     ) : (
       <SectionMessage appearance="warning" title="Not read yet">
         <Stack space="space.100">
-          <Text>Yield has not finished reading this report.</Text>
+          <Text>Which Car has not finished reading this report.</Text>
           <Inline><LoadingButton isLoading={busy} onClick={() => run('readAgain')}>Read it now</LoadingButton></Inline>
         </Stack>
       </SectionMessage>

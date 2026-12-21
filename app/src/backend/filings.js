@@ -1,5 +1,5 @@
 // Filings: the sub-tasks that carry each regulatory report, the quarterly files built from their
-// rows, and the record of what a person submitted. Yield prepares; people submit (D9).
+// rows, and the record of what a person submitted. Which Car prepares; people submit (D9).
 import { route } from '@forge/api';
 import { searchIssues, getProperty, setProperty, attachText, transitionToDone, jira, adf, FILING_PROPERTY } from './jira.js';
 import { toCsv, exportFileName, TEMPLATES, choicesFor, normaliseChoice } from '../lib/rows.js';
@@ -128,7 +128,7 @@ export async function getFiling(key, { who = 'app' } = {}) {
     getProperty(key, FILING_PROPERTY, who),
     jira.get(route`/rest/api/3/issue/${key}?fields=status`, who).catch(() => null),
   ]);
-  if (!rec) throw new FilingError(`${key} is not a Yield filing.`);
+  if (!rec) throw new FilingError(`${key} is not a Which Car filing.`);
   // Rows stored before columns carried their accepted values get them here, as saveCells checks them.
   const row = rec.row ? rec.row.map((c) => { const choices = choicesFor(c); return choices ? { ...c, choices } : c; }) : rec.row;
   return { key, ...rec, row, status: issue?.fields?.status?.name || null, done: issue?.fields?.status?.statusCategory?.key === 'done' };
@@ -151,7 +151,7 @@ export async function saveCells(key, values, { accountId = null } = {}) {
     if (v === null) throw new FilingError(`${c.column} takes ${choices.join(' or ')}.`);
     if (v === c.value) return c;
     changed.push(c.column);
-    // The value Yield prepared is kept, so a person can see it and put it back.
+    // The value Which Car prepared is kept, so a person can see it and put it back.
     const prepared = c.original || { value: c.value, from: c.from, state: c.state, note: c.note ?? null };
     if (v === prepared.value) {
       const { original, ...rest } = c;
@@ -183,7 +183,7 @@ export async function markSubmitted(key, reference, { accountId = null, who = 'u
   const ref = String(reference || '').trim();
   if (!ref) throw new FilingError('Enter the reference the regulator gave you.');
   const rec = await getProperty(key, FILING_PROPERTY);
-  if (!rec) throw new FilingError(`${key} is not a Yield filing.`);
+  if (!rec) throw new FilingError(`${key} is not a Which Car filing.`);
   const submitted = { reference: ref.slice(0, 200), at: new Date().toISOString(), by: accountId };
   await setProperty(key, { ...rec, submitted }, FILING_PROPERTY);
   // The reference goes at the top of the description, not in a comment: the service project's

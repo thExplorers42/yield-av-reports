@@ -1,18 +1,18 @@
 ---
 name: yield-fleet-events
-description: Send a driverless fleet's own vehicle events (stops, remote assistance, collisions, yields to emergency vehicles) to the operator's Yield desk in Jira Service Management through the Atlassian MCP server, and see which outside reports each event may explain. Use in fleet operations tooling when a vehicle event ends, or when someone asks what the public reported near a place, what a report requires, or what filings are due.
+description: Send a driverless fleet's own vehicle events (stops, remote assistance, collisions, yields to emergency vehicles) to the operator's Which Car desk in Jira Service Management through the Atlassian MCP server, and see which outside reports each event may explain. Use in fleet operations tooling when a vehicle event ends, or when someone asks what the public reported near a place, what a report requires, or what filings are due.
 ---
-# Yield: fleet events and outside reports
+# Which Car: fleet events and outside reports
 
-Yield is a Forge app on Jira Service Management. Fire crews, police, city 311 and residents report problems with the operator's driverless vehicles in one sentence, without a plate or a fleet number. Yield matches each report to the fleet's own vehicle events, shows the evidence, and works out the regulator filings once a person confirms the vehicle.
+Which Car is a Forge app on Jira Service Management. Fire crews, police, city 311 and residents report problems with the operator's driverless vehicles in one sentence, without a plate or a fleet number. Which Car matches each report to the fleet's own vehicle events, shows the evidence, and works out the regulator filings once a person confirms the vehicle.
 
-This skill is the fleet's side: it sends the events, so every report can find its vehicle. It uses only the tools Yield exposes through the Atlassian MCP server.
+This skill is the fleet's side: it sends the events, so every report can find its vehicle. It uses only the tools Which Car exposes through the Atlassian MCP server.
 
 ## Connect
 
-- MCP server: `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1`, signed in as a user of the Atlassian site where Yield is installed.
-- A site admin must first turn on the app's MCP tools: admin.atlassian.com → Apps → Sites → (the site) → Connected apps → Yield AV reports → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable.
-- To record vehicle events, sign in with an account that administers the desk project, or a Jira admin. Yield checks this as you, and only accepts vehicles already in its fleet registry. Otherwise it refuses and stores nothing, because an event can make a vehicle the candidate on reports that start legal deadlines. Reading tools return only what your account can see in Jira.
+- MCP server: `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1`, signed in as a user of the Atlassian site where Which Car is installed.
+- A site admin must first turn on the app's MCP tools: admin.atlassian.com → Apps → Sites → (the site) → Connected apps → Which Car → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable.
+- To record vehicle events, sign in with an account that administers the desk project, or a Jira admin. Which Car checks this as you, and only accepts vehicles already in its fleet registry. Otherwise it refuses and stores nothing, because an event can make a vehicle the candidate on reports that start legal deadlines. Reading tools return only what your account can see in Jira.
 - Tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings`, `draft-reporter-reply`. Confirming which vehicle a report is about is not a tool here: a person does that in the report panel.
 
 ## When a vehicle event ends: `record-vehicle-event`
@@ -61,7 +61,7 @@ If the answer has `error`, it names every input to fix at once ("Check: type, on
 
 ## Rules
 
-- Send only what the vehicle's own record says. Leave an input out when you do not know it. Yield then asks a person for that value, so the regulator's row never carries a guess.
+- Send only what the vehicle's own record says. Leave an input out when you do not know it. Which Car then asks a person for that value, so the regulator's row never carries a guess.
 - Send no personal data about passengers, reporters or bystanders. The tool has no field for it; do not put it in any other field.
 - A vehicle event is evidence, not a decision. Only a person confirms which vehicle a report is about, decides on a filing, submits it to a regulator, or sends a reply.
 - Times always carry their offset. San Francisco is on Pacific time (`-08:00` in winter, `-07:00` in summer).

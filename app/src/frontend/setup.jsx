@@ -1,4 +1,4 @@
-// Yield setup (Jira admin page): create the report desk, load the fleet, raise a first report.
+// Which Car setup (Jira admin page): create the report desk, load the fleet, raise a first report.
 // Every step can be run again safely.
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
@@ -19,7 +19,7 @@ const TABS = ['desk', 'fleet', 'report', 'city', 'operator', 'agent'];
 const TOUR = [
   { tab: 'desk', spot: 'desk', title: 'Create the report desk', text: 'One click makes a service project with the request types reporters use.' },
   { tab: 'fleet', spot: 'fleet', title: 'Load the fleet', text: 'Vehicles and their events are what reports are matched against.' },
-  { tab: 'report', spot: 'report', title: 'Raise a report', text: 'Pick one, open the new work item and look for the Vehicle report panel.' },
+  { tab: 'report', spot: 'report', title: 'Raise a report', text: 'Pick one, open the new work item and look for the Which Car panel.' },
 ];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -125,7 +125,7 @@ function App() {
   return (
     <Stack space="space.250">
       <Inline spread="space-between" alignBlock="center" space="space.200">
-        <Text color="color.text.subtle">{next ? 'Three steps to your first vehicle report' : 'Yield is ready'}</Text>
+        <Text color="color.text.subtle">{next ? 'Three steps to your first vehicle report' : 'Which Car is ready'}</Text>
         <Inline space="space.050">
           <TourButton tour={tour} />
           {deskReady ? <LinkButton spacing="compact" href={`/jira/servicedesk/projects/${desk.projectKey}/queues`}>{`Open ${desk.projectKey} queues`}</LinkButton> : null}
@@ -277,14 +277,14 @@ function App() {
           <Box xcss={tabBody}>
             <Stack space="space.200">
               <Card title="Rovo agent">
-                <Text color="color.text.subtle">Vehicle report desk answers in Rovo chat and on each report.</Text>
+                <Text color="color.text.subtle">Ask Which Car in Rovo chat or on any report.</Text>
                 <List type="unordered">
                   <ListItem>Which vehicle was this?</ListItem>
                   <ListItem>What filings are due in the next 14 days?</ListItem>
                 </List>
               </Card>
               <Card title="MCP tools">
-                <Text color="color.text.subtle">A site admin turns these on in Atlassian Administration: Apps &gt; Sites &gt; Connected apps &gt; Yield AV reports &gt; View app details &gt; Tools &gt; Expose tools to MCP-compatible apps.</Text>
+                <Text color="color.text.subtle">A site admin turns these on in Atlassian Administration: Apps &gt; Sites &gt; Connected apps &gt; Which Car &gt; View app details &gt; Tools &gt; Expose tools to MCP-compatible apps.</Text>
               </Card>
             </Stack>
           </Box>

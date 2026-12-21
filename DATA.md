@@ -61,7 +61,7 @@ Checked and downloaded on 2026-12-21. Raw files live in `data/raw/` (git-ignored
 - **Source:** City of Austin Transportation and Public Works, ArcGIS item `c15d72cee30643f7b422ebb5937f0b81`, feature service `https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/TPW_AV_Incidents_Reports_view/FeatureServer/0`. 379 records with free-text `Feedback` from police, fire, EMS, city staff and residents ("personally identifiable information removed", per the item).
 - **Licence:** the item states only a disclaimer ("for informational purposes ... No warranty"), not an open licence. So we use it **only as a local test set** for the extractor (real wording such as "5:13pm on 12/14 just west of red river" and "E11 was dispatched"). It is never bundled into the app, shown in the demo, or committed (it lives in git-ignored `data/raw/austin/`).
 
-## 2. Synthetic data (labelled as synthetic everywhere it appears)
+## 2. Synthetic data (labelled here and in the README, not on the app's screens)
 
 ### 2.1 The demo operator
 - A fictional robotaxi operator. No real company's name, logo or wording is used for the operator, its staff or its replies.
@@ -75,10 +75,10 @@ Checked and downloaded on 2026-12-21. Raw files live in `data/raw/` (git-ignored
 - The desk's "City 311 feed" request type carries real 311 records exactly as published: case number, filing time, channel, category, the operator the record names, and the location. Nothing in a complaint is invented.
 - Only records whose operator is **not recorded, "unknown" or "other"** are replayed (40 have a location), because the demo operator is fictional. Replaying a complaint that names Waymo or Zoox into a fictional operator's desk would put words in a real company's mouth.
 - Locations are shown to the block ("600 block of 14th St"), not the door, because some addresses are homes. The exact coordinates are kept only for matching.
-- Some replayed complaints get a synthetic demo-fleet event nearby, so the matcher has something to find (see 2.2). Every such event is labelled "Synthetic demo fleet event" in the event record and in the UI. Complaints without one show the "no vehicle of ours found" path.
+- Some replayed complaints get a synthetic demo-fleet event nearby, so the matcher has something to find (see 2.2). Every such event is marked synthetic in the event record. Complaints without one show the "no vehicle of ours found" path.
 - Decision log: DECISIONS.md D6.
 
 ### 2.4 Reporter messages and operator replies
-- Emails and portal reports from fire, police and city staff in the golden journey are written for the demo and labelled synthetic. They are modelled on incident types documented in public reporting (sources in USER.md).
+- Emails and portal reports from fire, police and city staff in the golden journey are written for the demo. They are modelled on incident types documented in public reporting (sources in USER.md).
 - All operator replies and close-outs are drafted in the demo and are synthetic.
 - Demo reporter accounts use example.com addresses or plus-addressed variants of the site owner's address; no email is ever sent to a real person or company.

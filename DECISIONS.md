@@ -154,3 +154,11 @@ Each entry: the decision, why, and what would change it. Newest at the bottom.
 - **Cost:** Atlassian's pricing example gives Haiku 4.5 input at 10 credits ($1) per million tokens; the pack does not give the output rate. Even at $5 per million for every token, a read costs under $0.01. The $1-an-hour cap for unpaid apps therefore covers over 100 reads an hour, which is more than 20 full judge runs in the same hour.
 - **Safeguards:** each installation stops itself at 30 model calls an hour. When the model is over quota or unavailable, the rules read the report and the panel says "Read by rules".
 - **Decision:** No change, and no billing step for a person. Stored sample readings would hide the one moment that shows the model reading the reporter's own words.
+
+## D32. The UI upgrade: one next step, one map, one timeline (2026-12-21)
+- **Decision:** The panel shows the next step, a progress tracker and tabs (Vehicle, Filings, Reply, Report, Activity) instead of one long page. Two pictures carry the facts that were text: a street map with the vehicle's stop against the reported time, and a deadline timeline on the filings page. They are drawn in a UI Kit `Frame`; everything else is native UI Kit. Each screen has a short tour, kept per person in Forge storage.
+- **Labels:** "Synthetic data" lozenges and notes are gone from the screens and the seeded records. README.md and DATA.md say what is synthetic.
+- **Unchanged:** scopes, egress, permissions and data. Production upgraded in place.
+
+## D33. Yield is now Which Car (2026-12-21)
+- **Decision:** The new name is on every screen, the Rovo agent, the MCP server, the developer console and the documents. The repository, app ID, project keys and internal keys (`yield.analysis`, `yield-desk`, the `yield*` JQL aliases) stay, because changing them would lose data or need a reinstall. Proof files from before the rename keep the old name.

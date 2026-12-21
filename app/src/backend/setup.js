@@ -10,7 +10,8 @@ import { UserError } from './reports.js';
 import { queueRead } from './queue.js';
 
 const TEMPLATE = 'com.atlassian.servicedesk:company-managed-general-service-project';
-const MARKER = 'Set up by Yield.';
+const MARKER = 'Set up by Which Car.';
+const OLD_MARKER = 'Set up by Yield.'; // the app's name until 2026-12-21
 
 // The project property that marks the desk. The manifest shows the Vehicle report panel only on projects
 // that have it, so other projects on the site never see the panel (D26).
@@ -23,7 +24,7 @@ export async function markDesk(projectKey, who = 'user') {
   try {
     const found = await jira.get(path, who).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     if (found) return true;
-    await jira.put(path, { app: 'Yield', desk: projectKey, markedAt: new Date().toISOString() }, who);
+    await jira.put(path, { app: 'Which Car', desk: projectKey, markedAt: new Date().toISOString() }, who);
     console.log('yield setup desk marked', JSON.stringify({ projectKey }));
     return true;
   } catch (e) {
@@ -75,8 +76,8 @@ export async function createProject({ projectKey, projectName, accountId }) {
     throw e;
   });
   if (project) {
-    const ours = previous?.projectKey === key || String(project.description || '').includes(MARKER);
-    if (!ours) throw new UserError(`A project with the key ${key} already exists. Yield creates its own desk, so choose a new key.`);
+    const ours = previous?.projectKey === key || [MARKER, OLD_MARKER].some((m) => String(project.description || '').includes(m));
+    if (!ours) throw new UserError(`A project with the key ${key} already exists. Which Car creates its own desk, so choose a new key.`);
     if (project.projectTypeKey !== 'service_desk') throw new UserError(`${key} is not a service project.`);
   } else {
     await jira.post(route`/rest/api/3/project`, {

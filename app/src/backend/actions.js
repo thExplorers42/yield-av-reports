@@ -37,9 +37,9 @@ function issueKeyFrom(payload) {
 function notCheckedError(e, what) {
   console.warn('yield access check failed', JSON.stringify({ what, name: e?.name || null, status: e?.status || null }));
   if (e?.name === 'NEEDS_AUTHENTICATION_ERR') {
-    return `Yield needs your permission to work as you in Jira first: open a report on the desk in Jira, allow access when asked, then try again. Nothing was ${what === 'permissions' ? 'stored' : 'read'}.`;
+    return `Which Car needs your permission to work as you in Jira first: open a report on the desk in Jira, allow access when asked, then try again. Nothing was ${what === 'permissions' ? 'stored' : 'read'}.`;
   }
-  return `Yield could not check ${what === 'permissions' ? 'your permissions' : `what you can see (${what})`} in Jira just now, so nothing was ${what === 'permissions' ? 'stored' : 'read'}. Try again.`;
+  return `Which Car could not check ${what === 'permissions' ? 'your permissions' : `what you can see (${what})`} in Jira just now, so nothing was ${what === 'permissions' ? 'stored' : 'read'}. Try again.`;
 }
 
 /**
@@ -100,7 +100,7 @@ async function getReportAnalysisBody(payload, context) {
   const denied = await cannotSee(issueKey);
   if (denied) return { error: denied };
   const a = await getProperty(issueKey, PROPERTY);
-  if (!a) return { issueKey, status: 'Yield has not read this report yet.' };
+  if (!a) return { issueKey, status: 'Which Car has not read this report yet.' };
   const { tz } = await getProfile();
   const required = a.duties.filter((d) => d.status === 'required');
   const vehicle = a.confirmed
@@ -121,7 +121,7 @@ async function getReportAnalysisBody(payload, context) {
     toCheck: a.duties.filter((d) => d.status === 'check').map((d) => dutyLine(d, a.filings)),
     notRequired: a.duties.filter((d) => d.status === 'not-required').map((d) => ({ duty: d.title, why: d.reasons[0] })),
     replySent: Boolean(a.reply?.at),
-    note: 'Times are Pacific. Yield prepares filings and drafts; people confirm the vehicle, submit filings and send replies.',
+    note: 'Times are Pacific. Which Car prepares filings and drafts; people confirm the vehicle, submit filings and send replies.',
   };
 }
 
@@ -183,7 +183,7 @@ async function draftReporterReplyBody(payload, context) {
     draft: text,
     basedOn: basis,
     vehicleConfirmed: Boolean(analysis.confirmed),
-    notSent: 'Yield never sends replies. A person edits this draft and sends it from the report panel, so the reporter gets it by email.',
+    notSent: 'Which Car never sends replies. A person edits this draft and sends it from the report panel, so the reporter gets it by email.',
   };
 }
 
@@ -195,7 +195,7 @@ async function confirmVehicleMatchBody(payload, context) {
   const denied = await cannotSee(issueKey);
   if (denied) return { error: denied };
   const a = await getProperty(issueKey, PROPERTY);
-  if (!a) return { error: 'Yield has not read this report yet.' };
+  if (!a) return { error: 'Which Car has not read this report yet.' };
   const candidate = (a.candidates || []).find((c) => (payload?.eventId && c.eventId === payload.eventId) || c.fleetId === fleetId);
   if (!candidate) return { error: `${fleetId || 'That vehicle'} is not among the candidates for ${issueKey}. Candidates: ${(a.candidates || []).map((c) => c.fleetId).join(', ') || 'none'}.` };
   const next = await confirmVehicle(issueKey, candidate.eventId, { accountId: context?.principal?.accountId || null, via: 'rovo' });
@@ -275,7 +275,7 @@ async function findReportsNearBody(payload, context) {
     placeLabel = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
   } else if (placeText) {
     const g = geocode(placeText);
-    if (!g) return { error: `Yield could not place “${placeText}” in San Francisco. Try a corner (“Mission and 24th”), an address or a fire station.` };
+    if (!g) return { error: `Which Car could not place “${placeText}” in San Francisco. Try a corner (“Mission and 24th”), an address or a fire station.` };
     point = g.point;
     placeLabel = g.label;
   } else {
@@ -316,7 +316,7 @@ function politely(name, fn) {
     } catch (e) {
       if (e instanceof UserError) return { error: e.message };
       console.error(`yield action ${name} failed`, String(e?.stack || e).slice(0, 600));
-      return { error: 'Yield could not finish this just now. Try again; if it keeps failing, the app logs have the details.' };
+      return { error: 'Which Car could not finish this just now. Try again; if it keeps failing, the app logs have the details.' };
     }
   };
 }

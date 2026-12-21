@@ -1,10 +1,10 @@
-# Submit pack: Yield (robotaxi-reports)
+# Submit pack: Which Car (robotaxi-reports)
 
 Prepared on 21 December 2026. Nothing is published. Every field below is ready to paste; steps marked **HUMAN** need the user. The long-form text, which this pack shortens, is [DEVPOST.md](DEVPOST.md).
 
 ## 1. Name and elevator pitch
 
-**Name:** Yield
+**Name:** Which Car
 
 Elevator pitch options:
 
@@ -28,22 +28,22 @@ Elevator pitch options:
 2. **Best Agents** (`rovo:agent`, 2 `rovo:skill`s, 6 `action`s)
 
 Not opted into:
-- **Teamwork Graph:** Yield neither writes to nor reads from the Teamwork Graph.
+- **Teamwork Graph:** Which Car neither writes to nor reads from the Teamwork Graph.
 - **Marketplace:** not submitted for listing. Listing this app would also disable its install link; DONE.md step 7 explains the copy that a listing would need.
 
 ### Bonus write-up: Best app with Atlassian MCP
 
-The MCP tools are on Yield's main path. Matching a report to a car rests on the fleet's own data, and `rovo:mcp` is how that data arrives: the fleet's systems call **`record-vehicle-event`** when a stop, a remote-assistance session, a collision or an emergency yield ends. Yield stores the event, runs its matcher the other way round, and answers with the open reports the event may explain, each with its evidence.
+The MCP tools are on Which Car's main path. Matching a report to a car rests on the fleet's own data, and `rovo:mcp` is how that data arrives: the fleet's systems call **`record-vehicle-event`** when a stop, a remote-assistance session, a collision or an emergency yield ends. Which Car stores the event, runs its matcher the other way round, and answers with the open reports the event may explain, each with its evidence.
 
 Five tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings`, `draft-reporter-reply`. Each read is checked as the caller and returns an error if that check can't be made. The one write accepts only a caller who administers the desk project (or Jira), and only vehicles in the fleet registry. Confirming a vehicle is deliberately not a tool: it starts legal clocks, so a person does it (decision D18). For agents outside Atlassian, an open [`mcp-skill/SKILL.md`](../mcp-skill/SKILL.md) explains each tool, its inputs and how to read the answers.
 
 We tried it on the production install from an outside client (official MCP SDK, Atlassian's OAuth). Report AVR-42 started with no vehicle found. One `record-vehicle-event` call for TW-0277 returned AVR-42 with four lines of evidence, and `get-report-analysis` then showed "best match TW-0277 (strong), not yet confirmed". An event for a vehicle outside the registry was refused, with nothing stored. The app's `forge logs` show each call as `surface=mcp` ([submission/proof/](proof/)).
 
-**Judges: an organization admin must switch on the app's MCP tools first: admin.atlassian.com → Apps → Sites → your site → Connected apps → Yield AV reports → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable. Then add `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` to any MCP client.**
+**Judges: an organization admin must switch on the app's MCP tools first: admin.atlassian.com → Apps → Sites → your site → Connected apps → Which Car → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable. Then add `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` to any MCP client.**
 
 ### Bonus write-up: Best Agents
 
-The **Vehicle report desk** agent works inside a report and across the desk. It uses six actions, grouped into two reusable skills:
+The **Which Car** agent works inside a report and across the desk. It uses six actions, grouped into two reusable skills:
 
 - **Triage a vehicle report** (`get-report-analysis`, `confirm-vehicle-match`, `draft-reporter-reply`, `find-reports-near`): which vehicle it was and how sure the match is, with the evidence, and a draft reply that it says is not sent.
 - **Prepare a regulator filing** (`get-report-analysis`, `list-due-filings`): what a report requires and by when, each rule cited, and what is due across the desk.
@@ -63,29 +63,29 @@ San Francisco 311 closed 1,163 driverless-car complaints, each with "Comment Not
 
 ## What it does
 
-![Yield's user journey. Top row: a fire captain writes one sentence on the help center or by email; Yield reads the facts, each with the captain's words; Yield finds the vehicle in the fleet's own records; an analyst confirms the vehicle. Bottom row: Yield works out what the report requires and by when; the analyst creates the filings, each with the regulator's CSV; sends the reply, which the captain gets by email; and records the submission once the regulator has it.](devpost/diagram-user-flow.png)
+![Which Car's user journey. Top row: a fire captain writes one sentence on the help center or by email; Which Car reads the facts, each with the captain's words; Which Car finds the vehicle in the fleet's own records; an analyst confirms the vehicle. Bottom row: Which Car works out what the report requires and by when; the analyst creates the filings, each with the regulator's CSV; sends the reply, which the captain gets by email; and records the submission once the regulator has it.](devpost/diagram-user-flow.png)
 
-Yield is a Forge app for Jira Service Management. A fire captain writes one sentence, with no plate and no fleet number. Forge LLM reads the facts; code checks each against the captain's words. Yield searches the fleet's own vehicle events near that place and time and explains its best match. On the demo site: TW-0412, 17 seconds after the report was raised. A person confirms. Fixed rules, not the model, decide which NHTSA, DMV and CPUC filings are due, and when. Yield prepares each, in the regulator's CSV template where one exists, and drafts the reply. Every write asks first.
+Which Car is a Forge app for Jira Service Management. A fire captain writes one sentence, with no plate and no fleet number. Forge LLM reads the facts; code checks each against the captain's words. Which Car searches the fleet's own vehicle events near that place and time and explains its best match. On the demo site: TW-0412, 17 seconds after the report was raised. A person confirms. Fixed rules, not the model, decide which NHTSA, DMV and CPUC filings are due, and when. Which Car prepares each, in the regulator's CSV template where one exists, and drafts the reply. Every write asks first.
 
-![Gallery 1, "One sentence in. No plate, no fleet number.": a real Jira Service Management request, AVR-46. The fire captain's sentence says a car sat across the apparatus bay doors at Station 7 for about 8 minutes and Engine 7 could not get out. The Vehicle report panel says: Needs confirmation. Next: confirm the vehicle. TW-0412 is the strong match.](devpost/gallery-1-one-sentence.png)
+![Gallery 1, "One sentence in. No plate, no fleet number.": a real Jira Service Management request, AVR-46. The fire captain's sentence says a car sat across the apparatus bay doors at Station 7 for about 8 minutes and Engine 7 could not get out. The Which Car panel says: Needs confirmation. Next: confirm the vehicle, TW-0412 is a strong match.](devpost/gallery-1-one-sentence.png)
 
-![Gallery 2, "The match explains itself.": the Vehicle report panel on AVR-41. TW-0277, Strong match, Synthetic data. Collision on 21 December 2026 at 02:45, moved by a remote driver. Evidence: a collision 7 m from Valencia St and 17th St; at 02:45, where the report says "this morning around 2:45". Buttons: Confirm vehicle, Not this vehicle.](devpost/gallery-2-match-evidence.png)
+![Gallery 2, "The match explains itself.": the Which Car panel. A street map puts TW-0412 14 m from the reported place, Fire Station 7, with two other vehicles nearby. A timeline shows its stop inside the reported time. The card says Strong match, with the button Confirm vehicle.](devpost/gallery-2-match-evidence.png)
 
 ![Gallery 3, "Nothing happens until a person says so.": three real dialogs from AVR-46. Confirm TW-0412? (stopped 02:33 to 02:42, 9 minutes, a field technician drove it away; you can undo this later). Create 3 filings? (DMV vehicle immobilization by 31 December 2026; CPUC stoppage event and CPUC incident and complaint by 1 February 2027). Send this reply? (the reporter gets it by email, sent as you).](devpost/gallery-3-asks-first.png)
 
-![Gallery 4, "Filings in the regulators' own files.": the Filings page lists three regulator files built from the rows: AVD000.VIR.Q4.2026.csv (DMV Vehicle Immobilizations, Q4 2026, by 31 December 2026), PSG0000000_202612_AV_Stoppage-Incident_Part0.csv and PSG0000000_202612_AV_Incidents_Complaints_Part0.csv (CPUC, by 1 February 2027). Each one has every cell filled. Yield never files anything itself.](devpost/gallery-4-filings.png)
+![Gallery 4, "Filings in the regulators' own files.": the Filings page lists three regulator files built from the rows: AVD000.VIR.Q4.2026.csv (DMV Vehicle Immobilizations, Q4 2026, by 31 December 2026), PSG0000000_202612_AV_Stoppage-Incident_Part0.csv and PSG0000000_202612_AV_Incidents_Complaints_Part0.csv (CPUC, by 1 February 2027). Each one has every cell filled. Which Car never files anything itself.](devpost/gallery-4-filings.png)
 
-![Gallery 5, "Ask the desk's agent. It asks before it writes.": three Rovo chat panels inside AVR-42. 1: the Vehicle report desk agent explains the strong match for TW-0277 (stopped 15 m from Hayes St and Fillmore St, 03:08 to 03:13, about 5 minutes). 2: after "Please confirm TW-0277", Rovo shows its review card: Confirm vehicle match, AVR-42, TW-0277, with Confirm selected and Cancel. 3: the confirmation is recorded and can be undone, and the CPUC stoppage filing is now required by 1 February 2027.](devpost/gallery-5-rovo-agent.png)
+![Gallery 5, "Ask the desk's agent. It asks before it writes.": three Rovo chat panels inside AVR-42. 1: the Which Car agent explains the strong match for TW-0277 (stopped 15 m from Hayes St and Fillmore St, 03:08 to 03:13, about 5 minutes). 2: after "Please confirm TW-0277", Rovo shows its review card: Confirm vehicle match, AVR-42, TW-0277, with Confirm selected and Cancel. 3: the confirmation is recorded and can be undone, and the CPUC stoppage filing is now required by 1 February 2027.](devpost/gallery-5-rovo-agent.png)
 
 ## How we built it
 
 All on Forge: a trigger and queue read each report, Forge LLM extracts quoted facts, and code geocodes, matches vehicles and applies the rules. The UI Kit panel, Rovo agent and `rovo:mcp` call the same actions.
 
-![Yield's architecture. Inside the Atlassian site: a JSM request (help center or email) goes to a Forge trigger and queue, then Forge LLM (facts, each with a quote), then rules in code (place, match, duties, rows), then the Vehicle report panel on the request, and the Filings page (sub-tasks with CSVs). The fleet's own systems, or any MCP client, call record-vehicle-event through the Atlassian MCP server (5 Yield tools) into Forge storage (fleet events), which feeds the rules. The Rovo agent (Vehicle report desk) uses the same actions. The analyst approves Confirm vehicle, Create filings and Send reply on the panel, and Record submission on the Filings page. The reply goes to the reporter's email; a person files with NHTSA, the DMV and the CPUC on their own forms.](devpost/diagram-architecture.png)
+![Which Car's architecture. Inside the Atlassian site: a JSM request (help center or email) goes to a Forge trigger and queue, then Forge LLM (facts, each with a quote), then rules in code (place, match, duties, rows), then the Which Car panel on the request, and the Filings page (sub-tasks with CSVs). The fleet's own systems, or any MCP client, call record-vehicle-event through the Atlassian MCP server (5 Which Car tools) into Forge storage (fleet events), which feeds the rules. The Rovo agent (Which Car) uses the same actions. The analyst approves Confirm vehicle, Create filings and Send reply on the panel, and Record submission on the Filings page. The reply goes to the reporter's email; a person files with NHTSA, the DMV and the CPUC on their own forms.](devpost/diagram-architecture.png)
 
 ## Challenges we ran into
 
-- **Regulations are not written as code.** We encoded only rules we could quote. Where the text is unclear (which quarter a DMV date covers), Yield says "confirm with the DMV".
+- **Regulations are not written as code.** We encoded only rules we could quote. Where the text is unclear (which quarter a DMV date covers), Which Car says "confirm with the DMV".
 - **A report is notice.** NHTSA counts unverified customer reports as notice, so intake had to be fast and leave an audit trail.
 - **The model never decides.** It reads; code checks its quotes and applies the rules. A model outage weakens the reading, never the duties.
 - **Honest rows.** An event sent through MCP once produced "no passenger aboard" although the fleet never said so. Now anything unknown is left open for a person.
@@ -95,7 +95,7 @@ All on Forge: a trigger and queue read each report, Forge LLM extracts quoted fa
 - The reporter's whole job is one sentence. Nobody asks them for a plate.
 - Every value shows its source: the reporter's words, the vehicle record or the rule text.
 - The geocoder was measured on 930 real 311 records: a median error of 14 m for addresses and 0 m for intersections. 86 unit tests pass.
-- Real public data throughout. The fleet is the only synthetic part, and the app labels it wherever it appears.
+- Real public data throughout. The fleet is the only synthetic part, and the README says exactly what it covers.
 
 ## What's next
 
@@ -104,27 +104,27 @@ Other cities' streets and other states' rules, and fleet telemetry calling `reco
 ## Links
 
 - Code: https://github.com/thexplorers42/yield-av-reports
-- Install link for judges: [Install Yield (production)](https://developer.atlassian.com/console/install/5fea41b1-4b21-4461-aa39-59edcbe3d0b1?signature=AYABeOBN9KelvCGZNVjJqJ%2FR4iQAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBA6hTAYU5coIP0SeZtBdmtgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9by7QFoYYCUwFL2AIBEIA78AmzTKrT6SIrPOFASwI3YGIl2HRF7tHUb%2BpoVWLOJXDAhw%2FjSpaiBn%2F5TttzNbo%2BknyKm1EH6D%2BJYnAAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF%2FzNh4l902j9EvVU%2FHSt%2BtAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjgB3HJ5iwC4g9IO6AgEQgDv9YC7VnQpjzj9z9EojMxVWbIRGG0rcw1w4rLbikICsmYIxz56CkLuQkNQeETFC1eHMEcVPK3me8wP9ZwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZwyCrO%2FnTRVesS9GOKne20AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzY7qn%2FlzDIwuC%2FGH8CARCAO66LhDYNcbbBLkTr6XrRjI47t4zfrhYC9J6pNswoG4a7iOi7rGTawU9T%2BkoXZacst2j2xBguymil%2FLjVAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFnccKj5JR9uzLHnoynW99H%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI7xKaVxm%2FBJECmMwTMcxaF4Vp1LQ9rvBWFE1e7e7%2FdYemz5Q8SiZWOqMhJ%2FO2i5rURDILmLo83f39ayuFsGDHByb4%3D&product=jira)
+- Install link for judges: [Install Which Car (production)](https://developer.atlassian.com/console/install/5fea41b1-4b21-4461-aa39-59edcbe3d0b1?signature=AYABeOBN9KelvCGZNVjJqJ%2FR4iQAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBA6hTAYU5coIP0SeZtBdmtgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9by7QFoYYCUwFL2AIBEIA78AmzTKrT6SIrPOFASwI3YGIl2HRF7tHUb%2BpoVWLOJXDAhw%2FjSpaiBn%2F5TttzNbo%2BknyKm1EH6D%2BJYnAAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF%2FzNh4l902j9EvVU%2FHSt%2BtAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjgB3HJ5iwC4g9IO6AgEQgDv9YC7VnQpjzj9z9EojMxVWbIRGG0rcw1w4rLbikICsmYIxz56CkLuQkNQeETFC1eHMEcVPK3me8wP9ZwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZwyCrO%2FnTRVesS9GOKne20AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzY7qn%2FlzDIwuC%2FGH8CARCAO66LhDYNcbbBLkTr6XrRjI47t4zfrhYC9J6pNswoG4a7iOi7rGTawU9T%2BkoXZacst2j2xBguymil%2FLjVAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFnccKj5JR9uzLHnoynW99H%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI7xKaVxm%2FBJECmMwTMcxaF4Vp1LQ9rvBWFE1e7e7%2FdYemz5Q8SiZWOqMhJ%2FO2i5rURDILmLo83f39ayuFsGDHByb4%3D&product=jira)
 - MCP server (after an admin switches on the tools): https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1
 - Demo video: <video link>
 
-## How Yield meets the technology requirement
+## How Which Car meets the technology requirement
 
-Yield is a Forge app (Node.js 24 runtime, UI Kit). It integrates with **Jira Service Management** (service project, request types, customer organizations, portal and email intake, public replies, a queue page) and **Jira** (product trigger, issue panel, issue properties indexed for JQL, sub-tasks with due dates and attachments). It also uses **Rovo**: an agent, skills and actions, plus an MCP server through `rovo:mcp`. Reports are read with Forge LLM, and vehicle events live in Forge storage. Nothing leaves Atlassian: geocoding uses data shipped inside the app, and Forge reports the production version as eligible for Runs on Atlassian.
+Which Car is a Forge app (Node.js 24 runtime, UI Kit). It integrates with **Jira Service Management** (service project, request types, customer organizations, portal and email intake, public replies, a queue page) and **Jira** (product trigger, issue panel, issue properties indexed for JQL, sub-tasks with due dates and attachments). It also uses **Rovo**: an agent, skills and actions, plus an MCP server through `rovo:mcp`. Reports are read with Forge LLM, and vehicle events live in Forge storage. Nothing leaves Atlassian: geocoding uses data shipped inside the app, and Forge reports the production version as eligible for Runs on Atlassian.
 
 ## Testing (for judges)
 
-**Testing needs a site with Rovo:** a Jira Cloud site with Jira Service Management and Rovo. A Forge demo site from `forge site provision` has both; Cloud developer sites have no Rovo. If Forge LLM is not available, Yield reads reports with its rules and says so.
+**Testing needs a site with Rovo:** a Jira Cloud site with Jira Service Management and Rovo. A Forge demo site from `forge site provision` has both; Cloud developer sites have no Rovo. If Forge LLM is not available, Which Car reads reports with its rules and says so.
 
-1. **Install** from [Install Yield (production)](https://developer.atlassian.com/console/install/5fea41b1-4b21-4461-aa39-59edcbe3d0b1?signature=AYABeOBN9KelvCGZNVjJqJ%2FR4iQAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBA6hTAYU5coIP0SeZtBdmtgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9by7QFoYYCUwFL2AIBEIA78AmzTKrT6SIrPOFASwI3YGIl2HRF7tHUb%2BpoVWLOJXDAhw%2FjSpaiBn%2F5TttzNbo%2BknyKm1EH6D%2BJYnAAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF%2FzNh4l902j9EvVU%2FHSt%2BtAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjgB3HJ5iwC4g9IO6AgEQgDv9YC7VnQpjzj9z9EojMxVWbIRGG0rcw1w4rLbikICsmYIxz56CkLuQkNQeETFC1eHMEcVPK3me8wP9ZwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZwyCrO%2FnTRVesS9GOKne20AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzY7qn%2FlzDIwuC%2FGH8CARCAO66LhDYNcbbBLkTr6XrRjI47t4zfrhYC9J6pNswoG4a7iOi7rGTawU9T%2BkoXZacst2j2xBguymil%2FLjVAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFnccKj5JR9uzLHnoynW99H%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI7xKaVxm%2FBJECmMwTMcxaF4Vp1LQ9rvBWFE1e7e7%2FdYemz5Q8SiZWOqMhJ%2FO2i5rURDILmLo83f39ayuFsGDHByb4%3D&product=jira) (site admin).
-2. **Set up (about a minute):** Jira settings → Apps → **Yield setup** → Create the desk (for example key `AVR`) → Load the demo fleet → optionally Add demo reporter (an `example.com` address works) → Raise a sample report ("A vehicle blocked a fire station").
-3. **The main journey (about three minutes):** open the new request. Within about 20 seconds the panel shows the facts with the captain's words and **TW-0412** as a strong match with its evidence. Then Confirm vehicle → Create filings (three for this sample) → Send reply. Open **Filings** in the project sidebar to review each row and download a regulator file.
-4. **Rovo:** Rovo chat → **Vehicle report desk** → "What filings are due in the next 14 days?", or from a report, "Which vehicle was this, and how sure is the match?".
-5. **MCP:** an admin switches on the app's tools (admin.atlassian.com → Apps → Sites → your site → Connected apps → Yield AV reports → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable). Then connect any MCP client to the server link above and call `list-due-filings`, or record a stop with `record-vehicle-event` (example in the README).
+1. **Install** from [Install Which Car (production)](https://developer.atlassian.com/console/install/5fea41b1-4b21-4461-aa39-59edcbe3d0b1?signature=AYABeOBN9KelvCGZNVjJqJ%2FR4iQAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBA6hTAYU5coIP0SeZtBdmtgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9by7QFoYYCUwFL2AIBEIA78AmzTKrT6SIrPOFASwI3YGIl2HRF7tHUb%2BpoVWLOJXDAhw%2FjSpaiBn%2F5TttzNbo%2BknyKm1EH6D%2BJYnAAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF%2FzNh4l902j9EvVU%2FHSt%2BtAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjgB3HJ5iwC4g9IO6AgEQgDv9YC7VnQpjzj9z9EojMxVWbIRGG0rcw1w4rLbikICsmYIxz56CkLuQkNQeETFC1eHMEcVPK3me8wP9ZwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZwyCrO%2FnTRVesS9GOKne20AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzY7qn%2FlzDIwuC%2FGH8CARCAO66LhDYNcbbBLkTr6XrRjI47t4zfrhYC9J6pNswoG4a7iOi7rGTawU9T%2BkoXZacst2j2xBguymil%2FLjVAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFnccKj5JR9uzLHnoynW99H%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI7xKaVxm%2FBJECmMwTMcxaF4Vp1LQ9rvBWFE1e7e7%2FdYemz5Q8SiZWOqMhJ%2FO2i5rURDILmLo83f39ayuFsGDHByb4%3D&product=jira) (site admin).
+2. **Set up (about a minute):** Jira settings → Apps → **Which Car setup** → Create the desk (for example key `AVR`) → Load the fleet → optionally add a reporter (an `example.com` address works) → Raise a report: **Blocked fire station**.
+3. **The main journey (about three minutes):** open the new request. Within about 20 seconds the panel shows the facts with the captain's words and **TW-0412** as a strong match with its evidence. Then Confirm vehicle → Create filings (three for this sample) → Send reply. Open **Which Car filings** in the project sidebar to review each row and download a regulator file.
+4. **Rovo:** Rovo chat → **Which Car** → "What filings are due in the next 14 days?", or from a report, "Which vehicle was this, and how sure is the match?".
+5. **MCP:** an admin switches on the app's tools (admin.atlassian.com → Apps → Sites → your site → Connected apps → Which Car → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable). Then connect any MCP client to the server link above and call `list-due-filings`, or record a stop with `record-vehicle-event` (example in the README).
 
 ## AI assistance
 
-We built Yield with an AI coding assistant (Claude, by Anthropic), working from a written brief, for research, code, tests and documentation. Product decisions are logged with their reasons in DECISIONS.md. Every duty rule is quoted from its source, and every number comes from a dataset and the script that measured it. Inside the product, Forge LLM only reads facts out of a report, and code checks each quote. It never decides a duty or sends anything. The demo film, once published, will list its AI voice, generated music and AI-generated images in its description. Development started after the hackathon opened; see the commit history.
+We built Which Car with an AI coding assistant (Claude, by Anthropic), working from a written brief, for research, code, tests and documentation. Product decisions are logged with their reasons in DECISIONS.md. Every duty rule is quoted from its source, and every number comes from a dataset and the script that measured it. Inside the product, Forge LLM only reads facts out of a report, and code checks each quote. It never decides a duty or sends anything. The demo film, once published, will list its AI voice, generated music and AI-generated images in its description. Development started after the hackathon opened; see the commit history.
 ```
 
 Word counts, images not counted: Inspiration 29, What it does 101, How we built it 36, What's next 16. These match the skill's lengths. The requirement, testing and AI sections come after the story because the Codegeist rules ask for them and Devpost has no separate fields.
@@ -137,13 +137,13 @@ All of these are really used. Forge LLM runs Claude Haiku (the app's logs name t
 
 ## 5. Judge install link (DONE)
 
-**DONE:** the install link is [Install Yield (production)](https://developer.atlassian.com/console/install/5fea41b1-4b21-4461-aa39-59edcbe3d0b1?signature=AYABeOBN9KelvCGZNVjJqJ%2FR4iQAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBA6hTAYU5coIP0SeZtBdmtgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9by7QFoYYCUwFL2AIBEIA78AmzTKrT6SIrPOFASwI3YGIl2HRF7tHUb%2BpoVWLOJXDAhw%2FjSpaiBn%2F5TttzNbo%2BknyKm1EH6D%2BJYnAAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF%2FzNh4l902j9EvVU%2FHSt%2BtAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjgB3HJ5iwC4g9IO6AgEQgDv9YC7VnQpjzj9z9EojMxVWbIRGG0rcw1w4rLbikICsmYIxz56CkLuQkNQeETFC1eHMEcVPK3me8wP9ZwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZwyCrO%2FnTRVesS9GOKne20AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzY7qn%2FlzDIwuC%2FGH8CARCAO66LhDYNcbbBLkTr6XrRjI47t4zfrhYC9J6pNswoG4a7iOi7rGTawU9T%2BkoXZacst2j2xBguymil%2FLjVAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFnccKj5JR9uzLHnoynW99H%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI7xKaVxm%2FBJECmMwTMcxaF4Vp1LQ9rvBWFE1e7e7%2FdYemz5Q8SiZWOqMhJ%2FO2i5rURDILmLo83f39ayuFsGDHByb4%3D&product=jira), pasted into this pack, DEVPOST.md and the README. How it was made:
+**DONE:** the install link is [Install Which Car (production)](https://developer.atlassian.com/console/install/5fea41b1-4b21-4461-aa39-59edcbe3d0b1?signature=AYABeOBN9KelvCGZNVjJqJ%2FR4iQAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBA6hTAYU5coIP0SeZtBdmtgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9by7QFoYYCUwFL2AIBEIA78AmzTKrT6SIrPOFASwI3YGIl2HRF7tHUb%2BpoVWLOJXDAhw%2FjSpaiBn%2F5TttzNbo%2BknyKm1EH6D%2BJYnAAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF%2FzNh4l902j9EvVU%2FHSt%2BtAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjgB3HJ5iwC4g9IO6AgEQgDv9YC7VnQpjzj9z9EojMxVWbIRGG0rcw1w4rLbikICsmYIxz56CkLuQkNQeETFC1eHMEcVPK3me8wP9ZwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZwyCrO%2FnTRVesS9GOKne20AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzY7qn%2FlzDIwuC%2FGH8CARCAO66LhDYNcbbBLkTr6XrRjI47t4zfrhYC9J6pNswoG4a7iOi7rGTawU9T%2BkoXZacst2j2xBguymil%2FLjVAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFnccKj5JR9uzLHnoynW99H%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI7xKaVxm%2FBJECmMwTMcxaF4Vp1LQ9rvBWFE1e7e7%2FdYemz5Q8SiZWOqMhJ%2FO2i5rURDILmLo83f39ayuFsGDHByb4%3D&product=jira), pasted into this pack, DEVPOST.md and the README. How it was made:
 
-1. Open https://developer.atlassian.com/console/myapps/5fea41b1-4b21-4461-aa39-59edcbe3d0b1/manage/distribution (developer console → **Yield AV reports** → Distribution).
+1. Open https://developer.atlassian.com/console/myapps/5fea41b1-4b21-4461-aa39-59edcbe3d0b1/manage/distribution (developer console → **Which Car** → Distribution).
 2. **Distribution controls → Edit → Sharing** → Save.
 3. Copy the installation link. Paste it into the Devpost "install link" field and in place of `<install link>` in this pack, [DEVPOST.md](DEVPOST.md) (Links and Testing step 1) and the README ("From the install link").
 
-The link installs **production 3.4.0**, the version deployed and walked through on the demo site (DONE.md). **Warning:** apps submitted for Marketplace listing can't be shared through an installation link, so don't submit this app to Marketplace while judges are using the link (DONE.md step 7).
+The link installs **production 3.7.0**, the version deployed on the demo site. **Warning:** apps submitted for Marketplace listing can't be shared through an installation link, so don't submit this app to Marketplace while judges are using the link (DONE.md step 7).
 
 ## 6. Video
 
@@ -151,12 +151,12 @@ The link installs **production 3.4.0**, the version deployed and walked through 
 
 Everything below is a **DRAFT** for when the film exists. Check each line against the final cut before uploading.
 
-**TITLE (DRAFT):** `Yield: which driverless car blocked Engine 7? (Forge app for Jira Service Management)`
+**TITLE (DRAFT):** `Which Car: which driverless car blocked Engine 7? (Forge app for Jira Service Management)`
 
 **DESCRIPTION (DRAFT)**, from the upload text in `docs/demo/script.md`:
 
 ```text
-A fire crew can't get out of its own station because a car with nobody in it is stopped across the door. Afterwards they are asked for a plate number they never had time to note. Yield, a Forge app for Jira Service Management, lets them write one sentence instead. The operator's own vehicle records find the car, a person confirms it, Yield works out which regulator filings the report requires (each with its rule and date), and the reporter gets a real answer.
+A fire crew can't get out of its own station because a car with nobody in it is stopped across the door. Afterwards they are asked for a plate number they never had time to note. Which Car, a Forge app for Jira Service Management, lets them write one sentence instead. The operator's own vehicle records find the car, a person confirms it, Which Car works out which regulator filings the report requires (each with its rule and date), and the reporter gets a real answer.
 
 Built with Atlassian Forge: a Jira Service Management issue panel, queue page and admin page in UI Kit; a product trigger; Forge LLM; a Rovo agent with skills and actions; and an Atlassian MCP server tool (rovo:mcp) that the fleet uses to report each stop.
 
@@ -166,7 +166,7 @@ What is real and what is not:
 - The opening scenes are a dramatisation made with AI-generated images. No real car, station or person is shown, and the incident did not happen at Station 7, which is a real place used by the demo data.
 - The quoted captain is a real San Francisco Fire captain, quoted from the SF Standard (10 July 2026). He is not the person in the story, which is a composite.
 - The 311 numbers and the "Comment Noted" note are real: DataSF "311 Cases", Autonomous Vehicle Complaints, 10 April 2025 to 19 December 2026 (PDDL). The fire station locations are DataSF City Facilities, and the regulator rules are quoted from the CPUC, the California DMV and NHTSA.
-- The operator, its fleet, vehicle TW-0412 and its stop, the captain's sentence and the reply are synthetic and labelled in the app.
+- The operator, its fleet, vehicle TW-0412 and its stop, the captain's sentence and the reply are synthetic.
 - The narration is an AI voice; the music is generated.
 - Typing and waiting are sped up, and the film joins takes of one continuous run.
 
@@ -184,7 +184,7 @@ Credits
 
 ## 7. Repo readiness (public `github.com/thexplorers42/yield-av-reports`)
 
-**Proposed repo name:** `thexplorers42/yield-av-reports`. It matches the package name (`app/package.json`) and the app's name in Atlassian admin ("Yield AV reports"), and it was not taken in the org on 21 December 2026.
+**Proposed repo name:** `thexplorers42/yield-av-reports`. It matches the package name (`app/package.json`) and the app's name in Atlassian admin ("Which Car"), and it was not taken in the org on 21 December 2026.
 
 **PUSH-READY: yes.** `main` was rewritten locally with `git-filter-repo --refs main --replace-text` and checked afterwards. It still has 25 commits, the same authors, dates and messages, and the same final tree. The shared secret scan, the OCR scan of all 12 image blobs and the email check now come back clean, apart from the 6 role mailboxes that were kept on purpose. What was found and done:
 
@@ -214,7 +214,7 @@ Never `--all` or `--mirror`. After the push, `gh repo view thexplorers42/yield-a
 
 ## 8. Images (`submission/devpost/`)
 
-All screenshots are real: production Yield 3.4.0 on the Codegeist demo site, 21 December 2026, from the walk and Rovo captures in the git-ignored `.dev/`. The crops leave out the top bar, the sidebar and the line naming the site admin, and no image shows an account name, email or the site address (OCR-checked). The captions and frames are the only added parts. Each image was checked full size and at 320 px wide.
+All screenshots are real: production Which Car (3.7.0 for galleries 1 to 4; gallery 5 was taken on 3.4.0, before the rename) on the Codegeist demo site, 21 December 2026, from the walk and Rovo captures in the git-ignored `.dev/`. The crops leave out the top bar, the sidebar and the line naming the site admin, and no image shows an account name, email or the site address (OCR-checked). The captions and frames are the only added parts. Each image was checked full size and at 320 px wide.
 
 | File | Size | Shows | Gallery caption |
 |---|---|---|---|
@@ -225,7 +225,7 @@ All screenshots are real: production Yield 3.4.0 on the Codegeist demo site, 21 
 | [gallery-3-asks-first.png](devpost/gallery-3-asks-first.png) | 1400×1714, 338 KB | The three confirmation dialogs from AVR-46 | Nothing happens until a person says so. |
 | [gallery-4-filings.png](devpost/gallery-4-filings.png) | 1400×1002, 197 KB | The Filings page: three regulator files | Filings in the regulators' own files. |
 | [gallery-5-rovo-agent.png](devpost/gallery-5-rovo-agent.png) | 1400×841, 279 KB | Rovo in AVR-42: answer, review card, confirmation | Ask the desk's agent. It asks before it writes. |
-| [diagram-user-flow.png](devpost/diagram-user-flow.png) | 1400×792, 193 KB | The user journey (from `submission/diagrams/user-journey.mmd`) | The journey: people in blue, Yield in grey. |
+| [diagram-user-flow.png](devpost/diagram-user-flow.png) | 1400×792, 193 KB | The user journey (from `submission/diagrams/user-journey.mmd`) | The journey: people in blue, Which Car in grey. |
 | [diagram-architecture.png](devpost/diagram-architecture.png) | 1400×2117, 304 KB | The README's architecture diagram, laid out top to bottom so it reads at Devpost's width | How it works: everything inside the Atlassian site. |
 
 Suggested gallery order: thumbnail, gallery 1 to 5, then the two diagrams.
@@ -271,4 +271,4 @@ Needs the coordinator or the user:
 | Regulator template columns | CPUC Stoppage-Incident 29, Incidents-Complaints 50; DMV Immobilizations 11, OL 325 38 | `app/src/lib/rows.js` (TEMPLATES) |
 | Demo fleet | 24 vehicles, 63 events | DONE.md line 13 |
 | Decisions logged | 31 | [DECISIONS.md](../DECISIONS.md) (D1–D31) |
-| Production version | 3.4.0 | DONE.md line 3 |
+| Production version | 3.7.0 | STATUS.md |

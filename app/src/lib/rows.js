@@ -1,5 +1,5 @@
 // Draft rows for the regulators' own templates, with their exact column headers. Every cell says
-// where its value came from; cells only a person can fill are marked, never guessed. Yield
+// where its value came from; cells only a person can fill are marked, never guessed. Which Car
 // prepares these rows; a person reviews and submits them.
 import { localParts, DEFAULT_TZ } from './time.js';
 import { factValue } from './extract.js';
@@ -224,7 +224,7 @@ function immobilizationRow({ facts, event, vehicle, profile }) {
     efforts ? cell(efforts, 'vehicle record') : needs('What was tried before a person moved it'),
     DMV_ACTION[event.resolution] ? cell(DMV_ACTION[event.resolution], 'vehicle record') : needs('How it was removed'),
     codes.length ? cell(codes.join(','), 'report and vehicle record') : cell('5', 'template rule', { note: 'None of codes 1 to 4 applies, so the narrative must describe it' }),
-    cell(narrative(facts, event, tz), 'Yield draft', { note: 'Edit before filing' }),
+    cell(narrative(facts, event, tz), 'Which Car draft', { note: 'Edit before filing' }),
   ];
 }
 

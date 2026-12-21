@@ -159,7 +159,7 @@ export async function showPanelByDefault(issueKey) {
 
 async function requireAnalysis(issueKey) {
   const a = await getProperty(issueKey);
-  if (!a) throw new UserError('Yield has not read this report yet. Use "Read again" and try once more.');
+  if (!a) throw new UserError('Which Car has not read this report yet. Use "Read again" and try once more.');
   return a;
 }
 
@@ -231,7 +231,7 @@ export async function correctFact(issueKey, key, value, { accountId = null } = {
 
 function requiredLine(analysis) {
   const req = analysis.duties.filter((d) => d.status === 'required');
-  if (!req.length) return 'No filings are required by the rules Yield checks.';
+  if (!req.length) return 'No filings are required by the rules Which Car checks.';
   return `Required: ${req.map((d) => `${d.title}${d.due ? ` (${d.due.label})` : ''}`).join('; ')}.`;
 }
 
@@ -242,7 +242,7 @@ function filingSummary(duty, analysis) {
 
 function filingDescription(duty, analysis, issueKey, row, fileName) {
   const blocks = [
-    adf.panel('info', adf.p(`Prepared from ${issueKey}. Check it, submit it to the ${duty.regulator}, then record the reference on the Filings page.`)),
+    adf.panel('info', adf.p(`Prepared from ${issueKey}. Check it, submit it to the ${duty.regulator}, then record the reference on the Which Car filings page.`)),
     adf.h(3, 'Due'),
     adf.p(duty.due ? `${duty.due.label}. ${duty.due.basis || ''}`.trim() : 'No fixed date.'),
     adf.h(3, 'Why this report needs it'),
@@ -292,7 +292,7 @@ function rowFor(duty, analysis, profile) {
 export async function createFilings(issueKey, dutyIds, { accountId = null, via = 'panel' } = {}) {
   const analysis = await requireAnalysis(issueKey);
   const [desk, profile] = await Promise.all([getDesk(), getProfile()]);
-  if (!desk?.subtaskTypeId) throw new UserError('The desk has no sub-task type. Run setup again from Apps > Yield setup.');
+  if (!desk?.subtaskTypeId) throw new UserError('The desk has no sub-task type. Run setup again from Apps > Which Car setup.');
   const projectKey = issueKey.split('-')[0];
   const who = via === 'panel' ? 'user' : 'app';
   const created = [];

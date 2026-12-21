@@ -2,11 +2,11 @@
 # Ask Yield's Rovo agent one question in Rovo chat, in the shared signed-in Safari window, as one locked run:
 #   ../tools/with-browser scripts/rovo-ask.sh "<question>" <out-prefix> [page=/jira/servicedesk/projects/AVR2/queues]
 # Needs the shared browser tools in ../tools (they are not part of this repository). It opens the page, opens
-# Rovo chat, switches to the "Vehicle report desk" agent, sends the question, waits for the answer and prints it.
+# Rovo chat, switches to the "Which Car" agent, sends the question, waits for the answer and prints it.
 # Screenshots go to <out-prefix>-N.png: keep them out of git (they show the account's name).
 # Then `node scripts/proof-logs.mjs 15m` shows the agent's action calls (surface=rovo-chat).
 T="$(cd "$(dirname "$0")/../../tools" && pwd)"
-q="$1"; p="$2"; page="${3:-/jira/servicedesk/projects/AVR2/queues}"; AGENT="Vehicle report desk"
+q="$1"; p="$2"; page="${3:-/jira/servicedesk/projects/AVR2/queues}"; AGENT="Which Car"
 [ -z "$q" ] || [ -z "$p" ] && { sed -n '2,3p' "$0"; exit 1; }
 CHAT='document.querySelector("[data-testid=\"conversation-assistant.ui.conversation-assistant\"]")'
 js() { "$T/js" "$1"; }

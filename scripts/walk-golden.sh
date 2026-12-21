@@ -1,7 +1,7 @@
 #!/bin/bash
 # The README's main journey (step 3), walked by hand in the shared signed-in Safari window as one locked run:
 #   ../tools/with-browser scripts/walk-golden.sh <out-prefix> [desk-key=AVR] [ISSUE-KEY to resume on, instead of raising]
-# Raises "A vehicle blocked a fire station" from Yield setup, opens the request, waits for the panel's
+# Raises "Blocked fire station" from Which Car setup, opens the request, waits for the panel's
 # reading, presses Confirm vehicle, Create filings and Send reply in the panel, then opens the Filings page.
 # Prints what each step showed. Screenshots go to <out-prefix>-N.png: keep them out of git.
 T="$(cd "$(dirname "$0")/../../tools" && pwd)"; HERE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -24,8 +24,8 @@ moved_on() { [ "$(newest)" != "$1" ] && echo true || echo false; }
 if [ -z "$R" ]; then
   before=$(newest)
   "$T/look" "$SETUP" "$p-0.png" 20 >/dev/null 2>&1; rc=$?; [ $rc -eq 3 ] && { echo "human check: stop and tell the coordinator"; exit 3; }
-  wait_for 60 has_button 'A vehicle blocked a fire station' || { echo "0 setup page did not load"; snap "$p-0b.png"; exit 1; }
-  echo "1 $(click 'A vehicle blocked a fire station') at $(date -u +%FT%TZ)"
+  wait_for 60 has_text 'Raise a report' || { echo "0 setup page did not load"; snap "$p-0b.png"; exit 1; }
+  echo "1 $(js "[...document.querySelectorAll('[role=tab]')].find(t => t.innerText.trim() === 'Raise a report').click()"; sleep 2; js "(() => { const b = [...document.querySelectorAll('button')].filter(b => b.innerText.trim() === 'Raise')[0]; b.click(); return 'raised'; })()") at $(date -u +%FT%TZ)"
   wait_for 90 moved_on "$before" || { echo "1 no new request"; snap "$p-1.png"; exit 1; }
   R=$(newest); echo "1 raised $R"
 fi
@@ -41,7 +41,7 @@ dialog_press() {
 }
 any_step() { js "['Confirm vehicle', 'Create filings', 'Send reply'].some(l => [...document.querySelectorAll('button')].some(b => b.innerText.trim().startsWith(l) && !b.disabled)) + ''"; }
 wait_for 120 any_step || { echo "2 the panel offered no step"; snap "$p-2b.png"; exit 1; }
-echo "2 panel at $(date -u +%FT%TZ): $(js "(() => { const t = document.body.innerText; const i = t.indexOf('Next:'); return i < 0 ? 'no Next line' : t.slice(i, i + 90).replace(/\s+/g, ' '); })()")"
+echo "2 panel at $(date -u +%FT%TZ): $(js "(() => { const t = document.body.innerText; const i = t.indexOf('Confirm the vehicle'); return i < 0 ? 'no next step' : t.slice(i, i + 90).replace(/\s+/g, ' '); })()")"
 snap "$p-3-read.png"
 if [ "$(has_button 'Confirm vehicle')" = "true" ]; then
   echo "3 $(click 'Confirm vehicle')"; dialog_press 'Confirm vehicle'
@@ -49,7 +49,7 @@ if [ "$(has_button 'Confirm vehicle')" = "true" ]; then
 fi
 if [ "$(has_button 'Create filings')" = "true" ]; then
   echo "4 $(click 'Create filings')"; dialog_press 'Create filings'
-  wait_for 90 has_text 'Filing created' || { echo "4 no filings"; snap "$p-4b.png"; exit 1; }
+  wait_for 90 has_button 'Send reply' || { echo "4 no filings"; snap "$p-4b.png"; exit 1; }
 fi
 echo "4 filings: $("$HERE/scripts/jira.sh" GET "/rest/api/3/issue/$R?fields=subtasks" | python3 -c "import sys,json; print(', '.join(s['key'] + ' ' + s['fields']['summary'][:48] for s in json.load(sys.stdin)['fields']['subtasks']))")"
 snap "$p-4-filings.png"
@@ -61,8 +61,8 @@ echo "5 reply: $(has_text 'Reply sent') at $(date -u +%FT%TZ)"
 snap "$p-5-replied.png"
 
 "$T/look" "/jira/servicedesk/projects/$KEY/queues" "$p-6.png" 10 >/dev/null 2>&1
-echo "6 filings page: $(js "(() => { const a = [...document.querySelectorAll('a')].find(a => a.innerText.trim() === 'Filings'); if (!a) return 'no Filings link'; a.click(); return 'opened'; })()")"
+echo "6 filings page: $(js "(() => { const a = [...document.querySelectorAll('a')].find(a => a.innerText.trim() === 'Which Car filings'); if (!a) return 'no filings link'; a.click(); return 'opened'; })()")"
 sleep 12
 snap "$p-6-filings.png"
-echo "6 shows: $(js "(() => { const t = document.body.innerText; const i = t.indexOf('Filings'); return t.includes('Review row') ? 'Review row present; ' + (t.match(/\d+ cells? still need/g) || []).join(', ') : 'no Review row'; })()")"
+echo "6 shows: $(js "(() => { const t = document.body.innerText; const i = t.indexOf('Filings'); return t.includes('Review row') ? 'Review row present; ' + (t.match(/\d+ of \d+ to fill/g) || []).join(', ') : 'no Review row'; })()")"
 echo "done $R"

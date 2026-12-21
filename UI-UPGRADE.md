@@ -1,10 +1,10 @@
-# Yield UI upgrade: research and design
+# Which Car UI upgrade: research and design
 
 Written 2026-12-21 23:10 UTC, before the code. Brief: `apps/UI-UPGRADE-BRIEF.md`.
 
 ## 1. What fits, from the docs
 
-| Option | Finding | Use in Yield |
+| Option | Finding | Use in Which Car |
 |---|---|---|
 | `ProgressTracker` | Up to 6 short steps, each with a status and a click handler | The report's journey at the top of the panel; setup progress |
 | `Tabs` (controlled) | `selected` and `onChange` | One job per view in place of a long scroll; opens on the step that is next |
@@ -34,7 +34,7 @@ Written 2026-12-21 23:10 UTC, before the code. Brief: `apps/UI-UPGRADE-BRIEF.md`
 - **Now:** a paragraph, a card of files, then a table.
 - **Next:** four figures (open, next deadline, columns to fill, late), a timeline of real deadlines, then tabs: Open, Submitted, Regulator files. Each row shows how much of the regulator's row is filled.
 
-### Yield setup (admin page)
+### Which Car setup (admin page)
 - **One glance:** is the desk ready, and what is left.
 - **Now:** seven numbered cards with long text and a demo-data banner.
 - **Next:** a tracker (Desk, Fleet, First report), then tabs: Desk, Fleet, Try it out, City 311, Agent and tools. Each tab has one action and at most one sentence.

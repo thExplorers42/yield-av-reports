@@ -1,5 +1,7 @@
 # STATUS.md
 
+**UI upgrade and rename to Which Car** (2026-12-21): production **3.7.0**. New panel, filings page and setup page, with a map, a deadline timeline and a per-person tour (D32, D33). Before and after: `submission/ui-upgrade/`.
+
 **DONE** (2026-12-21 16:56 UTC). USAGE-E2E.md is written: install, setup, every screen, the Rovo agent, MCP, automation, reset, limits and troubleshooting, checked on the production install. It marks what was not checked on production in this pass: the Filings page's Save row, Restore, download and Record submission (the full-page modules did not load in the shared test browser), the Rovo prompts beyond the two proven ones, Save profile, Check the desk again, and the reply email and help-center view. The throwaway report AVR-50 and its filings AVR-51/52 were deleted at 16:55:18; the desk is back to AVR-41 to AVR-49.
 
 **Phase:** final review's P0 list done on production (2026-12-21 11:40 UTC). **DONE.md** ("On production") has the proof; REVIEW-FINAL.md has the review.
