@@ -93,7 +93,9 @@ Open Rovo chat and choose **Vehicle report desk**, or open it from a report. Try
 External MCP access is off until an admin turns it on:
 1. In [Atlassian Administration](https://admin.atlassian.com/): **Apps > Sites > your site > Connected apps**, select **Yield AV reports**, open its app details and turn on its tools ([Atlassian's guide](https://support.atlassian.com/organization-administration/docs/configure-tools-for-an-external-mcp-server/)).
 2. In any MCP client (for example the MCP Inspector), add the remote server `https://mcp.atlassian.com/forge/<appId>`. With the install link, `<appId>` is `5fea41b1-4b21-4461-aa39-59edcbe3d0b1`; from source, it is the UUID in `app.id` of `app/manifest.yml` after `forge register`. The client opens Atlassian's OAuth consent; pick the site.
-3. Tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings`, `draft-reporter-reply`. Confirming a vehicle is deliberately not an MCP tool (a person does that).
+3. Tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings`, `draft-reporter-reply`. Confirming a vehicle is deliberately not an MCP tool (a person does that). On a development installation the names end in `_development`.
+
+Tried from an outside client on the demo site: [submission/proof/](submission/proof/) has the tool list, two calls with their answers, and the same calls in the app's `forge logs`.
 
 For agents outside Atlassian, [mcp-skill/SKILL.md](mcp-skill/SKILL.md) tells a fleet's own tooling how to send vehicle events and ask the desk questions with only these tools. [app/skills/](app/skills/) has the two skills the Rovo agent uses: triage a vehicle report, and prepare a regulator filing.
 

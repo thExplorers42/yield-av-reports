@@ -17,8 +17,12 @@ import { FACT_LABELS } from '../lib/analyze.js';
 
 const KEY_RE = /^[A-Z][A-Z0-9_]+-\d+$/;
 
+// Where an action call came from, as far as its payload tells. Rovo in a work item sends context.jira. An MCP
+// client sends cloudId, moduleKey and userAccess (seen live, 2026-12-21), and Rovo chat away from a work item is not
+// known to send anything different, so those two share a label; the logs' times tell them apart.
 function surface(payload) {
-  return payload?.context?.jira ? 'rovo-in-jira' : payload?.context ? 'rovo' : 'mcp-or-chat';
+  if (payload?.context?.jira) return 'rovo-in-jira';
+  return payload?.context ? 'rovo-chat-or-mcp' : 'no-context';
 }
 
 function log(action, payload, context, extra = {}) {

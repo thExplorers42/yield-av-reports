@@ -1,0 +1,7 @@
+forge logs, development, last 10m: 5 action call(s); 0 from the live tests' hook; 5 from Rovo or an MCP client.
+  2026-12-21T07:23:23.461Z  list-due-filings  surface=rovo  caller=user  invocation 8de71164
+  2026-12-21T07:23:28.084Z  get-report-analysis  surface=rovo  caller=user  invocation d61cc480
+  2026-12-21T07:26:04.417Z  find-reports-near  surface=rovo  caller=user  invocation 96c2d954
+  2026-12-21T07:29:06.445Z  list-due-filings  surface=rovo-chat-or-mcp  caller=user  invocation 2cabf54b
+  2026-12-21T07:29:10.462Z  get-report-analysis  surface=rovo-chat-or-mcp  caller=user  invocation 5711c658
+Rovo agent in a work item: 0 call(s). Rovo chat or an MCP client: 5 call(s).

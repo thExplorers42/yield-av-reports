@@ -1,0 +1,10 @@
+# Final session (on the corrected label):
+tools-list start 2026-12-21T07:29:02Z
+tools-list end 2026-12-21T07:29:03Z exit 0
+call-list-due-filings start 2026-12-21T07:29:03Z
+call-list-due-filings end 2026-12-21T07:29:07Z exit 0
+call-get-report-analysis start 2026-12-21T07:29:07Z
+call-get-report-analysis end 2026-12-21T07:29:11Z exit 0
+# Earlier calls by the same client, 2026-12-21:
+list-due-filings and get-report-analysis, one after the other: start 2026-12-21T07:23:20Z end 2026-12-21T07:23:29Z exit 0
+find-reports-near {"place": "Fire Station 7", "days": 3}: start 2026-12-21T07:26:01Z exit 0

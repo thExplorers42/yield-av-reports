@@ -7,8 +7,10 @@
 // Every action logs "yield action <name> {surface, caller}". The live tests call the same functions
 // through the development test hook, and those invocations also log "yield devhook". So an action
 // line whose invocation has no devhook line came from Rovo or an MCP client. surface is
-// "rovo-in-jira" (the agent inside a work item), "rovo" (Rovo chat) or "mcp-or-chat" (no Rovo context:
-// an MCP client). The site host and email addresses are removed from the output.
+// "rovo-in-jira" (the agent inside a work item) or "rovo-chat-or-mcp": an MCP client and Rovo chat away from a
+// work item send the same context, so the time of each call, matched with the client's own record, tells them
+// apart (submission/proof/). Lines before 2026-12-21 07:30 UTC used "rovo" for that case. The site host and
+// email addresses are removed from the output.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -45,5 +47,5 @@ for (const a of real) {
   console.log(redact(`  ${a.at}  ${name}  surface=${info.surface || '?'}  caller=${info.caller || '?'}  invocation ${a.invocation.slice(0, 8)}`));
 }
 const by = (s) => real.filter((a) => a.text.includes(`"surface":"${s}"`)).length;
-console.log(`Rovo agent: ${by('rovo') + by('rovo-in-jira')} call(s). MCP client: ${by('mcp-or-chat')} call(s).`);
+console.log(`Rovo agent in a work item: ${by('rovo-in-jira')} call(s). Rovo chat or an MCP client: ${by('rovo-chat-or-mcp') + by('rovo') + by('mcp-or-chat')} call(s).`);
 if (!real.length) console.log('None yet: try the agent in Rovo chat and call a tool from an MCP client (BLOCKERS.md, steps 2 and 3), then run this again.');

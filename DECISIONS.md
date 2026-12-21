@@ -116,7 +116,7 @@ Each entry: the decision, why, and what would change it. Newest at the bottom.
 - **Why:** A rehearsal of the film recorded the same car twice near Station 7; the earlier stop led although the reporter's "around 8:41" fell inside the later one. The panel's times must match what the reporter said whenever the data allows.
 
 ## D24. Production is deployed; sharing it stays a person's decision (2026-12-21)
-- **Decision:** The committed manifest (no test hook) is deployed to the production environment (version 2.0.0, its storage indexes active; 3.0.0 since D26). Nothing is installed or shared: turning on Sharing in the developer console, which creates the judges' install link, is left to a person.
+- **Decision:** The committed manifest (no test hook) is deployed to the production environment (version 2.0.0, its storage indexes active; 3.0.0 since D26; 3.1.0 since the logs' call-source label changed on 2026-12-21). Nothing is installed or shared: turning on Sharing in the developer console, which creates the judges' install link, is left to a person.
 - **Why:** The install link installs the production environment, so it has to exist; deploying shares nothing and can be redeployed at any time. Creating the link publishes the app to anyone who has it, which is the user's call (the brief reserves publishing), and the console needs a signed-in browser.
 - **Limits:** The production version has not been installed anywhere: the demo site runs the development installation that every test uses. It is the same code that passed a fresh install in development (59/59) and the full live run (66/66). After any code change, deploy production again.
 

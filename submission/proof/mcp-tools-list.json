@@ -1,0 +1,52 @@
+[
+  {
+    "name": "get-report-analysis_development",
+    "description": "For one vehicle report (a work item such as AVR-12): what the reporter said with their exact words, which fleet vehicle it matches and the evidence, and which regulatory filings it requires, with deadlines and the rules quoted.",
+    "input": [
+      "issueKey"
+    ]
+  },
+  {
+    "name": "draft-reporter-reply_development",
+    "description": "Draft a plain reply to the person who made the report, from confirmed facts only. It returns text and never sends anything.",
+    "input": [
+      "issueKey"
+    ]
+  },
+  {
+    "name": "list-due-filings_development",
+    "description": "List open regulatory filings (NHTSA, California DMV, CPUC) by deadline, with the report each came from and how many cells a person still has to fill.",
+    "input": [
+      "regulator",
+      "withinDays"
+    ]
+  },
+  {
+    "name": "find-reports-near_development",
+    "description": "Find vehicle reports near a San Francisco place (a corner, an address or a fire station) or coordinates, optionally around a time.",
+    "input": [
+      "at",
+      "days",
+      "latitude",
+      "longitude",
+      "place",
+      "withinMetres"
+    ]
+  },
+  {
+    "name": "record-vehicle-event_development",
+    "description": "For the fleet's own systems: record a vehicle event (a stop, remote assistance, a collision or a yield to an emergency vehicle). Returns the open reports it may explain.",
+    "input": [
+      "end",
+      "fleetId",
+      "latitude",
+      "longitude",
+      "resolution",
+      "response",
+      "start",
+      "travelLane",
+      "trip",
+      "type"
+    ]
+  }
+]

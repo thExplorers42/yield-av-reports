@@ -167,6 +167,8 @@ For agents outside Atlassian we ship an open skill, [`mcp-skill/SKILL.md`](../mc
 
 Judges: an organization admin turns the tools on first (admin.atlassian.com → Apps → Sites → your site → Connected apps → Yield AV reports → Tools). Then add `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` to any MCP client.
 
+We did exactly that on the demo site: an outside client on the official MCP SDK passed Atlassian's consent screen, listed the five tools and called `list-due-filings` (27 filings due, soonest first) and `get-report-analysis` ("AVR2-46: vehicle TW-0412 confirmed; 3 filings required, the first due 31 December 2026."). The app's own `forge logs` show the same calls at the same seconds. The outputs are in the repository under `submission/proof/`.
+
 ## Bonus write-up: Best Agents
 
 The **Vehicle report desk** agent works inside the report and across the desk, using six actions grouped into two reusable skills:
