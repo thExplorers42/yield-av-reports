@@ -36,6 +36,19 @@ test('two equally good stops are both only possible', () => {
   assert.ok(out.every((c) => c.confidence !== 'strong'));
 });
 
+test('one line per vehicle: its best event, with its other events noted', () => {
+  const report = extractFacts(GOLDEN, { receivedAt: RECEIVED, reporterRole: 'fire' });
+  const out = rankCandidates(report, [
+    ev({ eventId: 'best' }),
+    ev({ eventId: 'again', start: '2026-12-21T22:20:00Z', end: '2026-12-21T22:23:00Z' }),
+  ]);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].eventId, 'best');
+  assert.deepEqual(out[0].otherEvents, ['again']);
+  assert.equal(out[0].confidence, 'strong');
+  assert.ok(out[0].reasons.some((r) => /TW-0412 also stopped nearby at 14:20/.test(r)), out[0].reasons.join(' | '));
+});
+
 test('a named fleet number breaks the tie', () => {
   const report = extractFacts(`${GOLDEN} It was TW-0388.`, { receivedAt: RECEIVED, reporterRole: 'fire' });
   const out = rankCandidates(report, [ev({ eventId: 'a' }), ev({ eventId: 'b', fleetId: 'TW-0388' })]);

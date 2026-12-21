@@ -114,16 +114,22 @@ function lastDayOfQuarter(year, quarter) {
 
 /** One filing's record, for review: every column, its value, where it came from. */
 export async function getFiling(key, { who = 'app' } = {}) {
-  const rec = await getProperty(key, FILING_PROPERTY, who);
+  const [rec, issue] = await Promise.all([
+    getProperty(key, FILING_PROPERTY, who),
+    jira.get(route`/rest/api/3/issue/${key}?fields=status`, who).catch(() => null),
+  ]);
   if (!rec) throw new FilingError(`${key} is not a Yield filing.`);
-  return { key, ...rec };
+  return { key, ...rec, status: issue?.fields?.status?.name || null, done: issue?.fields?.status?.statusCategory?.key === 'done' };
 }
 
 /** A person fills or corrects cells. The CSV attachment is replaced with the new version. */
 export async function saveCells(key, values, { accountId = null } = {}) {
   const rec = await getProperty(key, FILING_PROPERTY);
   if (!rec?.row) throw new FilingError('This filing has no prepared row.');
-  if (rec.submitted) throw new FilingError('This filing is marked submitted; reopen it before changing the row.');
+  // A filing that is done is what was submitted. To correct it, a person reopens the work item in
+  // Jira first; then the row can change again and be submitted with a new reference.
+  const issue = await jira.get(route`/rest/api/3/issue/${key}?fields=status`);
+  if (issue?.fields?.status?.statusCategory?.key === 'done') throw new FilingError(`${key} is done. Reopen it in Jira before changing the row.`);
   const changed = [];
   const row = rec.row.map((c) => {
     if (!(c.column in values)) return c;
@@ -152,9 +158,13 @@ export async function markSubmitted(key, reference, { accountId = null, who = 'u
   if (!rec) throw new FilingError(`${key} is not a Yield filing.`);
   const submitted = { reference: ref.slice(0, 200), at: new Date().toISOString(), by: accountId };
   await setProperty(key, { ...rec, submitted }, FILING_PROPERTY);
-  await jira.post(route`/rest/api/3/issue/${key}/comment`, {
-    body: adf.doc(adf.p(`Submitted to the ${rec.regulator} on ${humanDate(submitted.at.slice(0, 10))}. Reference: `, adf.strong(submitted.reference), '.')),
-  }, who).catch((e) => console.warn('yield submit comment failed', String(e.message).slice(0, 160)));
+  // The reference goes at the top of the description, not in a comment: the service project's
+  // default automation reopens a done work item when any comment lands on it (tested live).
+  const issue = await jira.get(route`/rest/api/3/issue/${key}?fields=description`, who).catch(() => null);
+  const note = adf.panel('success', adf.p(`Submitted to the ${rec.regulator} on ${humanDate(submitted.at.slice(0, 10))}. Reference: `, adf.strong(submitted.reference), '.'));
+  const description = issue?.fields?.description?.content ? { ...issue.fields.description, content: [note, ...issue.fields.description.content] } : adf.doc(note);
+  await jira.put(route`/rest/api/3/issue/${key}`, { fields: { description } }, who)
+    .catch((e) => console.warn('yield submit note failed', String(e.message).slice(0, 160)));
   const closed = await transitionToDone(key, who).catch(() => false);
   console.log('yield filing submitted', JSON.stringify({ key, closed }));
   return { key, submitted, closed };

@@ -149,12 +149,25 @@ export function rankCandidates(report, events, { tz = DEFAULT_TZ, limits = MATCH
   }
 
   out.sort((a, b) => b.score - a.score);
-  for (let i = 0; i < out.length; i += 1) {
-    const next = out[i + 1];
-    const clear = !next || out[i].score - next.score >= 0.15 || next.fleetId === out[i].fleetId;
-    out[i].confidence = out[i].score >= 0.8 && clear && i === 0 ? 'strong' : out[i].score >= 0.55 ? 'possible' : 'weak';
+  // One line per vehicle: its best-fitting event, with its other events nearby noted. Ruling that
+  // event out brings the vehicle's next event forward.
+  const byVehicle = new Map();
+  for (const c of out) {
+    const best = byVehicle.get(c.fleetId);
+    if (!best) {
+      byVehicle.set(c.fleetId, c);
+      continue;
+    }
+    best.otherEvents = [...(best.otherEvents || []), c.eventId];
+    best.reasons.push(`${c.fleetId} also ${TYPE_TEXT[c.event.type] || 'was'} nearby at ${clock(c.event.start, tz)}`);
   }
-  return out;
+  const unique = [...byVehicle.values()];
+  for (let i = 0; i < unique.length; i += 1) {
+    const next = unique[i + 1];
+    const clear = !next || unique[i].score - next.score >= 0.15;
+    unique[i].confidence = unique[i].score >= 0.8 && clear && i === 0 ? 'strong' : unique[i].score >= 0.55 ? 'possible' : 'weak';
+  }
+  return unique;
 }
 
 /** Reverse direction: which open reports might a newly recorded event explain? */

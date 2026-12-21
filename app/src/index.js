@@ -1,6 +1,6 @@
 // Entry points: the product trigger and queue consumer that read new reports, the resolver behind
 // the report panel, the Filings queue page and the setup page, and the Rovo actions / MCP tools.
-import Resolver from '@forge/resolver';
+import { makeResolver } from '@forge/resolver';
 import { Queue } from '@forge/events';
 import { getProperty } from './backend/jira.js';
 import { getDesk, getProfile, isDeskReport, saveProfile } from './backend/desk.js';
@@ -41,11 +41,12 @@ export async function onReportQueued(event) {
 
 // ---------- the UI resolver ----------
 
-const resolver = new Resolver();
+// Named export: @forge/resolver is CommonJS, and its default export depends on bundler interop.
+const definitions = {};
 
 /** Run a resolver body; return person-readable errors instead of throwing into the UI. */
 function guarded(name, modules, fn) {
-  resolver.define(name, async (req) => {
+  definitions[name] = async (req) => {
     const moduleKey = req.context?.moduleKey;
     if (modules && moduleKey && !modules.includes(moduleKey)) return { error: 'Not available here.' };
     try {
@@ -56,7 +57,7 @@ function guarded(name, modules, fn) {
       const status = e?.status ? ` (Jira said ${e.status})` : '';
       return { error: `Something went wrong${status}. Try again; if it keeps failing, the app's logs have the details.`, detail: String(e?.message || e).slice(0, 300) };
     }
-  });
+  };
 }
 
 const PANEL = ['yield-panel'];
@@ -148,4 +149,4 @@ guarded('saveProfile', SETUP, async (req) => ({ profile: await saveProfile(req.p
 guarded('raiseSample', SETUP, async (req) => raiseSample(req.payload?.kind, { accountId: req.context.accountId }));
 guarded('raise311', SETUP, async (req) => raise311(req.payload?.caseId));
 
-export const handler = resolver.getDefinitions();
+export const handler = makeResolver(definitions);

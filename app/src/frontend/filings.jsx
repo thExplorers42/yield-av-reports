@@ -77,7 +77,7 @@ function RowReview({ filingKey, onClose, onSaved }) {
                   {
                     key: 'v',
                     content: c.state === 'needs-person' || c.column in values
-                      ? <Textfield isCompact value={values[c.column] ?? c.value} placeholder="A person fills this" isDisabled={Boolean(filing.submitted)} onChange={(e) => setValues({ ...values, [c.column]: e.target.value })} />
+                      ? <Textfield isCompact value={values[c.column] ?? c.value} placeholder="A person fills this" isDisabled={Boolean(filing.done)} onChange={(e) => setValues({ ...values, [c.column]: e.target.value })} />
                       : <Text>{c.value === '' ? '(blank)' : c.value}</Text>,
                   },
                   { key: 'f', content: <Text size="small" color={c.state === 'needs-person' ? 'color.text.warning' : 'color.text.subtle'}>{c.state === 'needs-person' ? (c.note || 'A person must fill this') : (c.from || c.note || '')}</Text> },
@@ -90,7 +90,7 @@ function RowReview({ filingKey, onClose, onSaved }) {
       </ModalBody>
       <ModalFooter>
         <Button appearance="subtle" onClick={onClose}>Close</Button>
-        {filing?.row && !filing.submitted ? <LoadingButton appearance="primary" isLoading={busy} isDisabled={!Object.keys(values).length} onClick={save}>Save row</LoadingButton> : null}
+        {filing?.row && !filing.done ? <LoadingButton appearance="primary" isLoading={busy} isDisabled={!Object.keys(values).length} onClick={save}>Save row</LoadingButton> : null}
       </ModalFooter>
     </Modal>
   );

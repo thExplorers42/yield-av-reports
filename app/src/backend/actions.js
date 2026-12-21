@@ -74,7 +74,7 @@ function dutyLine(d, filings) {
 }
 
 /** A report's analysis in plain fields: facts with quotes, the vehicle, and what it requires. */
-export async function getReportAnalysis(payload, context) {
+async function getReportAnalysisBody(payload, context) {
   const issueKey = issueKeyFrom(payload);
   log('get-report-analysis', payload, context, { issueKey });
   if (!(await callerCanSee(issueKey, context))) return { error: `You cannot see ${issueKey}, or it does not exist.` };
@@ -117,7 +117,7 @@ function describeEvent(e) {
 }
 
 /** Open filings by deadline, optionally only those due within N days or for one regulator. */
-export async function listDueFilings(payload, context) {
+async function listDueFilingsBody(payload, context) {
   const withinDays = Number(payload?.withinDays) > 0 ? Number(payload.withinDays) : null;
   const regulator = String(payload?.regulator || '').trim().toLowerCase();
   log('list-due-filings', payload, context, { withinDays, regulator: regulator || null });
@@ -145,7 +145,7 @@ export async function listDueFilings(payload, context) {
 }
 
 /** A reply draft for the reporter. It is never sent from here. */
-export async function draftReporterReply(payload, context) {
+async function draftReporterReplyBody(payload, context) {
   const issueKey = issueKeyFrom(payload);
   log('draft-reporter-reply', payload, context, { issueKey });
   if (!(await callerCanSee(issueKey, context))) return { error: `You cannot see ${issueKey}, or it does not exist.` };
@@ -160,7 +160,7 @@ export async function draftReporterReply(payload, context) {
 }
 
 /** Record a person's confirmation of the vehicle. The agent asks the person before calling this. */
-export async function confirmVehicleMatch(payload, context) {
+async function confirmVehicleMatchBody(payload, context) {
   const issueKey = issueKeyFrom(payload);
   const fleetId = String(payload?.fleetId || '').trim().toUpperCase();
   log('confirm-vehicle-match', payload, context, { issueKey, fleetId });
@@ -190,7 +190,7 @@ function eventIdFor(fleetId, startIso) {
 }
 
 /** A vehicle event from the fleet's own systems; returns the open reports it may explain. */
-export async function recordVehicleEvent(payload, context) {
+async function recordVehicleEventBody(payload, context) {
   const fleetId = String(payload?.fleetId || '').trim().toUpperCase();
   const type = String(payload?.type || '').trim().toLowerCase();
   log('record-vehicle-event', payload, context, { fleetId, type });
@@ -239,7 +239,9 @@ export async function recordVehicleEvent(payload, context) {
       .filter((r) => r.a && !r.a.confirmed && !(r.a.rejected || []).includes(event.eventId))
       .map((r) => ({ issueKey: r.issueKey, facts: r.a.facts }));
     explains = reportsForEvent(event, reports).slice(0, 5);
-    for (const hit of explains) await analyzeIssue(hit.issueKey, { reason: 'new-event' });
+    for (const hit of explains) {
+      await analyzeIssue(hit.issueKey, { reason: 'new-event', log: { at: new Date().toISOString(), action: 'new-event', by: null, detail: `${event.fleetId} ${event.type}, ${clock(event.start)}–${clock(event.end)}` } });
+    }
   }
   console.log('yield event recorded', JSON.stringify({ eventId: event.eventId, updated: existed, explains: explains.map((h) => h.issueKey) }));
   return {
@@ -252,7 +254,7 @@ export async function recordVehicleEvent(payload, context) {
 }
 
 /** Reports near a place (and time): for fleet operations checking what the public said. */
-export async function findReportsNear(payload, context) {
+async function findReportsNearBody(payload, context) {
   const placeText = String(payload?.place || '').trim();
   const lat = payload?.latitude != null ? Number(payload.latitude) : null;
   const lon = payload?.longitude != null ? Number(payload.longitude) : null;
@@ -293,3 +295,26 @@ export async function findReportsNear(payload, context) {
   out.sort((x, y) => x.metres - y.metres);
   return { near: placeLabel, withinMetres, days, count: out.length, reports: out.slice(0, 25) };
 }
+
+/**
+ * Agents and MCP clients get problems back as data they can relay, never as a thrown error. A
+ * person's mistake (a bad key) gets its own message; anything else is logged for the admin.
+ */
+function politely(name, fn) {
+  return async (payload, context) => {
+    try {
+      return await fn(payload, context);
+    } catch (e) {
+      if (e instanceof UserError) return { error: e.message };
+      console.error(`yield action ${name} failed`, String(e?.stack || e).slice(0, 600));
+      return { error: 'Yield could not finish this just now. Try again; if it keeps failing, the app logs have the details.' };
+    }
+  };
+}
+
+export const getReportAnalysis = politely('get-report-analysis', getReportAnalysisBody);
+export const listDueFilings = politely('list-due-filings', listDueFilingsBody);
+export const draftReporterReply = politely('draft-reporter-reply', draftReporterReplyBody);
+export const confirmVehicleMatch = politely('confirm-vehicle-match', confirmVehicleMatchBody);
+export const recordVehicleEvent = politely('record-vehicle-event', recordVehicleEventBody);
+export const findReportsNear = politely('find-reports-near', findReportsNearBody);

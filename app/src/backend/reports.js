@@ -124,7 +124,7 @@ export async function analyzeIssue(issueKey, { reason = 'created', previous: giv
     vehicle,
     filings: previous?.filings || {},
     reply: previous?.reply || null,
-    history: [...(previous?.history || []), ...(log ? [log] : [])].slice(-40),
+    history: [...(previous?.history || []), ...(log ? [log] : !previous ? [entry('read', null, a.extractor)] : [])].slice(-40),
   };
   analysis.index = indexFields(analysis);
   await setProperty(issueKey, analysis);

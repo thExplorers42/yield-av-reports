@@ -1,12 +1,18 @@
 // Thin helpers over the Jira and Jira Service Management REST APIs.
 // `who` is 'app' (the app user; triggers, consumers, Rovo actions) or 'user' (the person using a
 // panel or page; only inside UI resolvers).
+import { AsyncLocalStorage } from 'node:async_hooks';
 import api, { route } from '@forge/api';
 
 export const PROPERTY = 'yield.analysis';
 export const FILING_PROPERTY = 'yield.filing';
 
-const as = (who) => (who === 'user' ? api.asUser() : api.asApp());
+// The development test hook (src/devhook.js, deployed only by scripts/deploy-dev.sh) has no user,
+// so it runs resolver bodies as the app user. Nothing in the product sets this.
+const actor = new AsyncLocalStorage();
+export const runAsAppForTests = (fn) => actor.run('app', fn);
+
+const as = (who) => ((actor.getStore() || who) === 'user' ? api.asUser() : api.asApp());
 
 async function call(who, path, options = {}) {
   const headers = { Accept: 'application/json', ...(options.headers || {}) };
@@ -38,7 +44,7 @@ export const EXPERIMENTAL = { 'X-ExperimentalApi': 'opt-in' };
 
 export async function getProperty(issueKey, key = PROPERTY, who = 'app') {
   try {
-    const r = await jira.get(route`/rest/api/3/issue/${issueKey}/properties/${key}`, who);
+    const r = await jira.get(route`/rest/api/3/issue/${issueKey}/properties/${encodeURIComponent(key)}`, who);
     return r?.value ?? null;
   } catch (e) {
     if (e.status === 404) return null;
@@ -47,7 +53,7 @@ export async function getProperty(issueKey, key = PROPERTY, who = 'app') {
 }
 
 export async function setProperty(issueKey, value, key = PROPERTY) {
-  await jira.put(route`/rest/api/3/issue/${issueKey}/properties/${key}`, value);
+  await jira.put(route`/rest/api/3/issue/${issueKey}/properties/${encodeURIComponent(key)}`, value);
 }
 
 /** A reply the reporter sees (public) or an internal note, through JSM so SLAs and email follow. */

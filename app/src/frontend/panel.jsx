@@ -320,6 +320,8 @@ const ACTION_WORDS = {
   'filings-created': 'Created filings',
   replied: 'Sent the reply',
   'read-again': 'Read the report again',
+  read: 'Read the report',
+  'new-event': 'Checked a new fleet event',
 };
 
 function History({ items }) {

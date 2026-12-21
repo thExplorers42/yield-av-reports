@@ -84,7 +84,10 @@ test('crash scenario: 5-Day duty and a careful reply', () => {
   const a = analyzeReport({ text: sc.report.description, receivedAt: NOW, events: sc.events, now: NOW, previous: { confirmed: { eventId: prev.candidates[0].eventId } } });
   assert.equal(a.duties[0].id, 'nhtsa-5day');
   assert.equal(a.duties[0].due.date, '2026-12-26');
-  assert.match(draftReply(a, { issueKey: 'AVR-2', now: NOW }).text, /was involved in a collision/);
+  const reply = draftReply(a, { issueKey: 'AVR-2', now: NOW });
+  assert.match(reply.text, /was involved in a collision/);
+  assert.match(reply.text, /sorry you were hurt/);
+  assert.ok(reply.basis.includes('The reporter said they were hurt'));
 });
 
 test('a replayed 311 record uses its published fields and finds its synthetic event', () => {

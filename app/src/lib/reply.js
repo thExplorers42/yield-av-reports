@@ -48,6 +48,11 @@ export function draftReply(analysis, { issueKey, operator = 'Tollwind', now = ne
     basis.push('Vehicle not yet confirmed');
   }
 
+  if (factValue(facts, 'injury') || factValue(facts, 'hospital')) {
+    lines.push('', 'We are sorry you were hurt. Someone from our team will contact you about it directly.');
+    basis.push('The reporter said they were hurt');
+  }
+
   const required = (analysis.duties || []).filter((d) => d.status === 'required' && d.regulator);
   const regulators = [...new Set(required.map((d) => WHO[d.regulator] || d.regulator))];
   if (ev && regulators.length) {
