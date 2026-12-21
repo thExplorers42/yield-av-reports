@@ -1,0 +1,134 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"projectKey\":\"AVR2\",\"count\":8,\"filings\":[{\"key\":\"AVR2-2\",\"title\":\"DMV vehicle immobilization (quarterly report row)\",\"regulator\":\"California DMV\",\"due\":\"by 31 December 2026\",\"daysLeft\":11,\"late\":false,\"report\":\"AVR2-1\",\"vehicle\":\"TW-0412\",\"cellsAPersonMustFill\":0,\"syntheticData\":true},{\"key\":\"AVR2-12\",\"title\":\"DMV vehicle immobilization (quarterly report row)\",\"regulator\":\"California DMV\",\"due\":\"by 31 December 2026\",\"daysLeft\":11,\"late\":false,\"report\":\"AVR2-11\",\"vehicle\":\"TW-0412\",\"cellsAPersonMustFill\":0,\"syntheticData\":true},{\"key\":\"AVR2-24\",\"title\":\"DMV vehicle immobilization (quarterly report row)\",\"regulator\":\"California DMV\",\"due\":\"by 31 December 2026\",\"daysLeft\":11,\"late\":false,\"report\":\"AVR2-23\",\"vehicle\":\"TW-0412\",\"cellsAPersonMustFill\":0,\"syntheticData\":true},{\"key\":\"AVR2-28\",\"title\":\"DMV vehicle immobilization (quarterly report row)\",\"regulator\":\"California DMV\",\"due\":\"by 31 December 2026\",\"daysLeft\":11,\"late\":false,\"report\":\"AVR2-27\",\"vehicle\":\"TW-0412\",\"cellsAPersonMustFill\":0,\"syntheticData\":true},{\"key\":\"AVR2-33\",\"title\":\"DMV vehicle immobilization (quarterly report row)\",\"regulator\":\"California DMV\",\"due\":\"by 31 December 2026\",\"daysLeft\":11,\"late\":false,\"report\":\"AVR2-32\",\"vehicle\":\"TW-0412\",\"cellsAPersonMustFill\":1,\"syntheticData\":true},{\"key\":\"AVR2-43\",\"title\":\"DMV vehicle immobilization (quarterly report row)\",\"regulator\":\"California DMV\",\"due\":\"by 31 December 2026\",\"daysLeft\":11,\"late\":false,\"report\":\"AVR2-42\",\"vehicle\":\"TW-0412\",\"cellsAPersonMustFill\":0,\"syntheticData\":true},{\"key\":\"AVR2-47\",\"title\":\"DMV vehicle immobilization (quarterly report row)\",\"regulator\":\"California DMV\",\"due\":\"by 31 December 2026\",\"daysLeft\":11,\"late\":false,\"report\":\"AVR2-46\",\"vehicle\":\"TW-0412\",\"cellsAPersonMustFill\":0,\"syntheticData\":true},{\"key\":\"AVR2-52\",\"title\":\"DMV vehicle immobilization (quarterly report row)\",\"regulator\":\"California DMV\",\"due\":\"by 31 December 2026\",\"daysLeft\":11,\"late\":false,\"report\":\"AVR2-51\",\"vehicle\":\"TW-0412\",\"cellsAPersonMustFill\":2,\"syntheticData\":true}],\"regulatorFiles\":[{\"file\":\"DMV Vehicle Immobilizations\",\"period\":\"Q4 2026\",\"due\":\"by 31 December 2026\",\"filings\":8,\"cellsAPersonMustFill\":3},{\"file\":\"CPUC Stoppage-Incident\",\"period\":\"Q4 2026\",\"due\":\"by 1 February 2027\",\"filings\":8,\"cellsAPersonMustFill\":0},{\"file\":\"CPUC Incidents-Complaints\",\"period\":\"Q4 2026\",\"due\":\"by 1 February 2027\",\"filings\":11,\"cellsAPersonMustFill\":3}]}"
+    }
+  ],
+  "structuredContent": {
+    "projectKey": "AVR2",
+    "count": 8,
+    "filings": [
+      {
+        "key": "AVR2-2",
+        "title": "DMV vehicle immobilization (quarterly report row)",
+        "regulator": "California DMV",
+        "due": "by 31 December 2026",
+        "daysLeft": 11,
+        "late": false,
+        "report": "AVR2-1",
+        "vehicle": "TW-0412",
+        "cellsAPersonMustFill": 0,
+        "syntheticData": true
+      },
+      {
+        "key": "AVR2-12",
+        "title": "DMV vehicle immobilization (quarterly report row)",
+        "regulator": "California DMV",
+        "due": "by 31 December 2026",
+        "daysLeft": 11,
+        "late": false,
+        "report": "AVR2-11",
+        "vehicle": "TW-0412",
+        "cellsAPersonMustFill": 0,
+        "syntheticData": true
+      },
+      {
+        "key": "AVR2-24",
+        "title": "DMV vehicle immobilization (quarterly report row)",
+        "regulator": "California DMV",
+        "due": "by 31 December 2026",
+        "daysLeft": 11,
+        "late": false,
+        "report": "AVR2-23",
+        "vehicle": "TW-0412",
+        "cellsAPersonMustFill": 0,
+        "syntheticData": true
+      },
+      {
+        "key": "AVR2-28",
+        "title": "DMV vehicle immobilization (quarterly report row)",
+        "regulator": "California DMV",
+        "due": "by 31 December 2026",
+        "daysLeft": 11,
+        "late": false,
+        "report": "AVR2-27",
+        "vehicle": "TW-0412",
+        "cellsAPersonMustFill": 0,
+        "syntheticData": true
+      },
+      {
+        "key": "AVR2-33",
+        "title": "DMV vehicle immobilization (quarterly report row)",
+        "regulator": "California DMV",
+        "due": "by 31 December 2026",
+        "daysLeft": 11,
+        "late": false,
+        "report": "AVR2-32",
+        "vehicle": "TW-0412",
+        "cellsAPersonMustFill": 1,
+        "syntheticData": true
+      },
+      {
+        "key": "AVR2-43",
+        "title": "DMV vehicle immobilization (quarterly report row)",
+        "regulator": "California DMV",
+        "due": "by 31 December 2026",
+        "daysLeft": 11,
+        "late": false,
+        "report": "AVR2-42",
+        "vehicle": "TW-0412",
+        "cellsAPersonMustFill": 0,
+        "syntheticData": true
+      },
+      {
+        "key": "AVR2-47",
+        "title": "DMV vehicle immobilization (quarterly report row)",
+        "regulator": "California DMV",
+        "due": "by 31 December 2026",
+        "daysLeft": 11,
+        "late": false,
+        "report": "AVR2-46",
+        "vehicle": "TW-0412",
+        "cellsAPersonMustFill": 0,
+        "syntheticData": true
+      },
+      {
+        "key": "AVR2-52",
+        "title": "DMV vehicle immobilization (quarterly report row)",
+        "regulator": "California DMV",
+        "due": "by 31 December 2026",
+        "daysLeft": 11,
+        "late": false,
+        "report": "AVR2-51",
+        "vehicle": "TW-0412",
+        "cellsAPersonMustFill": 2,
+        "syntheticData": true
+      }
+    ],
+    "regulatorFiles": [
+      {
+        "file": "DMV Vehicle Immobilizations",
+        "period": "Q4 2026",
+        "due": "by 31 December 2026",
+        "filings": 8,
+        "cellsAPersonMustFill": 3
+      },
+      {
+        "file": "CPUC Stoppage-Incident",
+        "period": "Q4 2026",
+        "due": "by 1 February 2027",
+        "filings": 8,
+        "cellsAPersonMustFill": 0
+      },
+      {
+        "file": "CPUC Incidents-Complaints",
+        "period": "Q4 2026",
+        "due": "by 1 February 2027",
+        "filings": 11,
+        "cellsAPersonMustFill": 3
+      }
+    ]
+  },
+  "isError": false
+}

@@ -14,19 +14,15 @@ import { geocode, distanceMetres } from '../lib/geo.js';
 import { clock } from '../lib/time.js';
 import { parseFleetEvent } from '../lib/fleet-event.js';
 import { FACT_LABELS } from '../lib/analyze.js';
+import { callSurface, contextKeys } from '../lib/caller.js';
 
 const KEY_RE = /^[A-Z][A-Z0-9_]+-\d+$/;
 
-// Where an action call came from, as far as its payload tells. Rovo in a work item sends context.jira. An MCP
-// client sends cloudId, moduleKey and userAccess (seen live, 2026-12-21), and Rovo chat away from a work item is not
-// known to send anything different, so those two share a label; the logs' times tell them apart.
-function surface(payload) {
-  if (payload?.context?.jira) return 'rovo-in-jira';
-  return payload?.context ? 'rovo-chat-or-mcp' : 'no-context';
-}
-
+// surface says whether Rovo or an MCP client made the call (lib/caller.js); contextKeys shows what that was based on.
 function log(action, payload, context, extra = {}) {
-  console.log(`yield action ${action}`, JSON.stringify({ surface: surface(payload), caller: context?.principal?.accountId ? 'user' : 'unknown', ...extra }));
+  console.log(`yield action ${action}`, JSON.stringify({
+    surface: callSurface(payload), contextKeys: contextKeys(payload), caller: context?.principal?.accountId ? 'user' : 'unknown', ...extra,
+  }));
 }
 
 function issueKeyFrom(payload) {

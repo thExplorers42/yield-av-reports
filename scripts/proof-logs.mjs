@@ -4,13 +4,14 @@
 //   node scripts/proof-logs.mjs            # the last 24 hours of the development environment
 //   node scripts/proof-logs.mjs 2h production
 //
-// Every action logs "yield action <name> {surface, caller}". The live tests call the same functions
-// through the development test hook, and those invocations also log "yield devhook". So an action
-// line whose invocation has no devhook line came from Rovo or an MCP client. surface is
-// "rovo-in-jira" (the agent inside a work item) or "rovo-chat-or-mcp": an MCP client and Rovo chat away from a
-// work item send the same context, so the time of each call, matched with the client's own record, tells them
-// apart (submission/proof/). Lines before 2026-12-21 07:30 UTC used "rovo" for that case. The site host and
-// email addresses are removed from the output.
+// Every action logs "yield action <name> {surface, contextKeys, caller}". The live tests call the same functions
+// through the development test hook, and those invocations also log "yield devhook". So an action line whose
+// invocation has no devhook line came from Rovo or an MCP client. surface comes from the payload's context
+// (app/src/lib/caller.js): "rovo-chat" (Rovo sends the agent's agentId), "rovo-in-jira" (Rovo inside a work item,
+// which adds context.jira) or "mcp" (an outside client sends only cloudId, moduleKey and userAccess). contextKeys
+// lists the key names, never their values. Lines logged before 07:38 UTC on 2026-12-21 used "rovo" or "rovo-chat-or-mcp"
+// and carry no key names; submission/proof/ matches those with the MCP client's own record by time. The site host
+// and email addresses are removed from the output.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -44,8 +45,10 @@ for (const a of real) {
   const [, name, json] = a.text.match(/^yield action (\S+)\s*(.*)$/) || [];
   let info = {};
   try { info = JSON.parse(json); } catch { /* keep the raw text */ }
-  console.log(redact(`  ${a.at}  ${name}  surface=${info.surface || '?'}  caller=${info.caller || '?'}  invocation ${a.invocation.slice(0, 8)}`));
+  const keys = info.contextKeys ? `  context keys: ${info.contextKeys}` : '';
+  console.log(redact(`  ${a.at}  ${name}  surface=${info.surface || '?'}  caller=${info.caller || '?'}  invocation ${a.invocation.slice(0, 8)}${keys}`));
 }
 const by = (s) => real.filter((a) => a.text.includes(`"surface":"${s}"`)).length;
-console.log(`Rovo agent in a work item: ${by('rovo-in-jira')} call(s). Rovo chat or an MCP client: ${by('rovo-chat-or-mcp') + by('rovo') + by('mcp-or-chat')} call(s).`);
-if (!real.length) console.log('None yet: try the agent in Rovo chat and call a tool from an MCP client (BLOCKERS.md, steps 2 and 3), then run this again.');
+const older = by('rovo-chat-or-mcp') + by('rovo') + by('mcp-or-chat');
+console.log(`Rovo chat: ${by('rovo-chat')} call(s). Rovo in a work item: ${by('rovo-in-jira')} call(s). MCP client: ${by('mcp')} call(s).${older ? ` Before the labels named the caller: ${older} call(s).` : ''}`);
+if (!real.length) console.log('None yet: ask the agent in Rovo chat or call a tool from an MCP client (README, "Try it"), then run this again.');

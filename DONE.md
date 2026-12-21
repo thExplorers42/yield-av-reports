@@ -1,6 +1,6 @@
 # DONE.md: Yield (AVR)
 
-**State on 2026-12-21, 07:35 UTC:** built, tested on the demo site, looked at in a real browser and fixed, deployed to production (3.1.0), submission kit drafted with its two diagrams. An outside MCP client has called the app, with the proof in `submission/proof/`. Still needing a person: one question to the Rovo agent for the Agents proof (step 1 below), and everything that publishes something (steps 3 to 8).
+**State on 2026-12-21, 07:50 UTC:** built, tested on the demo site, looked at in a real browser and fixed, deployed to production (3.2.0), submission kit drafted with its two diagrams. Both bonus proofs are done: the Rovo agent answered in Rovo chat, and an outside MCP client called the tools, each call in the app's `forge logs` (`submission/proof/`). Still needing a person: steps 1 to 7 below (the help centre's request types, then everything that publishes something).
 
 ## Proof
 
@@ -8,15 +8,16 @@ All commands were run from `apps/robotaxi-reports` with the context pack's crede
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `cd app && npm test` | **80/80** pass (06:46 UTC): geocoder, time windows, reader, matcher, duty rules, regulator rows and files, fleet events, activity wording, reply text, page links |
+| Unit tests | `cd app && npm test` | **82/82** pass (07:37 UTC): geocoder, time windows, reader, matcher, duty rules, regulator rows and files, fleet events, activity wording, reply text, page links, who called an action |
 | Lint | `forge lint` (run by every deploy) | **No issues found** (last with the production deploy, 06:33 UTC) |
 | UI Kit props | TypeScript check over the three screens (`.dev/tsc`) | No errors |
 | Every screen state renders | `node scripts/render-ui.mjs` | **12/12** states (06:43 UTC), from live resolver output |
 | Full live run, final code | `YIELD_DESK_KEY=AVR2 node scripts/live-test.mjs setup golden trigger film crash notice replay undo filings actions` | **69/69** (06:38 to 06:40 UTC), after every change below |
 | Fresh install | `scripts/fresh-install.sh`, then the live run on a new desk | **59/59** (04:15 UTC, before the browser pass). Setup created the AVR2 desk from nothing (service project, 4 request types, 3 organizations, demo fleet) |
 | Real browser | `../tools/look` and `../tools/with-browser` on the demo site (Safari, signed in) | Every screen looked at; 7 fixes (below). The panel shows on AVR2 requests only (below) |
-| MCP from an outside client | `node ../tools/mcp-client/client.mjs https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1 list`, then `call` | The five tools listed; `list-due-filings` and `get-report-analysis` answered (07:29 UTC); the same calls in `forge logs`. [submission/proof/](submission/proof/) |
-| Production | `forge deploy -e production` | Deployed, **version 3.1.0** (07:31 UTC), "eligible for the Runs on Atlassian program" |
+| Rovo agent in Rovo chat | `../tools/with-browser scripts/rovo-ask.sh "What filings are due in the next 14 days?" .dev/rovo/ask` | Answered in 13 s (07:42 UTC): the 8 DMV filings due by 31 December 2026, each with its report and vehicle. Its `list-due-filings` call is in `forge logs` as `rovo-chat`. [submission/proof/rovo-chat.txt](submission/proof/rovo-chat.txt) |
+| MCP from an outside client | `node ../tools/mcp-client/client.mjs https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1 list`, then `call` | The five tools listed; `list-due-filings` and `get-report-analysis` answered (07:29 UTC); the same calls in `forge logs`. The same question as the Rovo one (`withinDays` 14, 07:38 UTC) returned the same 8 filings, logged as `mcp`. [submission/proof/](submission/proof/) |
+| Production | `forge deploy -e production` | Deployed, **version 3.2.0** (07:44 UTC), "eligible for the Runs on Atlassian program" |
 | Privacy | grep of every committed file for the site host, the account email and the user's email | 0 hits |
 
 What the 69/69 run showed, among others:
@@ -28,7 +29,7 @@ What the 69/69 run showed, among others:
 - **Filings**: export, fill a cell, Yes/No columns refuse other words, edit and restore a prepared value, record a submission, a done filing stays done and locked.
 - **Actions** (the functions behind the Rovo actions and MCP tools): get-report-analysis, list-due-filings, draft-reporter-reply, find-reports-near, record-vehicle-event, confirm-vehicle-match, and polite errors on bad input.
 
-`node scripts/proof-logs.mjs 10m` (07:30 UTC): "5 action call(s); 0 from the live tests' hook; 5 from Rovo or an MCP client." All five are the outside MCP client's calls, matched by time with the client's own record (`submission/proof/README.md`). The log cannot tell an MCP client from Rovo chat away from a work item (the same context reaches the action), so it says `rovo-chat-or-mcp`. A call from the Rovo agent still needs step 1.
+`node scripts/proof-logs.mjs 10m` (07:43 UTC): "2 action call(s); 0 from the live tests' hook; 2 from Rovo or an MCP client": `list-due-filings  surface=mcp  context keys: cloudId,moduleKey,userAccess` at 07:38:54 and `list-due-filings  surface=rovo-chat  context keys: accountId,agentId,cloudId,moduleKey,userAccess` at 07:42:15. The label comes from what each caller sends: Rovo adds the agent's `agentId`, an MCP client does not (D27). The five earlier MCP calls (07:23 to 07:29 UTC) were logged before the label could tell, so `submission/proof/README.md` matches them with the client's own record by time.
 
 ## Real-browser UI pass (2026-12-21, 05:40 to 06:45 UTC)
 
@@ -50,25 +51,24 @@ The screens were looked at in Jira and the help centre on the demo site, in the 
 
 - [x] Fresh install on a clean project: setup creates the desk; the golden journey runs with no errors (59/59).
 - [x] `forge lint`: no issues.
-- [ ] `forge logs` lines showing:
+- [x] `forge logs` lines showing:
   - [x] the product trigger processing a new report (`yield report queued`, `yield analysed`);
   - [x] the LLM extraction (`yield llm read`); City 311 records are read from their published fields without the model ("311 record read by the rules" in the live run);
   - [x] **an MCP tool invoked from an MCP client**: five calls from an outside client (official MCP SDK, OAuth consent), in `forge logs` at the client's times (`submission/proof/`);
-  - [ ] **the Rovo agent's actions invoked from Rovo**: waiting for step 1; then `node scripts/proof-logs.mjs` shows them.
-- [x] Unit tests pass (80).
+  - [x] **the Rovo agent's actions invoked from Rovo**: `list-due-filings` from Rovo chat at 07:42 UTC, logged as `rovo-chat` with the agent id Rovo sends (`submission/proof/rovo-chat.txt`).
+- [x] Unit tests pass (82).
 - [x] UI pass: every screen's states drawn with the real Atlaskit components at wide and narrow widths (STATUS.md), and then looked at in Jira itself, with the fixes above.
 - [x] Submission kit drafted: README with judge steps, the MCP line and both diagrams; `submission/DEVPOST.md` with the same diagrams; PNG and SVG exports in `submission/diagrams/`; the film's brief and timed script (`docs/demo/`); an open `SKILL.md` for outside agents (`mcp-skill/`).
 
 ## Steps only a person can do, in order
 
-1. **Ask the Rovo agent once** (BLOCKERS.md 3): Rovo chat → Vehicle report desk → "What filings are due in the next 14 days?". Then `node scripts/proof-logs.mjs` records the proof for the Agents prize (the MCP proof is done).
-2. **Put the request types on the help centre** (BLOCKERS.md 4). The film's help-centre shot needs it.
-3. **Make the install link:** https://developer.atlassian.com/console/myapps/5fea41b1-4b21-4461-aa39-59edcbe3d0b1/manage/distribution → Distribution controls → Edit → Sharing → Save → copy the link into `submission/DEVPOST.md` and the README. Production 3.1.0 is already deployed (D24, D26).
-4. **Record the film** with `docs/demo/script.md` (checklist, recording order, `node scripts/film-prep.mjs` for the take), make it, upload it to YouTube as public, and put the link in the README and `submission/DEVPOST.md`. The upload text with the disclosures is at the end of the script.
-5. **Publish the code** in a public repository (the repo has no remote; `.env` and `.dev/` are git-ignored), and put the link in `submission/DEVPOST.md`. One file to look at first: `BRIEF.md` (the coordinator's brief) names a folder on this Mac, with its user name.
-6. **Fill in the Devpost form** from `submission/DEVPOST.md`: category Apps for Specialized Industries; bonus prizes Best app with Atlassian MCP and Best Agents; the testing steps; the note that testing needs a site with Rovo. Devpost does not render Mermaid: put `submission/diagrams/user-journey.png` and `architecture.png` where the diagram blocks are, and add both to the gallery.
-7. Optional: the desk's own email address (BLOCKERS.md 5).
-8. **Optional: a Marketplace listing** for the "Best Marketplace published app" bonus, which accepts "the listing link or Marketplace review ticket link" (JUDGING.md). Before deciding:
+1. **Put the request types on the help centre** (BLOCKERS.md 4). The film's help-centre shot needs it.
+2. **Make the install link:** https://developer.atlassian.com/console/myapps/5fea41b1-4b21-4461-aa39-59edcbe3d0b1/manage/distribution → Distribution controls → Edit → Sharing → Save → copy the link into `submission/DEVPOST.md` and the README. Production 3.2.0 is already deployed (D24, D26, D27).
+3. **Record the film** with `docs/demo/script.md` (checklist, recording order, `node scripts/film-prep.mjs` for the take), make it, upload it to YouTube as public, and put the link in the README and `submission/DEVPOST.md`. The upload text with the disclosures is at the end of the script.
+4. **Publish the code** in a public repository (the repo has no remote; `.env` and `.dev/` are git-ignored), and put the link in `submission/DEVPOST.md`. One file to look at first: `BRIEF.md` (the coordinator's brief) names a folder on this Mac, with its user name.
+5. **Fill in the Devpost form** from `submission/DEVPOST.md`: category Apps for Specialized Industries; bonus prizes Best app with Atlassian MCP and Best Agents; the testing steps; the note that testing needs a site with Rovo. Devpost does not render Mermaid: put `submission/diagrams/user-journey.png` and `architecture.png` where the diagram blocks are, and add both to the gallery.
+6. Optional: the desk's own email address (BLOCKERS.md 5).
+7. **Optional: a Marketplace listing** for the "Best Marketplace published app" bonus, which accepts "the listing link or Marketplace review ticket link" (JUDGING.md). Before deciding:
     - **Do not submit this app itself while judges use its install link.** Forge's docs: apps that "have been submitted for listing on Marketplace can't be shared via installation link; in order to share and test these apps, you'll need to copy the app's code, create a new, unlicensed version of the app, and share this version via installation link." So list a copy: copy `app/`, `forge register` it under a new name, deploy it to production, turn on Sharing, and submit that copy.
     - **Submitting needs a public Developer Space.** A space admin with a billing account and billing consent accepts the Marketplace Partner Agreement; this makes the space name and contact email public, and "Published Developer Spaces cannot be unpublished".
     - **What the review asks for:** the name pattern "App X for Jira" (for example "Yield for Jira Service Management"; "Jira App X" is rejected), documentation (the README), a privacy policy, the Privacy and Security questionnaire (honest answers exist: the app stores and processes nothing outside Atlassian, makes no outside calls, is eligible for Runs on Atlassian, and its logs carry work item keys, vehicle ids and counts, never a report's words; error lines carry the error text Jira returned), and a licence file if the code is published as open source (the repo has none yet).
@@ -76,5 +76,5 @@ The screens were looked at in Jira and the help centre on the demo site, in the 
 
 ## Where things are
 
-- What it does and how to try it: [README.md](README.md). Who it is for: [USER.md](USER.md). Data and licences: [DATA.md](DATA.md). Why it is built this way: [DECISIONS.md](DECISIONS.md) (26 decisions). Current state: [STATUS.md](STATUS.md). Human steps: [BLOCKERS.md](BLOCKERS.md).
-- Submission text: [submission/DEVPOST.md](submission/DEVPOST.md), diagrams in [submission/diagrams/](submission/diagrams/). MCP proof: [submission/proof/](submission/proof/). Film: [docs/demo/story-brief.md](docs/demo/story-brief.md), [docs/demo/script.md](docs/demo/script.md).
+- What it does and how to try it: [README.md](README.md). Who it is for: [USER.md](USER.md). Data and licences: [DATA.md](DATA.md). Why it is built this way: [DECISIONS.md](DECISIONS.md) (27 decisions). Current state: [STATUS.md](STATUS.md). Human steps: [BLOCKERS.md](BLOCKERS.md).
+- Submission text: [submission/DEVPOST.md](submission/DEVPOST.md), diagrams in [submission/diagrams/](submission/diagrams/). Rovo and MCP proof: [submission/proof/](submission/proof/). Film: [docs/demo/story-brief.md](docs/demo/story-brief.md), [docs/demo/script.md](docs/demo/script.md).

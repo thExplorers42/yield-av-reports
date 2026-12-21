@@ -88,6 +88,8 @@ Optional: in Project settings > Request types, add the four Yield request types 
 
 Open Rovo chat and choose **Vehicle report desk**, or open it from a report. Try: "Which vehicle was this, and how sure is the match?", "What does this report require, and by when?", "Draft a reply to the reporter", "What filings are due in the next 14 days?". The agent asks before confirming a vehicle.
 
+Tried in Rovo chat on the demo site: "What filings are due in the next 14 days?" got the eight filings due, each with its report and vehicle, and the agent's call is in the app's `forge logs` ([submission/proof/rovo-chat.txt](submission/proof/rovo-chat.txt)).
+
 ### 5. The MCP tools
 
 External MCP access is off until an admin turns it on:
@@ -184,7 +186,7 @@ Details and measured accuracy (the geocoder places 531 house-number addresses wi
 ## Tests
 
 ```sh
-cd app && npm test     # 80 unit tests: geocoder, time windows, reader, matcher, duty rules, regulator rows and files, fleet events, activity wording, reply text, page links
+cd app && npm test     # 82 unit tests: geocoder, time windows, reader, matcher, duty rules, regulator rows and files, fleet events, activity wording, reply text, page links, who called an action
 forge lint             # no issues
 ```
 

@@ -123,7 +123,7 @@ All on Forge, with state kept on the Jira site itself:
 - **UI Kit screens:** the report panel (`jira:issuePanel`, shown only on the desk's own requests), the Filings page (`jiraServiceManagement:queuePage`) and a one-minute setup page (`jira:adminPage`) that creates the service project, its four single-field request types (three for reports, one for City 311 records), three customer organizations and a labelled demo fleet.
 - **Rovo and MCP:** a `rovo:agent`, two `rovo:skill`s and six `action`s; five of the actions are also exposed through `rovo:mcp`.
 
-Tests: 80 unit tests (geocoder, time windows, reader, matcher, duty rules, regulator rows, fleet events), plus a live end-to-end suite that drives the same resolvers, actions and queue consumer on a real site, including a fresh install on a new project.
+Tests: 82 unit tests (geocoder, time windows, reader, matcher, duty rules, regulator rows, fleet events), plus a live end-to-end suite that drives the same resolvers, actions and queue consumer on a real site, including a fresh install on a new project.
 
 ### Challenges we ran into
 
@@ -177,6 +177,8 @@ The **Vehicle report desk** agent works inside the report and across the desk, u
 - **Prepare a regulator filing** (`get-report-analysis`, `list-due-filings`): what a report requires and by when, each rule cited with its link; what is due across reports ("What filings are due in the next 14 days?").
 
 The agent asks before it confirms a vehicle, names the vehicle in the question, and tells the person how to undo it. It never decides a legal duty (the rule engine does, with quoted sources), never says a reply was sent, and labels synthetic demo data. The actions are ordinary Forge actions, so other agents can invoke them as tools, and five of them are the MCP tools above.
+
+We tried it on the demo site: in Rovo chat, "What filings are due in the next 14 days?" got the eight DMV filings due by 31 December 2026, each with its report and vehicle, in 13 seconds. The app's `forge logs` show the agent's `list-due-filings` call, labelled `rovo-chat` from the agent id Rovo sends (`submission/proof/rovo-chat.txt`). The same question through MCP returns the same eight filings.
 
 ---
 

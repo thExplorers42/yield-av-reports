@@ -1,0 +1,100 @@
+# Rovo chat with Yield's agent "Vehicle report desk" (Jira, demo site, development installation), 2026-12-21
+# Asked by scripts/rovo-ask.sh in the shared signed-in Safari window: the desk's queue page (AVR2) was open,
+# Rovo chat was switched to the "Vehicle report desk" agent and the question was typed and sent.
+# Question sent 07:42:10 UTC; the answer was finished at 07:42:23 UTC. Rovo listed its context as the page:
+#   https://<site>/jira/servicedesk/projects/AVR2/queues/custom/393
+
+## The question
+What filings are due in the next 14 days?
+
+## Rovo's answer, as the chat showed it (the table's cells come one per line)
+There are 8 filings due in the next 14 days, all for the California DMV. Note that this data is synthetic (demo data for the fictional operator Tollwind).
+
+California DMV Filings
+
+All are DMV vehicle immobilization (quarterly report row) filings due by 31 December 2026 (11 days left).
+
+Filing Key
+
+Report
+
+Vehicle
+
+Cells to Fill
+
+AVR2-52: DMV vehicle immobilization (quarterly report row) · TW-0412Open
+
+AVR2-51
+
+TW-0412
+
+2
+
+AVR2-33: DMV vehicle immobilization (quarterly report row) · TW-0412Open
+
+AVR2-32
+
+TW-0412
+
+1
+
+AVR2-2: DMV vehicle immobilization (quarterly report row) · TW-0412Open
+
+AVR2-1
+
+TW-0412
+
+0
+
+AVR2-12: DMV vehicle immobilization (quarterly report row) · TW-0412Open
+
+AVR2-11
+
+TW-0412
+
+0
+
+AVR2-24: DMV vehicle immobilization (quarterly report row) · TW-0412Open
+
+AVR2-23
+
+TW-0412
+
+0
+
+AVR2-28: DMV vehicle immobilization (quarterly report row) · TW-0412Open
+
+AVR2-27
+
+TW-0412
+
+0
+
+AVR2-43: DMV vehicle immobilization (quarterly report row) · TW-0412Open
+
+AVR2-42
+
+TW-0412
+
+0
+
+AVR2-47: DMV vehicle immobilization (quarterly report row) · TW-0412Open
+
+AVR2-46
+
+TW-0412
+
+0
+
+Quarterly Regulator Files
+
+The following quarterly file is due within this period:
+
+DMV Vehicle Immobilizations (Q4 2026): Due by 31 December 2026. It contains 8 filings and has 3 cells that still need to be filled across those filings.
+
+Other quarterly files (CPUC Stoppage-Incident and CPUC Incidents-Complaints) are not due until 1 February 2027.
+
+## The call behind it, in the app's own forge logs (node scripts/proof-logs.mjs)
+  2026-12-21T07:42:15.804Z  list-due-filings  surface=rovo-chat  caller=user  invocation b6772935  context keys: accountId,agentId,cloudId,moduleKey,userAccess
+# Rovo sent the agent's agentId and the user's accountId with the call, so the log says rovo-chat. The same
+# question through MCP a few minutes earlier (mcp-call-list-due-filings-14-days.json) returned the same 8 filings.

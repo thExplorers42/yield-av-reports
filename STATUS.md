@@ -1,12 +1,12 @@
 # STATUS.md
 
-**Phase:** done, waiting on people (2026-12-21 07:35 UTC). **DONE.md** has the proof, the real-browser before and after, and the steps left.
+**Phase:** done, waiting on people (2026-12-21 07:50 UTC). **DONE.md** has the proof, the real-browser before and after, and the steps left.
 - Looked at in Jira itself (the shared signed-in Safari window, 05:40 to 06:45 UTC): seven things fixed (DONE.md, "Real-browser UI pass"); the Vehicle report panel now shows only on the desk's own requests, and the Filings page in any other project points to the desk (D26), both checked in the browser.
-- Full live run 69/69 on AVR2 with the final code (06:38 to 06:40 UTC); 80 unit tests; lint clean; production 3.1.0 (3.0.0 was a major version because D26 added two narrow scopes; 3.1.0 only renames the call-source label in the logs).
+- Full live run 69/69 on AVR2 with the final code (06:38 to 06:40 UTC); 82 unit tests; lint clean; production 3.2.0 (3.0.0 was a major version because D26 added two narrow scopes; 3.1.0 and 3.2.0 only change how the logs name the caller, D27).
 - Diagrams: the user's journey at the top of the README, the architecture under "How it works", both in submission/DEVPOST.md, PNG and SVG in submission/diagrams/.
 - Submission kit: README, submission/DEVPOST.md, the film's story brief and timed script (docs/demo/), scripts/film-prep.mjs, an open SKILL.md for outside MCP agents (mcp-skill/).
-- MCP proven from an outside client (07:23 to 07:29 UTC): the five tools listed, two called, the same calls in `forge logs` (submission/proof/).
-- Waiting on a person: the Rovo agent tried once (then `node scripts/proof-logs.mjs`), the install link, the film, the repo, the Devpost form.
+- Both bonus proofs (submission/proof/): an outside MCP client listed the five tools and called them (07:23 to 07:38 UTC), and the Rovo agent answered in Rovo chat (07:42 UTC); `forge logs` names each caller (`mcp`, `rovo-chat`) from what it sends (D27).
+- Waiting on a person: the help centre's request types, the install link, the film, the repo, the Devpost form.
 
 ## Works (verified live on the demo site, development environment)
 - **Setup** (the setup page's resolver calls): creates the AVR desk (JSM project, 4 request types, 3 customer organizations), loads the demo fleet (24 vehicles, 63 events), raises the golden, crash and police-notice samples, replays real 311 records.
@@ -93,10 +93,10 @@
 - AVR (the earlier test desk) is renamed "Tollwind vehicle reports (test runs)"; AVR2 is the clean demo desk.
 
 ## Not verified yet
-- Rovo chat with the agent (needs a person: BLOCKERS.md 3).
+- The agent inside a work item through Rovo (`rovo-in-jira`): the same actions, already run by the live tests; not asked there in the browser.
 
 ## Next
-1. **`forge logs` proof for the Agents prize** once the agent has been asked once in Rovo chat (BLOCKERS.md 3): `node scripts/proof-logs.mjs`, then add the lines to DONE.md.
+1. Nothing for the agent; the steps left are a person's (DONE.md, "Steps only a person can do").
 
 ## Blockers
 None for the build. Human-only steps are in BLOCKERS.md.
