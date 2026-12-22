@@ -119,7 +119,9 @@ The fleet's systems write to Which Car over MCP. That write is how the car's own
 2. The fleet's system calls `record-vehicle-event`: this vehicle, this place, these times.
 3. Which Car answers with the open reports the event may explain, with the evidence, and each report now lists the vehicle for a person to confirm.
 
-Run on production with Claude Code as the fleet's own AI, given only [the open skill](mcp-skill/SKILL.md) and these tools. Told that TW-0412 was moving again, it recorded the stop, and the waiting report went from no vehicle to a strong match, 18 m from the station. Message to answer took 12 seconds ([transcript](submission/proof/mcp-claude-code.md)).
+Run on production from an outside MCP client: the fire captain's report AVR-58 went from "no vehicle of ours found nearby" to a strong match for TW-0412, 18 m from the station, five seconds after the event was sent.
+
+Works from any MCP client: here is Claude Code doing the same check-in. [Transcript](submission/proof/mcp-13-claude-code.md)
 
 ![One report before and after the fleet's call: no car fits it, then TW-0412 is a strong match](submission/devpost/gallery-0-mcp.png)
 

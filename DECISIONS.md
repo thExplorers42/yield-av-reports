@@ -174,7 +174,7 @@ Each entry: the decision, why, and what would change it. Newest at the bottom.
 - **Decision:** The entry leads with Best app with Atlassian MCP. The fleet's own system writing a vehicle event through Atlassian's MCP server, and a waiting report naming its car, is the app's clearest moment. It comes in the film's first minute. The proof is in `submission/proof/` (mcp-8 to mcp-11).
 - **Also added:** the Rovo agent can create the required filings after a yes (`create-required-filings`), with the caller's own Jira permissions checked, and a `work-vehicle-report` skill for the whole report.
 
-## D37. Claude Code is the fleet's AI in the proof and the film (2026-12-22)
-- **Decision:** Claude Code, with only the open skill and Which Car's MCP tools, replaces the small client script in the write-up and in shot 5. The script stays as the film's backup.
+## D37. The fleet program leads; Claude Code shows any client works (2026-12-22)
+- **Decision:** The film, gallery and write-up lead with the fleet program, because a fleet system pushing check-ins is the real-world story. One line and a transcript show Claude Code doing the same check-in with only the open skill and the MCP tools.
 - **Fixed on the way (3.14.0, 3.15.0):** `record-vehicle-event` refuses an event that ends more than 2 minutes in the future, because Claude first used the wrong day when told "today". Queueing a new report is retried, because Forge's queue refused one during a deploy and that report was never read.
 - **Email:** nobody has checked that a reply reaches the reporter's mailbox, so the write-ups say only that a public reply is posted.

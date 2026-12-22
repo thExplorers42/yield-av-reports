@@ -1,4 +1,4 @@
-# The fleet's own AI turns the car in: a real run
+# The same check-in from Claude Code: a real run
 
 **22 December 2026, production.** Three headless Claude Code sessions, each given one message, the open skill [`mcp-skill/SKILL.md`](../../mcp-skill/SKILL.md) and Which Car's tools on the Atlassian MCP server (`https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1`). No other MCP server, no shell, no files, no web. Start it yourself with [`scripts/fleet-agent.sh`](../../scripts/fleet-agent.sh).
 
@@ -7,7 +7,7 @@ What to know:
 - The calls and answers are unedited; long tool results are cut at "…". The fleet is synthetic.
 - Claude Code reached the server through a small local pass-through that reuses an OAuth sign-in made earlier. It forwards `tools/list` and `tools/call` and adds nothing.
 - Session 1 ran at 01:03 UTC on version 3.15.0, sessions 2 and 3 at 01:00 UTC on 3.14.0. The app's `forge logs` show all three calls as `surface=mcp`.
-- Session 1's report, before and after: [mcp-13-report-before.png](mcp-13-report-before.png) and [mcp-13-report-after.png](mcp-13-report-after.png). The report was deleted afterwards.
+- Session 1's report, before and after: [mcp-13-claude-code-before.png](mcp-13-claude-code-before.png) and [mcp-13-claude-code-after.png](mcp-13-claude-code-after.png). The report was deleted afterwards.
 - An earlier try said "today" instead of the date. Claude recorded the stop on the wrong day, found the waiting report anyway, and asked for the date to be checked. The message now gives the date, and Which Car now refuses an event that is in the future.
 
 ## 1. A stop, and the report it explains

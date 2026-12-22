@@ -1,6 +1,6 @@
 # Proof: Which Car's MCP tools and Rovo agent, called on the production install
 
-**Start here: [mcp-claude-code.md](mcp-claude-code.md).** Claude Code, as the fleet's own AI, records a stop through the Atlassian MCP server, and a waiting report names its car (22 December 2026, production 3.15.0). Before: [mcp-13-report-before.png](mcp-13-report-before.png). After: [mcp-13-report-after.png](mcp-13-report-after.png).
+**Start here: [mcp-13-claude-code.md](mcp-13-claude-code.md).** The film's version is the last section, with the fleet's own program. Here Claude Code does the same check-in: it records a stop through the Atlassian MCP server, and a waiting report names its car (22 December 2026, production 3.15.0). Before: [mcp-13-claude-code-before.png](mcp-13-claude-code-before.png). After: [mcp-13-claude-code-after.png](mcp-13-claude-code-after.png).
 
 Sections 1 and 2 below come from version 3.4.0, production, when the app was still called Yield, installed on the shared Codegeist demo site on 21 December 2026. The development install was removed first, so the tool names have no `_development` suffix. All times are UTC. The site host, account names, emails and ids are not in these files.
 

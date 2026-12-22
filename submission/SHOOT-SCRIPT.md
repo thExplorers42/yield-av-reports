@@ -15,7 +15,7 @@ Record it top to bottom. **Say** is the voice-over, word for word. **Do** is wha
 | 2 | 0:08–0:20 | "What was the plate?" | Prop 2: the inbox | "The captain reports it." |
 | 3 | 0:20–0:28 | My spreadsheet | Prop 3: the tracker | "Now it's my problem." |
 | 4 | 0:28–0:38 | One sentence, no car | `cards/title.png`, then the request in Jira | "This is Which Car, in Jira." |
-| **5** | **0:38–0:58** | **The car turns itself in (MCP)** | **Claude Code, then the report resolving** | **"Then the fleet's own AI checks in."** |
+| **5** | **0:38–0:58** | **The car turns itself in (MCP)** | **Terminal, then the report resolving** | **"Then the fleet's own system checks in."** |
 | 6 | 0:58–1:18 | The reveal | The map and timeline | "One car was there." |
 | 7 | 1:18–1:38 | Rovo asks first | Rovo chat | "I ask our Rovo agent how sure it is." |
 | 8 | 1:38–2:00 | What the law wants | Filings tab, then the filings page | "Now it can work out what we owe." |
@@ -90,18 +90,17 @@ All three props take the time from the address. Use the time in your raised repo
 3. Scroll to the **Which Car** panel. Hold 3 s on *No fleet vehicle was there*.
 
 ### Shot 5 · The car turns itself in (0:38–0:58) · *Atlassian MCP, our bonus prize*
-**Say:** "Then the fleet's own AI checks in, from outside Jira. A car is moving again: this corner, these minutes." (pause for the answer) "And Which Car knows whose report that was."
+**Say:** "Then the fleet's own system checks in, from outside Jira. A stop: this car, this corner, these minutes." (pause for the answer) "And Which Car knows whose report that was."
 
-**The fleet's AI:** Claude Code in a terminal, with only our open skill and our tools on the Atlassian MCP server. On production on 22 December it took 12 s from message to answer ([transcript](proof/mcp-claude-code.md)).
+**The fleet's system:** `scripts/fleet-checkin.mjs`, a small program in a terminal. It calls the app through the Atlassian MCP server and prints the answer. Run on production on 22 December, it answered in 5.5 s.
 **Do:**
-1. Before rolling, start it with `scripts/fleet-agent.sh` and wait for the prompt.
-2. Paste the message that prep step 4 printed (also saved in `.dev/film-ask.txt`) and press Enter. Hold 3 s on the call, `record-vehicle-event`. Cut the wait to about 2 s.
-3. Hold 5 s on the answer: *AVR-… may be about this stop*, with 18 m, nine minutes against "about 8 minutes", and the technician. The wording changes a little each time.
-4. Back in Jira, reload the report. Hold 4 s on *Next: Confirm the vehicle: TW-0412 is a strong match*.
+1. In the terminal, type `node scripts/fleet-checkin.mjs` and press Enter. Leave the wait in: it is short, and it is real.
+2. Hold 5 s on the answer: *It may explain report AVR-…*, then the evidence ("Stopped 18 m from Fire Station 7").
+3. Back in Jira, reload the report. Hold 4 s on *Next: Confirm the vehicle: TW-0412 is a strong match*.
 
-**Caption:** *Claude Code, over the Atlassian MCP server.*
-**What it should look like:** [gallery-0-mcp.png](devpost/gallery-0-mcp.png), made from the same steps.
-**If Claude Code misbehaves:** run `node scripts/fleet-checkin.mjs` in a second terminal. It makes the same call without an AI and answers in about 6 s. Then say "the fleet's own system" instead of "the fleet's own AI", and change the caption to *A write over the Atlassian MCP server.*
+**Caption:** *A write over the Atlassian MCP server. Real output.*
+**What it should look like:** [gallery-0-mcp.png](devpost/gallery-0-mcp.png), made from the same three steps.
+**Extra take, if there is time:** `node scripts/fleet-checkin.mjs TW-9999`. The app refuses and stores nothing, because that car is not in the fleet.
 
 ### Shot 6 · The reveal (0:58–1:18)
 **Say** (slower): "Same place. Same minutes." (pause on the map) "One car was there. TW-0412." [T-W, oh four one two] "Eighteen meters from the doors. Stopped for nine minutes. Not one of our guesses."
@@ -169,9 +168,9 @@ All three props take the time from the address. Use the time in your raised repo
 1. [ ] **Reset the demo:** `node scripts/film-prep.mjs reset` lists every report raised after AVR-49; add `--yes` to delete them with their filings. The desk is then back to AVR-41 to AVR-49. Run it after each rehearsal and once more after filming. Don't raise a report you want to keep on this desk.
 2. [ ] **Fleet:** Settings (⚙) → Marketplace apps → **Which Car setup**. The top line says *Which Car is ready*.
 3. [ ] **Reporter you can read mail for:** setup → **Raise a report** → *Reporter*. Email: a plus-address of your own (`you+captain7@…`). Name: `Captain, Station 7`. Click **Add reporter** (or **Change reporter**, then **Save reporter**). Don't film this. The arrival of the reply email has not been tested, so test it in rehearsal.
-4. [ ] **Raise the report, just before filming:** in the repo folder run `node scripts/film-prep.mjs raise` (add the reporter's name or email if you used another). It raises the captain's report with no car behind it, and prints its key and the message for shot 5. Paste that message as it is: it names the date, because this Mac may already be on the next day. Don't use setup's *Blocked fire station* for the film: that one brings its car along, so shot 5 would have nothing to do. Wait 20 s, then open the report. Use the time in its sentence for the props.
+4. [ ] **Raise the report, just before filming:** in the repo folder run `node scripts/film-prep.mjs raise` (add the reporter's name or email if you used another). It raises the captain's report with no car behind it, and prints its key and what to run in shot 5 (use `node scripts/fleet-checkin.mjs`; the message for Claude Code is not needed for the film). Don't use setup's *Blocked fire station* for the film: that one brings its car along, so shot 5 would have nothing to do. Wait 20 s, then open the report. Use the time in its sentence for the props.
 5. [ ] **MCP switch on:** `../tools/mcp-enable "Which Car"`, or admin.atlassian.com → Apps → Sites → your site → Connected apps → Which Car → View app details → Tools → **Enable tools**. It was on at the last check, on 22 December.
-6. [ ] **Claude Code:** run `scripts/fleet-agent.sh` once, off camera. The first time, it asks *Trust this repository?* Choose **Yes** (the default is No). That page shows a folder path with your user name, so don't film it. The full conversation has been tested without a window, not in this window, so rehearse shot 5 here. The Atlassian sign-in is already saved. If it has expired, sign in again as an admin of the AVR desk, and never record that page: it shows your email.
+6. [ ] **MCP client:** already signed in on this Mac (`../tools/mcp-client`). Rehearsing shot 5 once proves it still is. If it asks to sign in again, approve it as an admin of the AVR desk, and never record that page: it shows your email.
 7. [ ] **Tours:** open the panel, the filings page and setup once and close each tour, so none appears mid-shot.
 8. [ ] **Rovo:** run shot 7 once on a rehearsal report. It passed on production on 22 December ([proof](proof/rovo-whole-report.txt)).
 9. [ ] **Screen:** 1920 × 1080, browser full screen, zoom 110%, light theme, sidebar collapsed (open it for shot 8), one tab. Do Not Disturb on, on the laptop and the phone. Terminal font 20 pt or larger.
@@ -184,7 +183,7 @@ All three props take the time from the address. Use the time in your raised repo
 - **Screen:** QuickTime (File → New Screen Recording) or OBS at 1920 × 1080, 30 fps. **Phone shots:** held sideways, 1080p.
 - **Voice:** record it separately in a quiet, soft-furnished room, 15–20 cm from the mic, peaks at −12 to −6 dB. Read each line twice.
 - **One take per shot.** Hold still for 2 s before and after each action.
-- **Cut:** Claude's and Rovo's waits, page loads, the wait for the email. **Never cut or speed up:** the map appearing, Rovo's review card, the send dialog.
+- **Cut:** Rovo's waits, page loads, the wait for the email. **Never cut or speed up:** the map appearing, Rovo's review card, the send dialog.
 - **Order matters:** shots 5 to 9 change the request. If one goes wrong, run `reset --yes`, raise a new report and start again from shot 4. Its time will be new, so change `?t=` if you also refilm the props.
 - **Music:** a low pulse in Part 1, nothing in shot 6, calm from shot 7. Use only music you may publish.
 
@@ -203,12 +202,12 @@ No plate, and the robotaxi still gets caught.
 
 A driverless car stops across a fire station's doors. Afterwards the crew is asked for a plate number nobody had time to write down. Which Car, an app for Jira Service Management, needs one sentence instead. It finds the car in the fleet's own records and shows why on a map. A person confirms it. Which Car then works out which regulator filings the report requires, each with its rule and deadline, and drafts an honest reply.
 
-Built on Atlassian Forge, with Forge LLM, a Rovo agent and tools on the Atlassian MCP server. In the film, the fleet's own AI is Claude Code, using those tools.
+Built on Atlassian Forge, with Forge LLM, a Rovo agent and tools on the Atlassian MCP server.
 
 Code and judge guide: https://github.com/thexplorers42/yield-av-reports
 Built for Codegeist 2026.
 
-Disclosures: the opening is a re-enactment; the post, emails, spreadsheet and people in it are invented. The operator Tollwind, its vehicles and their records, the captain's sentence and the reply are synthetic. The incident did not happen at Station 7, which is a real place. The quoted captain is real and is not the person in the story. The 311 figures are real. Every app screen, Rovo answer and Claude Code answer is real output from the production app. Waits are shortened. Names and addresses are blurred.
+Disclosures: the opening is a re-enactment; the post, emails, spreadsheet and people in it are invented. The operator Tollwind, its vehicles and their records, the captain's sentence and the reply are synthetic. The incident did not happen at Station 7, which is a real place. The quoted captain is real and is not the person in the story. The 311 figures are real. Every app screen, Rovo answer and MCP answer is real output from the production app. Waits are shortened. Names and addresses are blurred.
 [The narration is an AI voice.]
 [Music: title, author, licence.]
 

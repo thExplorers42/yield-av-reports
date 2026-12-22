@@ -23,13 +23,15 @@ Not opted into:
 
 ### Bonus write-up: Best app with Atlassian MCP
 
-**A robotaxi gets caught without a plate.** On production, a fire captain's report had no car behind it. Then the fleet's own AI, Claude Code with only our open skill and our MCP tools, was told that TW-0412 was moving again. It called `record-vehicle-event` through the Atlassian MCP server, and Which Car named the waiting report it explains: 18 m from Fire Station 7, nine minutes against the captain's "about 8 minutes". Message to answer took 12 seconds. Reload the report, and TW-0412 is a strong match for a person to confirm. A car outside the fleet was refused, with nothing stored. Transcript: [submission/proof/mcp-claude-code.md](proof/mcp-claude-code.md).
+**A robotaxi gets caught without a plate.** On production, a fire captain's report had no car behind it: "no vehicle of ours found nearby". Then the fleet's own system, a small MCP client outside Jira, called `record-vehicle-event` through the Atlassian MCP server: TW-0412 had stopped at this spot. Seconds later the answer named the waiting report and why: 18 m from Fire Station 7, nine minutes against the captain's "about 8 minutes". Reload the report, and TW-0412 is a strong match for a person to confirm. The same call for a car outside the fleet was refused, with nothing stored.
+
+Works from any MCP client: here is Claude Code doing the same check-in. [transcript](proof/mcp-13-claude-code.md)
 
 The MCP tools are on Which Car's main path. Matching a report to a car rests on the fleet's own data, and `rovo:mcp` is how that data arrives: the fleet's systems call **`record-vehicle-event`** when a stop, a remote-assistance session, a collision or an emergency yield ends. Which Car stores the event, runs its matcher the other way round, and answers with the open reports the event may explain, each with its evidence.
 
 Five tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings`, `draft-reporter-reply`. Each read is checked as the caller and returns an error if that check can't be made. The one write accepts only a caller who administers the desk project (or Jira), and only vehicles in the fleet registry. Confirming a vehicle is deliberately not a tool: it starts legal clocks, so a person does it (decision D18). For agents outside Atlassian, an open [`mcp-skill/SKILL.md`](../mcp-skill/SKILL.md) explains each tool, its inputs and how to read the answers.
 
-We also ran it with the official MCP SDK as the client, signed in through Atlassian's OAuth. An earlier run worked the same way: report AVR-42 started with no vehicle found. One `record-vehicle-event` call for TW-0277 returned AVR-42 with four lines of evidence, and `get-report-analysis` then showed "best match TW-0277 (strong), not yet confirmed". An event for a vehicle outside the registry was refused, with nothing stored. The app's `forge logs` show each call as `surface=mcp` ([submission/proof/](proof/)).
+The fleet program uses the official MCP SDK, signed in through Atlassian's OAuth. An earlier run worked the same way: report AVR-42 started with no vehicle found. One `record-vehicle-event` call for TW-0277 returned AVR-42 with four lines of evidence, and `get-report-analysis` then showed "best match TW-0277 (strong), not yet confirmed". An event for a vehicle outside the registry was refused, with nothing stored. The app's `forge logs` show each call as `surface=mcp` ([submission/proof/](proof/)).
 
 **Judges: an organization admin must switch on the app's MCP tools first: admin.atlassian.com → Apps → Sites → your site → Connected apps → Which Car → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable. Then add `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` to any MCP client.**
 
@@ -56,9 +58,9 @@ A San Francisco fire captain gave up on the robotaxi report forms: "I have been 
 
 ## What it does
 
-![One report, before and after. 1: a fire captain's report waits and no fleet vehicle fits it. 2: the fleet's own AI, Claude Code, records a stop through the Atlassian MCP server and names the report it may explain, AVR-69. 3: the same report now shows TW-0412 as a strong match, 18 m from the reported place.](devpost/gallery-0-mcp.png)
+![One report, before and after. 1: a fire captain's report waits and no fleet vehicle fits it. 2: the fleet's own system sends a stop through the Atlassian MCP server, and Which Car answers that it may explain report AVR-66. 3: the same report now shows TW-0412 as a strong match, 18 m from the reported place.](devpost/gallery-0-mcp.png)
 
-The captain writes one sentence in Jira Service Management. No plate, no fleet number. Then the fleet's own AI reports a stop through the Atlassian MCP server, and seconds later the waiting report names its car.
+The captain writes one sentence in Jira Service Management. No plate, no fleet number. Then the fleet's own system reports a stop through the Atlassian MCP server, and seconds later the waiting report names its car.
 
 ![The Which Car panel. A street map shows TW-0412 at Fire Station 7 with two other cars nearby. A timeline shows only TW-0412 stopped there during the reported time.](devpost/gallery-2-match-evidence.png)
 
@@ -182,7 +184,7 @@ All screenshots are real: production Which Car (3.12.0 to 3.15.0) on the Codegei
 | File | Size | Gallery caption |
 |---|---|---|
 | [thumbnail.png](devpost/thumbnail.png) | 1500×1000 | Which Car: no plate? Find the robotaxi. |
-| [gallery-0-mcp.png](devpost/gallery-0-mcp.png) | 1400 px wide | The fleet's own AI names the car. |
+| [gallery-0-mcp.png](devpost/gallery-0-mcp.png) | 1400 px wide | The car turns itself in, over MCP. |
 | [gallery-1-one-sentence.png](devpost/gallery-1-one-sentence.png) | 1400 px wide | One sentence in. No plate needed. |
 | [gallery-2-match-evidence.png](devpost/gallery-2-match-evidence.png) | 1400 px wide | Same place. Same minutes. One car. |
 | [gallery-3-asks-first.png](devpost/gallery-3-asks-first.png) | 1400 px wide | Nothing happens until a person says so. |
