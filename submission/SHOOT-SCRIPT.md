@@ -92,16 +92,15 @@ All three props take the time from the address. Use the time in your raised repo
 ### Shot 5 · The car turns itself in (0:38–0:58) · *Atlassian MCP, our bonus prize*
 **Say:** "Then the fleet's own system checks in, from outside Jira. A stop: this car, this corner, these minutes." (pause for the answer) "And Which Car knows whose report that was."
 
-**Client:** Claude Code in a terminal, standing in for the fleet's system, signed in beforehand (prep step 6).
+**The fleet's system:** `scripts/fleet-checkin.mjs`, a small program in a terminal. It calls the app through the Atlassian MCP server and prints the answer. Run on production on 22 December, it answered in 5.5 s.
 **Do:**
-1. In the terminal, paste the prompt from prep step 4 and send it. Allow the call when it asks. Cut the wait; the app itself answered in 5 s in our test.
-2. Hold 5 s on the answer: the `record-vehicle-event` call, your report's key and the evidence ("Stopped 18 m from Fire Station 7").
+1. In the terminal, type `node scripts/fleet-checkin.mjs` and press Enter. Leave the wait in: it is short, and it is real.
+2. Hold 5 s on the answer: *It may explain report AVR-…*, then the evidence ("Stopped 18 m from Fire Station 7").
 3. Back in Jira, reload the report. Hold 4 s on *Next: Confirm the vehicle: TW-0412 is a strong match*.
 
 **Caption:** *A write over the Atlassian MCP server. Real output.*
-**Retake** if the answer doesn't name the report: its wording changes every time.
-**Backup:** the shared SDK client makes the same call; prep step 4 prints it as JSON.
-**Extra take for the gallery:** ask for the same stop by `TW-9999`. The app refuses and stores nothing, because that car is not in the fleet.
+**What it should look like:** [gallery-0-mcp.png](devpost/gallery-0-mcp.png), made from the same three steps.
+**Extra take, if there is time:** `node scripts/fleet-checkin.mjs TW-9999`. The app refuses and stores nothing, because that car is not in the fleet.
 
 ### Shot 6 · The reveal (0:58–1:18)
 **Say** (slower): "Same place. Same minutes." (pause on the map) "One car was there. TW-0412." [T-W, oh four one two] "Eighteen meters from the doors. Stopped for nine minutes. Not one of our guesses."
@@ -166,25 +165,25 @@ All three props take the time from the address. Use the time in your raised repo
 
 ## Prep checklist
 
-1. [ ] **Starting state:** the AVR desk holds AVR-41 to AVR-49. There is no reset command. After each rehearsal, delete the report you raised together with its sub-tasks (⋯ → Delete).
+1. [ ] **Reset the demo:** `node scripts/film-prep.mjs reset` lists every report raised after AVR-49; add `--yes` to delete them with their filings. The desk is then back to AVR-41 to AVR-49. Run it after each rehearsal and once more after filming. Don't raise a report you want to keep on this desk.
 2. [ ] **Fleet:** Settings (⚙) → Marketplace apps → **Which Car setup**. The top line says *Which Car is ready*.
 3. [ ] **Reporter you can read mail for:** setup → **Raise a report** → *Reporter*. Email: a plus-address of your own (`you+captain7@…`). Name: `Captain, Station 7`. Click **Add reporter** (or **Change reporter**, then **Save reporter**). Don't film this. The arrival of the reply email has not been tested, so test it in rehearsal.
-4. [ ] **Raise the report, just before filming:** in the repo folder run `node scripts/film-prep.mjs raise` (add the reporter's name or email if you used another). It raises the captain's report with no car behind it, and prints its key and the exact prompt for shot 5. Don't use setup's *Blocked fire station* for the film: that one brings its car along, so shot 5 would have nothing to do. Wait 20 s, then open the report. Use the time in its sentence for the props.
-5. [ ] **MCP switch on:** `../tools/mcp-enable "Which Car"`, or admin.atlassian.com → Apps → Sites → your site → Connected apps → Which Car → View app details → Tools → **Enable tools**. It was on at the last check, on 21 December.
-6. [ ] **MCP client:** `claude mcp add --transport http which-car https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1`, then `claude`, `/mcp`, sign in, `/clear`. The tools are proven on production with the official MCP SDK client ([proof/](proof/)), not with Claude Code, so try this one before filming day. Sign in as an admin of the AVR desk: only an admin can send vehicle events. The sign-in page shows your email: never record it.
+4. [ ] **Raise the report, just before filming:** in the repo folder run `node scripts/film-prep.mjs raise` (add the reporter's name or email if you used another). It raises the captain's report with no car behind it, and prints its key and the command for shot 5. Don't use setup's *Blocked fire station* for the film: that one brings its car along, so shot 5 would have nothing to do. Wait 20 s, then open the report. Use the time in its sentence for the props.
+5. [ ] **MCP switch on:** `../tools/mcp-enable "Which Car"`, or admin.atlassian.com → Apps → Sites → your site → Connected apps → Which Car → View app details → Tools → **Enable tools**. It was on at the last check, on 22 December.
+6. [ ] **MCP client:** already signed in on this Mac (`../tools/mcp-client`). Rehearsing shot 5 once proves it still is. If it asks to sign in again, approve it as an admin of the AVR desk, and never record that page: it shows your email.
 7. [ ] **Tours:** open the panel, the filings page and setup once and close each tour, so none appears mid-shot.
-8. [ ] **Rovo:** run shot 7 once on a rehearsal report. The agent was proven on production before the app was renamed.
+8. [ ] **Rovo:** run shot 7 once on a rehearsal report. It passed on production on 22 December ([proof](proof/rovo-whole-report.txt)).
 9. [ ] **Screen:** 1920 × 1080, browser full screen, zoom 110%, light theme, sidebar collapsed (open it for shot 8), one tab. Do Not Disturb on, on the laptop and the phone. Terminal font 20 pt or larger.
 10. [ ] **Privacy:** your name shows as the person who confirmed and sent; the site address shows in the address bar and in the email. Film full screen without the address bar, and blur the name, avatar, email address and site address in the edit.
 11. [ ] **Props:** open all three with the right `?t=`.
-12. [ ] **Rehearse once**, delete that report (step 1), then raise a fresh one. The rehearsal's vehicle events stay in the fleet, so leave at least an hour between them, or TW-0412 can appear twice.
+12. [ ] **Rehearse once**, delete that report (step 1), then raise a fresh one. The rehearsal's vehicle events stay in the fleet, so leave at least an hour between two raises. Sooner than that, the new report can find the last take's car straight away, and shot 4 fails.
 
 ## Recording tips
 
 - **Screen:** QuickTime (File → New Screen Recording) or OBS at 1920 × 1080, 30 fps. **Phone shots:** held sideways, 1080p.
 - **Voice:** record it separately in a quiet, soft-furnished room, 15–20 cm from the mic, peaks at −12 to −6 dB. Read each line twice.
 - **One take per shot.** Hold still for 2 s before and after each action.
-- **Cut:** Rovo's and Claude's waits, page loads, the wait for the email. **Never cut or speed up:** the map appearing, Rovo's review card, the send dialog.
+- **Cut:** Rovo's waits, page loads, the wait for the email. **Never cut or speed up:** the map appearing, Rovo's review card, the send dialog.
 - **Order matters:** shots 5 to 9 change the request. If one goes wrong, raise a new report and start again from shot 4. Its time will be new, so change `?t=` if you also refilm the props.
 - **Music:** a low pulse in Part 1, nothing in shot 6, calm from shot 7. Use only music you may publish.
 
@@ -213,4 +212,4 @@ Disclosures: the opening is a re-enactment; the post, emails, spreadsheet and pe
 Sources: SF Standard, 10 July 2026 (sfstandard.com/2026/07/10/waymo-robotaxi-emergency-response); San Francisco 311 Cases, DataSF, 10 April 2025 to 19 December 2026 (PDDL 1.0); CPUC Decision 24-11-002.
 ```
 
-**Settings:** Public, not made for kids, under 5 minutes. Thumbnail: `submission/devpost/v2/thumb-youtube.png`. Then paste the link into Devpost, `README.md` and `submission/DEVPOST.md`.
+**Settings:** Public, not made for kids, under 5 minutes. Thumbnail: `submission/devpost/thumbnail-youtube.png`. Then paste the link into the Devpost draft, `README.md` and `submission/DEVPOST.md`.

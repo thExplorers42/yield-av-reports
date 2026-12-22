@@ -8,7 +8,11 @@
 //   node scripts/film-prep.mjs 20:30      # a stop at 20:30 today, San Francisco time
 //   node scripts/film-prep.mjs raise [reporter's name or email]
 //                                         # raises the captain's report on the AVR desk (scripts/jira.sh)
-//                                         # and prints the terminal prompt that explains it over MCP
+//                                         # and saves the matching stop for scripts/fleet-checkin.mjs
+//   node scripts/film-prep.mjs reset [--yes]
+//                                         # lists (with --yes, deletes) every AVR report after AVR-49, with its
+//                                         # filings, so the desk is back to its starting state
+import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spokenTime } from '../app/src/lib/demo.js';
@@ -57,7 +61,7 @@ export function filmTake(startMs, nowMs = Date.now()) {
 function raise(who) {
   const jira = (...a) => JSON.parse(execFileSync(fileURLToPath(new URL('./jira.sh', import.meta.url)), a, { encoding: 'utf8' }));
   const now = Math.floor(Date.now() / MINUTE) * MINUTE;
-  const { args, sentence } = filmTake(now - 30 * MINUTE, now);
+  const { args, sentence } = filmTake(now - 11 * MINUTE, now);
   const desk = jira('GET', '/rest/servicedeskapi/servicedesk?limit=100').values.find((d) => d.projectKey === 'AVR');
   const type = jira('GET', `/rest/servicedeskapi/servicedesk/${desk.id}/requesttype`).values.find((t) => /emergency response/i.test(t.name));
   const people = jira('GET', `/rest/servicedeskapi/servicedesk/${desk.id}/customer?query=${encodeURIComponent(who)}`).values || [];
@@ -66,21 +70,42 @@ function raise(who) {
     serviceDeskId: desk.id, requestTypeId: type.id, requestFieldValues: { summary: sentence }, raiseOnBehalfOf: people[0].accountId,
   }));
   if (!made.issueKey) throw new Error(`Jira did not create the request: ${JSON.stringify(made).slice(0, 300)}`);
+  const dev = fileURLToPath(new URL('../.dev/', import.meta.url));
+  fs.mkdirSync(dev, { recursive: true });
+  fs.writeFileSync(`${dev}film-take.json`, JSON.stringify(args));
   const t = (iso) => iso.slice(11, 16);
   const help = args.response.split('/');
   console.log(`Raised ${made.issueKey}: ${sentence}
 Wait 20 seconds, then open it. It should say "No fleet vehicle was there".
 
-Type this in the terminal:
+Then send the stop, as the fleet's system:
 
-Record this stop with Which Car: ${args.fleetId}, at ${args.latitude}, ${args.longitude}, from ${t(args.start)} to ${t(args.end)} San Francisco time today, in a travel lane, on its way to a pickup. A field technician was sent at ${t(help[0])}, arrived at ${t(help[1])} and moved it. Which report does it explain?
+  node scripts/fleet-checkin.mjs
 
-The same call as JSON:
-${JSON.stringify(args)}`);
+Or ask an AI client that is connected to the same MCP server:
+
+  Record this stop with Which Car: ${args.fleetId}, at ${args.latitude}, ${args.longitude}, from ${t(args.start)} to ${t(args.end)} San Francisco time today, in a travel lane, on its way to a pickup. A field technician was sent at ${t(help[0])}, arrived at ${t(help[1])} and moved it. Which report does it explain?`);
+}
+
+const KEEP = 49; // the starting state is AVR-41 to AVR-49
+
+/** Puts the AVR desk back to its starting state. Vehicle events stay in the fleet. */
+function reset(yes) {
+  const jira = (...a) => execFileSync(fileURLToPath(new URL('./jira.sh', import.meta.url)), a, { encoding: 'utf8' });
+  const found = JSON.parse(jira('GET', `/rest/api/3/search/jql?jql=${encodeURIComponent('project = AVR ORDER BY key ASC')}&fields=summary,parent&maxResults=100`)).issues || [];
+  const extra = found.filter((i) => Number(i.key.split('-')[1]) > KEEP && !i.fields.parent);
+  const kept = found.filter((i) => Number(i.key.split('-')[1]) <= KEEP).map((i) => i.key);
+  for (const i of extra) {
+    if (yes) jira('DELETE', `/rest/api/3/issue/${i.key}?deleteSubtasks=true`);
+    console.log(`${yes ? 'Deleted' : 'Would delete'} ${i.key}: ${i.fields.summary.slice(0, 80)}`);
+  }
+  console.log(extra.length ? (yes ? 'Done.' : 'Run again with --yes to delete these and their filings.') : 'Nothing to delete.');
+  console.log(`Starting reports on the desk: ${kept.join(', ')}`);
 }
 
 function main() {
   if (process.argv[2] === 'raise') { raise(process.argv[3] || 'Captain, Station 7'); return; }
+  if (process.argv[2] === 'reset') { reset(process.argv.includes('--yes')); return; }
   const now = Math.floor(Date.now() / MINUTE) * MINUTE;
   let start = now - 20 * MINUTE;
   const at = process.argv[2];
@@ -115,7 +140,7 @@ ${JSON.stringify(args, null, 2)}
 ${sentence}
 
 Raise the request before midnight San Francisco time, or "${said.split(' around')[0]}" stops being true.
-Then open the request in Jira as the agent: Yield reads it within about 10 seconds.`);
+Then open the request in Jira as the agent: Which Car reads it within about 10 seconds.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

@@ -1,5 +1,7 @@
 # STATUS.md
 
+**FINAL pack ready** (2026-12-22, 00:51 UTC): Devpost form files in `../tools/devpost-fill/robotaxi-reports/` (draft 1359478), gallery with the MCP moment first, final `submission/SHOOT-SCRIPT.md`. Reset the desk with `node scripts/film-prep.mjs reset --yes`; shot 5 is `node scripts/fleet-checkin.mjs`. Left for a person: record the film, add its link, submit.
+
 **Polish pass and award pass done** (2026-12-22, 00:45 UTC): production **3.13.0**, no new scopes, no reinstall. Every screen was looked at on production; after-screenshots are in `submission/ui-upgrade/after-*.png` and galleries 1 to 4 are new (D35). The entry leads with Best app with Atlassian MCP (D36): `submission/proof/mcp-8` to `mcp-11`. The Rovo agent worked a whole report on production (match, confirm, two filings, reply draft): `submission/proof/rovo-whole-report.txt`. Test reports deleted; the desk is AVR-41 to AVR-49. 92 unit tests pass. Not tested: Claude Code as the MCP client, and the reply email arriving.
 
 **UI upgrade and rename to Which Car** (2026-12-21): production **3.8.0**. New panel, filings page and setup page, with a map, a deadline timeline and a per-person tour (D32, D33). The whole journey was clicked through on production (raise, confirm, create filings, send reply; AVR-53, deleted afterwards), and the desk is back to AVR-41 to AVR-49. Before and after: `submission/ui-upgrade/`. `submission/SHOOT-SCRIPT.md` is ready for the user to record.

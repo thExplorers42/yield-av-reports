@@ -55,3 +55,7 @@ The app's `forge logs` show `get-report-analysis` at 11:33:29 and `confirm-vehic
 2026-12-22T00:38:19.990Z  create-required-filings  surface=rovo-in-jira  caller=user
 2026-12-22T00:38:36.820Z  draft-reporter-reply     surface=rovo-in-jira  caller=user
 ```
+
+## The film's MCP moment, on production 3.13.0 (22 December, about 00:50 UTC)
+
+`node scripts/film-prep.mjs raise` raised the captain's report AVR-66. [mcp-12-report-before.png](mcp-12-report-before.png): no fleet vehicle fits it. `node scripts/fleet-checkin.mjs` then sent the stop through the Atlassian MCP server, and [mcp-12-report-after.png](mcp-12-report-after.png) shows the same report with TW-0412 as a strong match. [mcp-12-fleet-checkin.txt](mcp-12-fleet-checkin.txt) has the terminal output, and the refusal of a car outside the fleet. The report was deleted afterwards.

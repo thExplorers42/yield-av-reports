@@ -203,7 +203,7 @@ Checked on production: the page, its timeline and tabs. **Not checked on product
 | Inside AVR-42 | "Yes, that is the one. Please confirm TW-0277 as the vehicle for this report." | Rovo showed its own review card first ("Please review · Confirm vehicle match · Work item key AVR-42 · Fleet number TW-0277 · **Confirm selected** / Cancel"). After **Confirm selected**, the agent recorded the confirmation, said it can be undone in the report panel, and listed the filings now required: the CPUC stoppage and CPUC incident and complaint rows, both by 1 February 2027. The panel then showed the vehicle as confirmed "through the Rovo agent". |
 | Rovo chat | "What does this report require, and by when?", "Draft a reply to the reporter", "What filings are due in the next 14 days?" | **Not checked on production** through Rovo. The same actions answered correctly over MCP on production (`draft-reporter-reply` at 11:25, `list-due-filings` at 16:06; section 5). |
 
-![The agent inside AVR-42: the match, Rovo's review card, then the confirmation](submission/devpost/gallery-5-rovo-agent.png)
+![The agent working one report: the match, Rovo's review card, then the filings it created](submission/devpost/gallery-5-rovo-agent.png)
 
 **What it can do:** six actions (get the report's analysis, confirm a vehicle match, create the required filings, draft a reply, list due filings, find reports near a place) and three skills (work a report from start to finish; triage a vehicle report; prepare a regulator filing, in [app/skills/](app/skills/)). It answers only from what the actions return, gives deadlines as returned, and says when data is synthetic.
 
@@ -274,6 +274,8 @@ A second call, `find-reports-near` with `{"place": "Hayes and Fillmore"}`, retur
 **The model's budget.** Each installation stops itself at 30 model calls an hour; past that, or when Forge LLM refuses, the rules read the report and the panel says "Read by rules" with the reason. Only a new report and **Read again** call the model. Confirming, ruling out, restoring, correcting a fact, creating filings and new fleet events all reuse the stored reading (on production, the logs show a model call only for the first read and for Read again).
 
 ## 7. Reset and demo data
+
+On our demo site, `node scripts/film-prep.mjs reset` lists every report raised after the starting set (AVR-41 to AVR-49), and `--yes` deletes them with their filings. Vehicle events stay in the fleet.
 
 **What is synthetic:** the operator Tollwind, its vehicles and events, the reports raised from setup and their reporters. Vehicle plates start with `SYN` and VINs with `SYNTHTW`. The City 311 records, streets, fire stations and rules are real. The app's screens do not repeat this; [DATA.md](DATA.md) has the full list.
 

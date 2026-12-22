@@ -117,7 +117,11 @@ The fleet's systems write to Which Car over MCP. That write is how the car's own
 2. The fleet's system calls `record-vehicle-event`: this vehicle, this place, these times.
 3. Which Car answers with the open reports the event may explain, with the evidence, and each report now lists the vehicle for a person to confirm.
 
-Run on production from an outside MCP client: the fire captain's report AVR-58 went from "no vehicle of ours found nearby" to a strong match for TW-0412, 18 m from the station, five seconds after the event was sent. The same event for a vehicle outside the registry was refused, with nothing stored. The calls and answers are in [submission/proof/](submission/proof/). Only a desk or Jira admin can send events. Four read tools let outside agents ask about reports, filings and replies; [mcp-skill/SKILL.md](mcp-skill/SKILL.md) teaches them how.
+Run on production from an outside MCP client: the fire captain's report AVR-58 went from "no vehicle of ours found nearby" to a strong match for TW-0412, 18 m from the station, five seconds after the event was sent.
+
+![One report before and after the fleet's call: no car fits it, then TW-0412 is a strong match](submission/devpost/gallery-0-mcp.png)
+
+The same event for a vehicle outside the registry was refused, with nothing stored. The calls and answers are in [submission/proof/](submission/proof/). Only a desk or Jira admin can send events. Four read tools let outside agents ask about reports, filings and replies; [mcp-skill/SKILL.md](mcp-skill/SKILL.md) teaches them how.
 
 ### Also: the Rovo agent
 

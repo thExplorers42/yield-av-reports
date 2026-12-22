@@ -65,14 +65,23 @@ const CARDS = {
 const CROPS = '.dev/ui2/g/';
 const FOOT = 'Real screenshots: Which Car on production, 21 and 22 December 2026. The Tollwind fleet is synthetic data.';
 const GALLERY = [
-  ['gallery-1-one-sentence', '1 · The report', 'One sentence in. No plate, no fleet number.', "A fire captain's report arrives as a normal Jira Service Management request. Which Car reads it and says what to do next.", [['A fire captain writes one sentence', 'report', 1310], ['Which Car names the vehicle', 'panel', 1310]]],
-  ['gallery-2-match-evidence', '2 · The match', 'The match explains itself.', "Where the car stopped, when, and why it fits the captain's words, all from the fleet's own records.", [['', 'match', 1310]]],
-  ['gallery-3-asks-first', '3 · The human gate', 'Nothing happens until a person says so.', 'Confirming the vehicle, creating the filings and sending the reply each ask first, and say exactly what will happen.', [['Confirm the vehicle', 'd1', 1000], ['Create the filings the report requires', 'd2', 1000], ['Send the drafted reply', 'd3', 1000]]],
-  ['gallery-4-filings', '4 · The filings', 'Every deadline, in one place.', "Which Car prepares each row in the regulator's own template. A person checks it, submits it and records the reference.", [['', 'filings', 1310]]],
-  ['gallery-5-rovo-agent', '5 · The Rovo agent', "Ask the desk's agent. It asks before it writes.", "Inside report AVR-42, the agent explains the match, shows Rovo's own review card before it confirms the vehicle, then lists the filings now required.", [['"Which vehicle was this?"', 'r1', 420], ['"Please confirm TW-0277"', 'r2', 420], ['Confirmed, filings listed', 'r3', 420]], 'Real screenshots: production, 21 December 2026, taken when the app was still called Yield. The Tollwind fleet is synthetic data.'],
+  ['gallery-1-one-sentence', 'The report', 'One sentence in. No plate, no fleet number.', "A fire captain's report arrives as a normal Jira Service Management request. Which Car reads it and says what to do next.", [['A fire captain writes one sentence', 'report', 1310], ['Which Car names the vehicle', 'panel', 1310]]],
+  ['gallery-2-match-evidence', 'The match', 'The match explains itself.', "Where the car stopped, when, and why it fits the captain's words, all from the fleet's own records.", [['', 'match', 1310]]],
+  ['gallery-3-asks-first', 'The human gate', 'Nothing happens until a person says so.', 'Confirming the vehicle, creating the filings and sending the reply each ask first, and say exactly what will happen.', [['Confirm the vehicle', 'd1', 1000], ['Create the filings the report requires', 'd2', 1000], ['Send the drafted reply', 'd3', 1000]]],
+  ['gallery-4-filings', 'The filings', 'Every deadline, in one place.', "Which Car prepares each row in the regulator's own template. A person checks it, submits it and records the reference.", [['', 'filings', 1310]]],
+  ['gallery-5-rovo-agent', 'The Rovo agent', "Ask the desk's agent. It asks before it writes.", 'Inside a report, the agent explains the match, waits on Rovo\'s own review card, then creates the filings the report requires.', [['It finds the car', 'r1', 420], ['It waits for a yes', 'r2', 420], ['It creates the filings', 'r3', 420]]],
 ];
 const png = (f) => `data:image/png;base64,${fs.readFileSync(`${CROPS}${f}.png`).toString('base64')}`;
 const frame = ([, kicker, title, text, shots, foot = FOOT], row) => `<style>body{margin:0;background:${T.sunken};color:${T.ink};font-family:${FONT}}#r{padding:46px 44px 40px}.k{color:${T.blue};font-weight:600;font-size:22px}h1{font-size:44px;font-weight:700;letter-spacing:-.02em;margin:10px 0}p{font-size:23px;line-height:34px;color:${T.subtle};margin:0 0 28px}.s{display:flex;gap:26px;${row ? 'align-items:flex-start' : 'flex-direction:column;align-items:center'}}.c{font-weight:600;font-size:20px;margin-bottom:12px;display:flex;gap:10px;align-items:center}.c i{font-style:normal;background:${T.blue};color:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:17px}img{display:block;border-radius:8px;border:1px solid ${T.border}}.f{font-size:17px;color:${T.subtle};margin-top:26px}</style><div id="r"><div class="k">Which Car · ${kicker}</div><h1>${title}</h1><p>${text}</p><div class="s">${shots.map(([c, i, w], n) => `<div>${c ? `<div class="c"><i>${n + 1}</i>${c}</div>` : ''}<img src="${png(i)}" width="${w}"></div>`).join('')}</div><div class="f">${foot}</div></div>`;
+
+// The lead image: one report before and after the fleet's own system calls record-vehicle-event over MCP.
+// The terminal text is the real output of scripts/fleet-checkin.mjs, saved with the two screenshots.
+const mcpFrame = () => {
+  const img = (f) => `<img src="${png(f)}">`;
+  const step = (n, label, body) => `<section><div class="s"><b>${n}</b>${label}</div>${body}</section>`;
+  const out = fs.readFileSync('.dev/ui2/n/checkin.txt', 'utf8').trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/^(\s*vehicle\s+)(\S+)/m, '$1<i>$2</i>').replace(/(AVR-\d+)/g, '<i>$1</i>');
+  return `<style>body{margin:0;background:${T.sunken};color:${T.ink};font-family:${FONT}}#r{padding:46px 44px 40px}.k{color:${T.blue};font-weight:600;font-size:22px}h1{font-size:44px;line-height:1.15;letter-spacing:-.02em;margin:10px 0}p{font-size:22px;color:${T.subtle};margin:0 0 26px}.g{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}section{margin:0 0 24px}.s{font-weight:600;font-size:20px;margin:0 0 12px;display:flex;align-items:center;gap:10px}.s b{background:${T.blue};color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:17px}img{width:100%;box-sizing:border-box;display:block;background:#fff;border:1px solid ${T.border};border-radius:8px;padding:12px}pre{margin:0;background:${T.ink};color:#fff;border-radius:8px;padding:20px 22px;font:15.2px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap}pre i{font-style:normal;color:#8FB8F6;font-weight:600}.f{font-size:17px;color:${T.subtle}}</style><div id="r"><div class="k">Which Car · Atlassian MCP</div><h1>The car turns itself in.</h1><p>One call from the fleet's own system, through the Atlassian MCP server, and a waiting report names its car.</p><div class="g"><div>${step(1, 'A report waits. No car fits it.', img('m1'))}${step(2, "The fleet's system reports a stop, over MCP", `<pre>${out}</pre>`)}</div><div>${step(3, 'The same report, seconds later', img('m3'))}</div></div><div class="f">Real screenshots and output: Which Car on production, 22 December 2026. The Tollwind fleet is synthetic data.</div></div>`;
+};
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const open = async (width, height, scale, html) => { const p = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale }); await p.setContent(html); return p; };
@@ -114,6 +123,12 @@ try {
     }
   }
   if (want('gallery') && fs.existsSync(CROPS)) {
+    if (fs.existsSync(`${CROPS}m1.png`)) {
+      const p = await open(1400, 800, 1, mcpFrame());
+      await (await p.$('#r')).screenshot({ path: 'submission/devpost/gallery-0-mcp.png' });
+      await p.close();
+      console.log('submission/devpost/gallery-0-mcp.png');
+    }
     for (const g of GALLERY) {
       const p = await open(1400, 800, 1, frame(g, g[0].includes('-5-')));
       await (await p.$('#r')).screenshot({ path: `submission/devpost/${g[0]}.png` });
