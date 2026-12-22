@@ -67,7 +67,7 @@ All three props take the time from the address. Use the time in your raised repo
 | Captain, Station 7 | We were trying to get a fire engine out. Nobody wrote down a plate. |
 | Priya, Fleet Ops → You | FYI. not one of mine I think?? can you check. also legal is asking if we have to report this to someone |
 
-**Film:** screen recording. Rest the pointer on the yellow line, then on the captain's answer.
+**Film:** screen recording. Rest the pointer on "We can't process your report without", then on the captain's answer.
 **On-screen quote, last 5 s:** *"I have stopped completing these forms because I have been told to include information that I do not have."* San Francisco fire captain, quoted by the SF Standard, July 2026.
 
 ### Shot 3 · The spreadsheet (0:20–0:28)
