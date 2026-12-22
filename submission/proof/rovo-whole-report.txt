@@ -1,0 +1,80 @@
+Which Car's Rovo agent working one report from start to finish, inside work item AVR-57.
+Production 3.12.0 to 3.13.0, 22 December 2026, 00:37 to 00:39 UTC. A scripted signed-in browser typed the four
+messages and pressed "Confirm selected" on Rovo's two review cards. Suggested follow-ups and button labels are left out.
+Fleet data is synthetic. AVR-57 and its filings (AVR-59, AVR-60) were deleted afterwards.
+
+agent open: Which Car
+
+Q1 2026-12-22T00:37:27.114Z: Work this report with me, from the vehicle to the reply
+A1 2026-12-22T00:37:42.133Z:
+Sent by user
+Work this report with me, from the vehicle to the reply
+AVR-57: A driverless car stopped in the middle of Hayes Street at Fillmore about 15 minutes ago and sat there for around 5 minutes with its hazards on. Traffic backed up behind it and nobody came out to it.
+To Do
+Sent by Rovo
+The reporter wrote: "A driverless car stopped in the middle of Hayes Street at Fillmore about 15 minutes ago and sat there for around 5 minutes with its hazards on. Traffic backed up behind it and nobody came out to it."
+The best match is TW-0277 (strong match).
+Evidence: The vehicle was stopped 50m from Hayes St & Fillmore St from 15:52–15:57 (matching the reporter's "about 15 minutes ago" and "around 5 minutes"). Remote assistance was required to guide it out.
+Note: This record is synthetic (test data).
+Confirm TW-0277 for AVR-57?
+
+Q2 2026-12-22T00:37:43.179Z: Yes, that is the one. Please confirm TW-0277 as the vehicle for this report.
+  review card, pressing: Confirm selected
+A2 2026-12-22T00:38:07.042Z:
+Sent by user
+Yes, that is the one. Please confirm TW-0277 as the vehicle for this report.
+Sent by Rovo
+Please review
+Confirm vehicle match
+Fleet number: TW-0277
+Work item key: AVR-57
+Confirm selected
+Cancel
+Sent by Rovo
+The confirmation of TW-0277 for AVR-57 has been recorded. You can undo this in the report panel if needed.
+Based on this vehicle match, the following regulatory filings are now required:
+CPUC stoppage event (quarterly report row)
+Deadline: By 1 February 2027
+Reason: The vehicle record shows a stop of two minutes or more in passenger service that required outside help (remote assistance).
+Rule: CPUC Decision 24-11-002, Ordering Paragraph 5
+CPUC incident and complaint (quarterly report row)
+Deadline: By 1 February 2027
+Reason: This is a safety-related complaint about a confirmed fleet vehicle.
+Rule: CPUC Decision 24-11-002, section 3.1.2
+Filings not required:
+NHTSA crash report (5-Day): No crash was alleged or found in the vehicle record.
+DMV vehicle immobilization: While the vehicle stopped, it was guided out by remote assistance rather than being physically driven or retrieved by a person.
+Police Notice of AV Noncompliance: No police notice (form OL 325) was mentioned.
+Create these 2 filings?
+
+Q3 2026-12-22T00:38:08.870Z: Yes, create the required filings.
+  review card, pressing: Confirm selected
+A3 2026-12-22T00:38:31.718Z:
+Sent by user
+Yes, create the required filings.
+Sent by Rovo
+Please review
+Create required filings
+Work item key: AVR-57
+Confirm selected
+Cancel
+Sent by Rovo
+The following filings have been created as sub-tasks:
+AVR-59: CPUC stoppage event (quarterly report row) — Due by 1 February 2027
+AVR-60: CPUC incident and complaint (quarterly report row) — Due by 1 February 2027
+Rows have been prepared in the corresponding CSV files. Please note that nothing has been submitted to the regulator; a person must check each row and perform the submission.
+The next step is to draft the reply to the reporter. Shall I proceed with that?
+
+Q4 2026-12-22T00:38:32.950Z: Now draft the reply to the reporter.
+A4 2026-12-22T00:38:45.303Z:
+Sent by user
+Now draft the reply to the reporter.
+Sent by Rovo
+Here is the draft reply for the reporter:
+Hello,
+Thank you for reporting this.
+We have identified the vehicle. Our vehicle TW-0277 was stopped at Hayes St & Fillmore St today from 15:52 to 15:57. It could not continue on its own, and remote assistance guided it out.
+We report incidents like this to the California Public Utilities Commission (CPUC), as the rules require, and this one will be included.
+Your reference is AVR-57. If anything here is wrong, reply to this message and a person will look at it.
+Tollwind report desk
+Note: This reply has not been sent. You can edit and send it from the report panel. This completes the processing for this report.

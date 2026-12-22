@@ -2,11 +2,11 @@
 // Every step can be run again safely.
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, Stack, Inline, Heading, Text, Lozenge, Button, LoadingButton, SectionMessage, Textfield, Label, Link, LinkButton,
+  Box, Stack, Inline, Heading, Lozenge, Button, LoadingButton, SectionMessage, Textfield, Label, Link, LinkButton,
   DynamicTable, EmptyState, List, ListItem, Tabs, TabList, Tab, TabPanel, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { card, flag, plural, useTour, TopLine, TourCard, Spot, Loading, Problem } from './kit.jsx';
+import { Text, card, flag, plural, useTour, TopLine, TourCard, Spot, Loading, Problem } from './kit.jsx';
 
 // Form fields: full width on a narrow screen, never wider than the value needs.
 const fieldS = xcss({ width: '100%', maxWidth: '120px' });
@@ -279,7 +279,8 @@ function App() {
                 </List>
               </Card>
               <Card title="MCP tools">
-                <Text color="color.text.subtle">A site admin turns these on in Atlassian Administration: Apps &gt; Sites &gt; Connected apps &gt; Which Car &gt; View app details &gt; Tools &gt; Expose tools to MCP-compatible apps.</Text>
+                <Text color="color.text.subtle">The fleet's own systems send vehicle events in with these, and other assistants can ask about reports.</Text>
+                <Text color="color.text.subtle">To turn them on, a site admin opens Atlassian Administration: Apps &gt; Sites &gt; Connected apps &gt; Which Car &gt; View app details &gt; Tools &gt; Expose tools to MCP-compatible apps.</Text>
               </Card>
             </Stack>
           </Box>

@@ -121,7 +121,7 @@ Run on production from an outside MCP client: the fire captain's report AVR-58 w
 
 ### Also: the Rovo agent
 
-The **Which Car** agent is built to work a report in one chat:
+The **Which Car** agent works a whole report in one chat ([a full run on production](submission/proof/rovo-whole-report.txt)):
 
 | Step | Action | Who decides |
 |---|---|---|

@@ -1,6 +1,6 @@
 // Pieces the three screens share: the header, the first-run tour, the drawn picture, small styles.
 import React, { useCallback, useEffect, useState } from 'react';
-import { Box, Stack, Inline, Heading, Text, Button, LoadingButton, Lozenge, SectionMessage, Spinner, Frame, Pressable, xcss } from '@forge/react';
+import { Box, Stack, Inline, Heading, Text as PlainText, Button, LoadingButton, Lozenge, SectionMessage, Spinner, Frame, Pressable, xcss } from '@forge/react';
 import { invoke, events, showFlag } from '@forge/bridge';
 
 export const card = xcss({
@@ -36,6 +36,11 @@ const dotOff = xcss({ ...dot, backgroundColor: 'color.background.neutral' });
 const plain = xcss({ backgroundColor: 'color.background.neutral.subtle', padding: 'space.0', borderRadius: 'radius.small' });
 
 const column = xcss({ width: '100%' });
+
+/** Jira puts a paragraph gap between neighbouring Texts; in its own Box each one keeps the Stack's spacing. */
+export function Text(props) {
+  return <Box><PlainText {...props} /></Box>;
+}
 
 /** Equal columns in a row (UI Kit has no Grid). `per` starts a new row after that many. */
 export function Columns({ children, per = 4, space = 'space.150' }) {

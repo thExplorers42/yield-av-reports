@@ -2,16 +2,18 @@
 // regulator's row is filled, the files to upload, and the record of what a person submitted.
 import React, { useEffect, useMemo, useState } from 'react';
 import ForgeReconciler, {
-  Box, Stack, Inline, Heading, Text, Lozenge, Button, LoadingButton, SectionMessage, Textfield, Label, Link,
+  Box, Stack, Inline, Heading, Lozenge, Button, LoadingButton, SectionMessage, Textfield, Label, Link,
   DynamicTable, EmptyState, FileCard, Toggle, Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, LinkButton,
   Tabs, TabList, Tab, TabPanel, xcss, useProductContext,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { deskFilingsHref } from '../lib/links.js';
 import { deadlinesHeight } from '../frame/draw.js';
-import { card, Columns, flag, plural, useTour, TopLine, TourCard, Spot, Picture, Loading, Problem } from './kit.jsx';
+import { Text, card, flag, plural, useTour, TopLine, TourCard, Spot, Picture, Loading, Problem } from './kit.jsx';
 
 const tabBody = xcss({ paddingBlockStart: 'space.200', width: '100%' });
+
+const fileBox = xcss({ width: '560px' });
 
 const TOUR = [
   { tab: 0, spot: 'deadlines', title: 'See what is due', text: 'Every filing created from a report, on its regulator\'s deadline.' },
@@ -29,6 +31,7 @@ function shortDate(iso) {
 
 // Where a prepared value came from, in words a person reads.
 const FROM_WORDS = {
+  'Yield draft': 'Which Car draft', // rows prepared before the rename
   'vehicle record': 'Vehicle record',
   'fleet registry': 'Fleet registry',
   'operator profile': 'Operator profile',
@@ -88,7 +91,7 @@ function DueCell({ f }) {
   if (!f.due) return <Text color="color.text.subtle">No fixed date</Text>;
   const left = f.daysLeft ?? null; // counted on the server, in the desk's time zone
   return (
-    <Stack alignInline="start">
+    <Stack space="space.025" alignInline="start">
       <Text>{shortDate(f.due.date)}</Text>
       {f.done || left == null ? null : left <= 7 ? <Lozenge appearance={left < 0 ? 'danger' : 'warning'}>{leftText(left)}</Lozenge> : <Text size="small" color="color.text.subtle">{leftText(left)}</Text>}
     </Stack>
@@ -348,16 +351,19 @@ function App() {
           <Box xcss={tabBody}>
             <Spot tour={tour} name="files">
               {data.packages.length ? (
-                <Columns per={3} space="space.200">
+                <Stack space="space.150">
                   {data.packages.map((p) => (
                     <Box key={p.id} xcss={card}>
-                      <Stack space="space.150">
-                        <Inline spread="space-between" alignBlock="center" space="space.100">
-                          <Text weight="semibold">{p.name}</Text>
-                          {p.openCells ? <Lozenge appearance="warning">{`${p.openCells} to fill`}</Lozenge> : <Lozenge appearance="success">Ready</Lozenge>}
-                        </Inline>
-                        <Text size="small" color="color.text.subtle">{[p.label, plural(p.filings.length, 'filing'), p.due?.label ? `due ${p.due.label}` : null].filter(Boolean).join(' · ')}</Text>
-                        <FileCard
+                      <Inline spread="space-between" alignBlock="center" space="space.300">
+                        <Stack space="space.050">
+                          <Inline space="space.100" alignBlock="center">
+                            <Text weight="semibold">{p.name}</Text>
+                            {p.openCells ? <Lozenge appearance="warning">{`${p.openCells} to fill`}</Lozenge> : <Lozenge appearance="success">Ready</Lozenge>}
+                          </Inline>
+                          <Text size="small" color="color.text.subtle">{[p.label, plural(p.filings.length, 'filing'), p.due?.label ? `due ${p.due.label}` : null].filter(Boolean).join(' · ')}</Text>
+                        </Stack>
+                        <Box xcss={fileBox}>
+                          <FileCard
                           fileName={p.fileName}
                           fileType="text/csv"
                           onDownload={async () => {
@@ -367,10 +373,11 @@ function App() {
                             return new Blob([res.csv], { type: 'text/csv' });
                           }}
                         />
-                      </Stack>
+                        </Box>
+                      </Inline>
                     </Box>
                   ))}
-                </Columns>
+                </Stack>
               ) : <EmptyState header="No files yet" description="Each regulator's file is built from the open filings." />}
             </Spot>
           </Box>

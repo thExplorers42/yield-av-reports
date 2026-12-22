@@ -165,3 +165,11 @@ Each entry: the decision, why, and what would change it. Newest at the bottom.
 
 ## D34. One theme for every visual (2026-12-21)
 - **Decision:** Diagrams, gallery frames and video cards use the app's own Atlassian tokens and its map's meaning: purple for what was reported, blue for Which Car, green for what a person approved. Values and rules are in `submission/THEME.md`; `scripts/render-visuals.mjs` applies them.
+
+## D35. Fewer things on each screen (2026-12-22)
+- **Decision:** One status line and one primary button per screen. Removed: the progress tracker on the panel and setup page, and the four figures and progress bars on the filings page. They repeated what the status line, tabs and due dates already say. The setup page is five tabs. Regulator files are full-width rows, so their long file names fit.
+- **Unchanged:** scopes, egress, permissions and data. Production upgraded in place.
+
+## D36. Lead the bonus with MCP (2026-12-22)
+- **Decision:** The entry leads with Best app with Atlassian MCP. The fleet's own system writing a vehicle event through Atlassian's MCP server, and a waiting report naming its car, is the app's clearest moment. It comes in the film's first minute. The proof is in `submission/proof/` (mcp-8 to mcp-11).
+- **Also added:** the Rovo agent can create the required filings after a yes (`create-required-filings`), with the caller's own Jira permissions checked, and a `work-vehicle-report` skill for the whole report.

@@ -63,7 +63,7 @@ const CARDS = {
 
 // ---------- Devpost gallery frames ----------
 const CROPS = '.dev/ui2/g/';
-const FOOT = 'Real screenshots: Which Car on production, 21 December 2026. The Tollwind fleet is synthetic data.';
+const FOOT = 'Real screenshots: Which Car on production, 21 and 22 December 2026. The Tollwind fleet is synthetic data.';
 const GALLERY = [
   ['gallery-1-one-sentence', '1 · The report', 'One sentence in. No plate, no fleet number.', "A fire captain's report arrives as a normal Jira Service Management request. Which Car reads it and says what to do next.", [['A fire captain writes one sentence', 'report', 1310], ['Which Car names the vehicle', 'panel', 1310]]],
   ['gallery-2-match-evidence', '2 · The match', 'The match explains itself.', "Where the car stopped, when, and why it fits the captain's words, all from the fleet's own records.", [['', 'match', 1310]]],

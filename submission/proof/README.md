@@ -44,3 +44,14 @@ The app's `forge logs` show `get-report-analysis` at 11:33:29 and `confirm-vehic
 2. Turn on the app's MCP tools (admin.atlassian.com → Apps → Sites → the site → Connected apps → Yield AV reports → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable).
 3. Raise a report that names a place and a time, then call `record-vehicle-event` for a registry vehicle at that place and time. `mcp-skill/SKILL.md` lists every input. Recording events needs an account that administers the desk project, or a Jira admin.
 4. Open the report, ask Rovo the two questions above, then run `forge logs -e production` to see the calls.
+
+## The Rovo agent works a whole report (22 December, 00:37 to 00:39 UTC)
+
+`rovo-whole-report.txt` holds the conversation inside AVR-57: the strong match for TW-0277, Rovo's review card and the confirmation, a second review card and two filings created as sub-tasks, then the reply draft, which was not sent. `forge logs` for production (`node scripts/proof-logs.mjs 30m production`) showed the four calls:
+
+```
+2026-12-22T00:37:34.072Z  get-report-analysis      surface=rovo-in-jira  caller=user
+2026-12-22T00:37:54.251Z  confirm-vehicle-match    surface=rovo-in-jira  caller=user
+2026-12-22T00:38:19.990Z  create-required-filings  surface=rovo-in-jira  caller=user
+2026-12-22T00:38:36.820Z  draft-reporter-reply     surface=rovo-in-jira  caller=user
+```

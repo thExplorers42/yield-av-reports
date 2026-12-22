@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ask Yield's Rovo agent about a report from inside the report, then confirm the vehicle through the agent,
+# Ask Which Car's Rovo agent about a report from inside the report, then confirm the vehicle through the agent,
 # in the shared signed-in Safari window, as one locked run:
 #   ../tools/with-browser scripts/rovo-in-report.sh <ISSUE-KEY> <FLEET-ID> <out-prefix> [full]
 # With "full" the agent works the whole report: vehicle, filings, reply draft, one yes for each write.
@@ -77,12 +77,17 @@ wait_for 10 search_box || { echo "3 (no agent search box)"; snap "$p-3.png"; exi
 echo "4 search: $(js "(() => { const i = [...document.querySelectorAll('input')].find(x => /search agents/i.test((x.placeholder || '') + ' ' + (x.getAttribute('aria-label') || '')));
   i.focus(); document.execCommand('insertText', false, '$AGENT'); return 'typed'; })()")"
 sleep 4
+# Only inside the agent list: the work item's own toolbar also has a "Which Car" button.
 echo "5 pick: $(js "(() => { const want = '$AGENT';
-  const els = [...document.querySelectorAll('[role=\"menuitem\"], [role=\"option\"], button, [role=\"button\"], a')].filter(e => e.offsetParent !== null);
-  const hit = els.find(e => (e.innerText || '').trim() === want) || els.find(e => (e.innerText || '').trim().startsWith(want));
-  if (!hit) return 'not in the list'; hit.click(); return 'clicked'; })()")"
-sleep 4
-echo "5 agent shown: $(js "(() => { const c = $CHAT; return c ? c.innerText.includes('$AGENT') + '' : 'no chat'; })()")"
+  let box = [...document.querySelectorAll('input')].find(x => /search agents/i.test((x.placeholder || '') + ' ' + (x.getAttribute('aria-label') || '')));
+  while (box && box !== document.body) {
+    const hit = [...box.querySelectorAll('[role=\"menuitem\"], [role=\"option\"], button, [role=\"button\"], a')].find(e => e.offsetParent !== null && (e.innerText || '').trim().startsWith(want));
+    if (hit) { hit.click(); return 'clicked: ' + hit.innerText.trim().replace(/\s+/g, ' ').slice(0, 60); }
+    box = box.parentElement; }
+  return 'not in the list'; })()")"
+agent_on() { js "(() => { const c = $CHAT; return (!!c && c.innerText.includes('$AGENT')) + ''; })()"; }
+wait_for 15 agent_on || { echo "5 (the chat is not with $AGENT; nothing was asked)"; snap "$p-5.png"; exit 1; }
+echo "5 agent shown: true"
 
 echo "6 Q1: $Q1"; ask "$Q1"; snap "$p-6-answer1.png"
 echo "6 answer 1:"; last_answer

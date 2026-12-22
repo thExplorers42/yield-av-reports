@@ -3,13 +3,13 @@
 // consequential happens without a person's click.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ForgeReconciler, {
-  Box, Stack, Inline, Heading, Text, Lozenge, Button, LoadingButton, SectionMessage, TextArea, Label, Link,
+  Box, Stack, Inline, Heading, Lozenge, Button, LoadingButton, SectionMessage, TextArea, Label, Link,
   Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, List, ListItem, User,
   Tabs, TabList, Tab, TabPanel, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { matchHeight } from '../frame/draw.js';
-import { card, Columns, flag, plural, TextAction, useTour, TopLine, TourCard, Spot, Picture, Loading, Problem } from './kit.jsx';
+import { Text, card, Columns, flag, plural, TextAction, useTour, TopLine, TourCard, Spot, Picture, Loading, Problem } from './kit.jsx';
 
 const ruleBox = xcss({ padding: 'space.150', borderRadius: 'radius.medium', backgroundColor: 'color.background.neutral' });
 const row = xcss({ paddingBlock: 'space.150', borderBottomWidth: 'border.width', borderBottomStyle: 'solid', borderBottomColor: 'color.border' });
@@ -187,7 +187,7 @@ function Vehicle({ report, busy, tour, onConfirm, onReject, onUnconfirm, onResto
                 <Inline spread="space-between" alignBlock="center" space="space.200">
                   <Stack space="space.050">
                     <Heading size="small" as="h3">No fleet vehicle was there</Heading>
-                    <Text color="color.text.subtle">{`${plural(report.searched.events, 'fleet event')} checked; none within ${report.searched.metres} m and ${report.searched.minutes} minutes.`}</Text>
+                    <Text color="color.text.subtle">{`No fleet event within ${report.searched.metres} m and ${report.searched.minutes} minutes of the report.`}</Text>
                   </Stack>
                   {report.next?.step ? <Button appearance="primary" onClick={onNext}>{report.next.step === 'filings' ? 'View filings' : 'Review the reply'}</Button> : null}
                 </Inline>

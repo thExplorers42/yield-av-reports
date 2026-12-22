@@ -22,7 +22,7 @@ A driverless car blocks a fire station, and the company asks the crew for a plat
 
 - It fills in the files that state regulators (the agencies that make the rules) need, with due dates.
 
-![Regulator files ready to download](devpost/gallery-4-filings.png)
+![The filings page: every filing, its deadline and its report](devpost/gallery-4-filings.png)
 
 - You can also ask an AI helper in Jira's chat which car it was, and it checks with you before it saves anything.
 
