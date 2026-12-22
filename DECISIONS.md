@@ -175,6 +175,6 @@ Each entry: the decision, why, and what would change it. Newest at the bottom.
 - **Also added:** the Rovo agent can create the required filings after a yes (`create-required-filings`), with the caller's own Jira permissions checked, and a `work-vehicle-report` skill for the whole report.
 
 ## D37. The fleet program leads; Claude Code shows any client works (2026-12-22)
-- **Decision:** The film, gallery and write-up lead with the fleet program, because a fleet system pushing check-ins is the real-world story. One line and a transcript show Claude Code doing the same check-in with only the open skill and the MCP tools.
+- **Decision:** The film, gallery and write-up lead with the fleet program, because a fleet system pushing check-ins is the real-world story. One line and a transcript show Claude Code doing the same check-in, connected directly to the Atlassian MCP server with its own sign-in.
 - **Fixed on the way (3.14.0, 3.15.0):** `record-vehicle-event` refuses an event that ends more than 2 minutes in the future, because Claude first used the wrong day when told "today". Queueing a new report is retried, because Forge's queue refused one during a deploy and that report was never read.
 - **Email:** nobody has checked that a reply reaches the reporter's mailbox, so the write-ups say only that a public reply is posted.
