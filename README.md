@@ -81,7 +81,7 @@ In Jira, open **Settings (gear) > Apps > Which Car setup**:
 2. **Load the fleet** (Fleet tab). 24 synthetic vehicles of a fictional operator, Tollwind, and a day of their events.
 3. **Raise a report** (Raise a report tab). "Blocked fire station" is the main journey. "Crash with a cyclist" and "Police notice (OL 325)" show the other rules. The City 311 tab raises real City 311 complaints.
 
-Optional: in Project settings > Request types, add the four Which Car request types to a portal group to show them on the help center (no API can do this). Requests by email or from agents work without it.
+Optional: in Project settings > Request types, use each row's ••• menu > Portal group > Edit to add the four Which Car request types to a portal group to show them on the help center (no API can do this). Requests by email or from agents work without it.
 
 ### 3. The main journey (about three minutes)
 

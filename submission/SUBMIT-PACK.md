@@ -208,7 +208,7 @@ Needs the coordinator or the user:
 - [x] **DONE:** make the install link (section 5) and paste it in the three places.
 - [ ] **HUMAN:** fill in the Devpost form from sections 1 to 4. Upload the thumbnail and gallery images, swap the story's image paths for their Devpost URLs, opt into the two bonuses, choose the category, then Submit and check it shows as Submitted once.
 - [ ] **HUMAN, later:** record the film, upload it to YouTube as public, then add its link to Devpost, the README and DEVPOST.md, along with the description and credits from section 6.
-- [ ] Optional, HUMAN: put the request types on the help centre (BLOCKERS.md 4). Only the film's help-centre shot needs it.
+- [x] Request types are on the demo site's help center (BLOCKERS.md 4).
 - [ ] Optional: a Marketplace listing (not recommended before judging; DONE.md step 7).
 
 ## Number sources

@@ -70,7 +70,7 @@ In Jira: **Settings (gear) → Apps → Which Car setup**. The top line says the
 | Report desk, **Operator** card | Operator name, CPUC TCP ID, DMV permit ID, then **Save operator** | Used to fill the regulator templates. The defaults are placeholders, not real permits. |
 | Agent and tools | Nothing | Where the agent is, and the MCP switch below. |
 
-One manual step remains for the help center: request types created through the API are not on the portal until an admin moves them into a portal group (**Project settings → Request types**). Requests raised from setup, by email or through the API work without it. No API can do this step.
+On a new install, one manual step remains for the help center (done on the demo site): request types created through the API are not on the portal until an admin moves them into a portal group (**Project settings → Request types → ••• → Portal group → Edit**). Requests raised from setup, by email or through the API work without it. No API can do this step.
 
 On the demo site, setup was run on production on 21 December: desk `AVR`, the fleet loaded, three reports (AVR-41, AVR-43, AVR-46) and two City 311 records (AVR-44, AVR-45) raised and read, and a reporter added. **Not checked on production:** **Save operator**.
 
@@ -160,7 +160,7 @@ Under the draft, **Show the facts used** lists the facts each sentence rests on.
 
 Once sent, the tab says **Reply sent**, when and by whom. On AVR-46 the reply was sent at 11:45:43.
 
-**What the reporter sees.** The reply is a public comment on the request: on AVR-46 the JSM API shows it as public, created at 11:45:39 UTC, with the full text. JSM emails public replies to the reporter. On the demo site the request types are not in a portal group, so the request does not open on the help center (an agent opening its portal link got "We couldn't connect to that work item"); after the portal-group step, the reporter sees the reply there too. **Not checked on production:** the email itself, and the help-center view.
+**What the reporter sees.** The reply is a public comment on the request: on AVR-46 the JSM API shows it as public, created at 11:45:39 UTC, with the full text. JSM emails public replies to the reporter. On the help center, the request page shows the report and the full reply (seen on AVR-46 on 22 December, signed in as the site admin). This needs the portal-group step, which is done on the demo site. **Not checked on production:** the email itself, and the page as the reporter's own account.
 
 ### 3.7 Activity
 
@@ -324,4 +324,4 @@ Known gaps: setup remembers which City 311 records it replayed, so after you del
 | The panel keeps saying "Reading the report and checking the fleet records…", or "Not read yet" | Press **Read it now** (or **Read again**). Opening the panel already queues a reading for a report that has none; it normally lands within 20 seconds. |
 | The panel says "Read by rules (The model is over its hourly quota.)" or "(The hourly cap of 30 model calls is reached.)" | The Forge LLM budget is spent for this hour. The rules' reading is usable as it is; press **Read again** after the hour for the model's reading. |
 | An MCP client lists no tools, or the names end in `_development` | Turn the tools on in Atlassian Administration (section 2), and consent for the right site. Names with `_development` come from a development install; use the production install. `record-vehicle-event` refused? It needs a desk admin or Jira admin and a vehicle in the registry. |
-| Reporters cannot find the request types on the help center | Move the four Which Car request types into a portal group (**Project settings → Request types**). Until then, raise reports by email, through the API or from setup. |
+| Reporters cannot find the request types on the help center | Move the four Which Car request types into a portal group (**Project settings → Request types → ••• → Portal group → Edit**). Until then, raise reports by email, through the API or from setup. |

@@ -1,6 +1,6 @@
 # STATUS.md
 
-**FINAL** (2026-12-22): production **3.15.0**, no new scopes, no reinstall, 95 unit tests. Claude Code, as the fleet's own AI, recorded a stop over the Atlassian MCP server and the waiting report named its car: `submission/proof/mcp-13-claude-code.md`. The write-up, gallery and film (shot 5) lead with the fleet program, `scripts/fleet-checkin.mjs`; Claude Code is one line in the write-up. After each take: `node scripts/film-prep.mjs reset --yes`. Not tested: that the reply email arrives (no claim is made), and the Claude Code window past its folder-trust question (the same session was tested headless). Left for a person: record the film, add its link, submit.
+**FINAL** (2026-12-22): production **3.15.0**, no new scopes, no reinstall, 95 unit tests. Claude Code, as the fleet's own AI, recorded a stop over the Atlassian MCP server and the waiting report named its car: `submission/proof/mcp-13-claude-code.md`. The write-up, gallery and film (shot 5) lead with the fleet program, `scripts/fleet-checkin.mjs`; Claude Code is one line in the write-up. After each take: `node scripts/film-prep.mjs reset --yes`. Not tested: that the reply email arrives (no claim is made), and the Claude Code window past its folder-trust question (the same session was tested headless). The four request types are on the demo site's help center (22 December). Left for a person: record the film, add its link, submit.
 
 **FINAL pack ready** (2026-12-22, 00:51 UTC): Devpost form files in `../tools/devpost-fill/robotaxi-reports/` (draft 1359478), gallery with the MCP moment first, final `submission/SHOOT-SCRIPT.md`. Reset the desk with `node scripts/film-prep.mjs reset --yes`; shot 5 is `node scripts/fleet-checkin.mjs`. Left for a person: record the film, add its link, submit.
 
@@ -17,7 +17,7 @@
 - Fixed from the review: local dates for vehicle events and submissions; reads for agents fail closed; `record-vehicle-event` needs a desk or Jira admin and a registry vehicle (D30); the panel puts the vehicle and the filings first and folds the quotes; DATA.md's narrative claim; the judge steps no longer quote fixed dates or counts.
 - Forge LLM's shared quota counted: one read per new report, about 2,000 tokens; over 20 full judge runs fit in one hour (D31).
 - 86 unit tests; lint clean.
-- Waiting on a person: the help centre's request types, the install link, the film, the repo, the Devpost form.
+- Waiting on a person: the install link, the film, the repo, the Devpost form.
 
 ## Works (verified live on the demo site, development environment)
 - **Setup** (the setup page's resolver calls): creates the AVR desk (JSM project, 4 request types, 3 customer organizations), loads the demo fleet (24 vehicles, 63 events), raises the golden, crash and police-notice samples, replays real 311 records.

@@ -141,7 +141,7 @@ All three props take the time from the address. Use the time in your raised repo
 2. Click **Send reply**, then **Send reply** in the dialog. Hold on *Reply sent*.
 3. Film the phone: the email arrives; open it; hold 4 s on "Our vehicle TW-0412 was stopped at Fire Station 7".
 
-**If the email doesn't arrive in rehearsal:** skip step 3, stay on the sent reply, and use that picture in shot 11.
+**If the email doesn't arrive in rehearsal:** film the captain's page on the help center instead: `/servicedesk/customer/portal/27/AVR-…` on the site, with your report's key. It shows the report and the full reply. Your name shows as the sender, so blur it. Use the same picture in shot 11.
 
 ### Shot 10 · The city's answer (2:20–2:32) · real data, no "Re-enactment" caption
 **Say:** "Residents tell the city, too. Eleven hundred complaints closed. Every one with the same two words." Let the viewer read them.
