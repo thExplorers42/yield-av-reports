@@ -1,6 +1,6 @@
 # Proof: Which Car's MCP tools and Rovo agent, called on the production install
 
-**Start here: [mcp-13-claude-code.md](mcp-13-claude-code.md).** The film's version is the last section, with the fleet's own program. Here Claude Code does the same check-in: it records a stop through the Atlassian MCP server, and a waiting report names its car (22 December 2026, production 3.15.0). Before: [mcp-13-claude-code-before.png](mcp-13-claude-code-before.png). After: [mcp-13-claude-code-after.png](mcp-13-claude-code-after.png).
+**Start here: [mcp-13-claude-code.md](mcp-13-claude-code.md).** The film's version is the last section, with the fleet's own program. Here Claude Code does the same check-in: it records a stop through the Atlassian MCP server, and a waiting report names its car (22 December 2026, production 3.16.0). Before: [mcp-13-claude-code-before.png](mcp-13-claude-code-before.png). After: [mcp-13-claude-code-after.png](mcp-13-claude-code-after.png).
 
 Sections 1 and 2 below come from version 3.4.0, production, when the app was still called Yield, installed on the shared Codegeist demo site on 21 December 2026. The development install was removed first, so the tool names have no `_development` suffix. All times are UTC. The site host, account names, emails and ids are not in these files.
 
@@ -58,6 +58,8 @@ The app's `forge logs` show `get-report-analysis` at 11:33:29 and `confirm-vehic
 2026-12-22T00:38:36.820Z  draft-reporter-reply     surface=rovo-in-jira  caller=user
 ```
 
-## The same stop without an AI, on production 3.13.0 (22 December, about 00:50 UTC)
+## The same stop without an AI, on production 3.16.0 (22 December, about 02:10 UTC)
 
-`node scripts/film-prep.mjs raise` raised the captain's report AVR-66. [mcp-12-report-before.png](mcp-12-report-before.png): no fleet vehicle fits it. `node scripts/fleet-checkin.mjs` then sent the stop through the Atlassian MCP server, and [mcp-12-report-after.png](mcp-12-report-after.png) shows the same report with TW-0412 as a strong match. [mcp-12-fleet-checkin.txt](mcp-12-fleet-checkin.txt) has the terminal output, and the refusal of a car outside the fleet. The report was deleted afterwards.
+`node scripts/film-prep.mjs raise` raised the captain's report AVR-71. [mcp-12-report-before.png](mcp-12-report-before.png): no fleet vehicle fits it. `node scripts/fleet-checkin.mjs` then sent the stop through the Atlassian MCP server, and [mcp-12-report-after.png](mcp-12-report-after.png) shows the same report with TW-0412 as a strong match. [mcp-12-fleet-checkin.txt](mcp-12-fleet-checkin.txt) has the terminal output, and the refusal of a car outside the fleet. The report was deleted afterwards.
+
+Files 8 to 11 were made before the demo car moved out of the station's yard, so they say 18 m; the later ones say 73 m (decision D38).

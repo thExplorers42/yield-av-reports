@@ -23,3 +23,6 @@ tools/ui-preview/bundle.css
 *.m4a
 *.aac
 submission/film/
+
+# Aerial photo tiles (about 30 MB): scripts/build_aerial.py downloads them before a deploy
+app/static/picture/aerial/

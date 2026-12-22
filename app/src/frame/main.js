@@ -1,5 +1,5 @@
 // The page inside the Frame. It asks the screen for its picture, draws it, and says when a vehicle
-// is picked. It holds no data of its own and makes no requests.
+// is picked. It holds no data of its own and requests nothing but the photo tiles bundled next to it.
 import { events, view } from '@forge/bridge';
 import { drawMatch, drawDeadlines } from './draw.js';
 
@@ -11,7 +11,7 @@ function draw() {
   const width = root.clientWidth;
   if (!current || !width) return;
   drawnWidth = width;
-  root.innerHTML = current.kind === 'deadlines' ? drawDeadlines(current.data, width) : drawMatch(current.data, width, current.selected);
+  root.innerHTML = current.kind === 'deadlines' ? drawDeadlines(current.data, width) : drawMatch(current.data, width, current.selected, current.aerial);
 }
 
 function pick(target) {

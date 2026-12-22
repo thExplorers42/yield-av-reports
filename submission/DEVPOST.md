@@ -72,7 +72,7 @@ flowchart TB
 
 1. **The reporter writes one sentence.** A fire captain, a police officer, city staff or a resident uses the help center or email. The request type says it outright: "You do not need the plate or the vehicle number."
 2. **Which Car reads it in seconds.** A product trigger queues the new request; Forge LLM pulls out the facts (place, time, how long, what was blocked, which unit), each with the reporter's exact words, and code checks every quote against the text. A rules reader fills gaps, or takes over if the model is unavailable. A local geocoder places "Station 7", "19th and Shotwell" or "682 Broadway".
-3. **The fleet's own events find the car.** Stops, remote-assistance sessions, collisions and emergency yields near that place and time are ranked, with reasons a person can check: "Stopped 18 m from Fire Station 7, 2300 Folsom St", "It lasted 9 minutes; the report says “for about 8 minutes”", "Afterwards a field technician drove it away". **A person confirms the vehicle** or rules it out; both can be undone.
+3. **The fleet's own events find the car.** Stops, remote-assistance sessions, collisions and emergency yields near that place and time are ranked, with reasons a person can check: "Stopped 73 m from Fire Station 7, 2300 Folsom St", "It lasted 9 minutes; the report says “for about 8 minutes”", "Afterwards a field technician drove it away". **A person confirms the vehicle** or rules it out; both can be undone.
 4. **The duties are worked out from fixed rules, not by the model.** For each regulator (NHTSA, the California DMV, the CPUC), the report panel shows what is required, by when, why, and the rule text it comes from, and says why the others do not apply ("No crash is alleged…").
 5. **Filings, in the regulators' own formats.** "Create filings" makes one sub-task per duty, with its due date and a CSV row in the regulator's template: exact column headers, exact file name, every cell labelled with where its value came from ("Vehicle record", "The reporter's words", "Fleet registry"). Anything neither the report nor the vehicle record says is left open for a person, never guessed. A Filings page in the project builds the quarterly files and records the regulator's reference when a person submits them. Which Car never files anything itself.
 6. **A real answer.** Which Car drafts a reply from the confirmed facts only ("Our vehicle TW-0412 was stopped at Fire Station 7, 2300 Folsom St today from 20:34 to 20:43. It could not continue on its own, and a field technician drove it away. We are sorry that it held up your crew."). A person edits it and sends it as a public JSM reply.
@@ -154,6 +154,7 @@ The best automation here is not a chatbot. It is a change of who does the work, 
 
 ### What's next
 
+- A warning on the work item before each legal deadline.
 - Other cities' street data and other states' rules (the engine is per jurisdiction).
 - The DMV's crash report as a CSV row, like the other DMV and CPUC files.
 - A direct feed from fleet telemetry, so `record-vehicle-event` is called by the fleet's systems as stops end.
@@ -169,7 +170,7 @@ Which Car is a Forge app (Node.js 24 runtime, UI Kit) that integrates with **Jir
 
 ## Bonus write-up: Best app with Atlassian MCP
 
-**A robotaxi gets caught without a plate.** On production, a fire captain's report had no car behind it: "no vehicle of ours found nearby". Then the fleet's own system, a small MCP client outside Jira, called `record-vehicle-event` through the Atlassian MCP server: TW-0412 had stopped at this spot. Seconds later the answer named the waiting report and why: 18 m from Fire Station 7, nine minutes against the captain's "about 8 minutes". Reload the report, and TW-0412 is a strong match for a person to confirm. The same call for a car outside the fleet was refused, with nothing stored.
+**A robotaxi gets caught without a plate.** On production, a fire captain's report had no car behind it: "no vehicle of ours found nearby". Then the fleet's own system, a small MCP client outside Jira, called `record-vehicle-event` through the Atlassian MCP server: TW-0412 had stopped at this spot. Seconds later the answer named the waiting report and why: 73 m from the city's map point for Fire Station 7, nine minutes against the captain's "about 8 minutes". Reload the report, and TW-0412 is a strong match for a person to confirm. The same call for a car outside the fleet was refused, with nothing stored.
 
 Works from any MCP client: here is Claude Code doing the same check-in. Transcript: `submission/proof/mcp-13-claude-code.md`
 

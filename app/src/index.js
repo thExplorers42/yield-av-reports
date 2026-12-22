@@ -13,6 +13,7 @@ import { listFilings, exportPackage, getFiling, saveCells, markSubmitted, Filing
 import {
   setupStatus, createProject, createRequestTypes, createOrganizations, addDemoReporter, loadFleet, raiseSample, raise311,
 } from './backend/setup.js';
+import { previewImport, runImport, removeImport } from './backend/import.js';
 import { panelView } from './backend/view.js';
 import { tourSeen, markTourSeen } from './backend/tour.js';
 
@@ -161,6 +162,9 @@ guarded('setupRequestTypes', SETUP, async () => ({ desk: await createRequestType
 guarded('setupOrganizations', SETUP, async () => ({ desk: await createOrganizations() }));
 guarded('setupReporter', SETUP, async (req) => ({ desk: await addDemoReporter(req.payload || {}) }));
 guarded('setupFleet', SETUP, async () => loadFleet());
+guarded('previewImport', SETUP, async (req) => previewImport(req.payload));
+guarded('runImport', SETUP, async (req) => runImport(req.payload));
+guarded('removeImport', SETUP, async () => removeImport());
 guarded('saveProfile', SETUP, async (req) => ({ profile: await saveProfile(req.payload?.profile) }));
 guarded('raiseSample', SETUP, async (req) => raiseSample(req.payload?.kind, { accountId: req.context.accountId }));
 guarded('raise311', SETUP, async (req) => raise311(req.payload?.caseId));

@@ -178,3 +178,9 @@ Each entry: the decision, why, and what would change it. Newest at the bottom.
 - **Decision:** The film, gallery and write-up lead with the fleet program, because a fleet system pushing check-ins is the real-world story. One line and a transcript show Claude Code doing the same check-in, connected directly to the Atlassian MCP server with its own sign-in.
 - **Fixed on the way (3.14.0, 3.15.0):** `record-vehicle-event` refuses an event that ends more than 2 minutes in the future, because Claude first used the wrong day when told "today". Queueing a new report is retried, because Forge's queue refused one during a deploy and that report was never read.
 - **Email:** nobody has checked that a reply reaches the reporter's mailbox, so the write-ups say only that a public reply is posted.
+
+## D38. Aerial view and CSV import (2026-12-22)
+- **Aerial:** a Streets / Aerial switch on the match map, with public-domain USGS and USDA tiles shipped in the app. No egress, no key, no new scope. Google would have needed a key, billing and egress.
+- **Pin:** the photo showed the demo car inside the station's yard. It is now on the street at the driveway (DATA.md), so "18 m" became 73 m. Proof files made before this keep their old numbers.
+- **Import:** a real operator can now load their own vehicles and stop log as CSV on the setup page, with a preview. Rows that can't be used are named and left out. Imported rows are not marked synthetic. The film reset removes them.
+- **Not built:** a warning before each deadline. It is under What's next.

@@ -13,7 +13,8 @@
 //                                         # the same with another street and car, so the film's own place stays clear
 //   node scripts/film-prep.mjs reset [--yes]
 //                                         # lists (with --yes, deletes) every AVR report after AVR-49, with its
-//                                         # filings, so the desk is back to its starting state
+//                                         # filings, so the desk is back to its starting state, and removes
+//                                         # any fleet rows imported on the setup page
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -47,8 +48,8 @@ export function filmTake(startMs, nowMs = Date.now()) {
     type: 'stop',
     start: sfIso(startMs),
     end: sfIso(startMs + 9 * MINUTE),
-    latitude: 37.75999, // about 18 m from Fire Station 7, 2300 Folsom St (DataSF City Facilities)
-    longitude: -122.41535,
+    latitude: 37.76046, // 19th St, across the station's driveway (2022 aerial photo); 73 m from DataSF's point in the yard
+    longitude: -122.41513,
     resolution: 'field-technician',
     travelLane: true,
     trip: 'to-pickup',
@@ -82,7 +83,7 @@ function raise(who, rehearsal = false) {
   const t = (iso) => iso.slice(11, 16);
   const help = args.response.split('/');
   const day = new Date(args.start).toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'long' });
-  const ask = `${args.fleetId} is moving again. It stopped at ${args.latitude}, ${args.longitude} from ${t(args.start)} to ${t(args.end)} on ${day} San Francisco time, in a travel lane, on its way to a pickup. We sent a field technician at ${t(help[0])}, who got there at ${t(help[1])} and drove it away. Does this explain anyone's report?`;
+  const ask = `${args.fleetId} is moving again. It stopped at ${args.latitude}, ${args.longitude} from ${t(args.start)} to ${t(args.end)} on ${day} San Francisco time, in a travel lane, on its way to a pickup. We sent a field technician at ${t(help[0])}, who got there at ${t(help[1])} and drove it away. Please log the stop with Which Car. Does it explain anyone's report?`;
   fs.writeFileSync(`${dev}film-ask.txt`, ask);
   console.log(`Raised ${made.issueKey}: ${sentence}
 Wait 20 seconds, then open it. It should say "No fleet vehicle was there".
@@ -122,6 +123,10 @@ function reset(yes) {
     const out = clearTake(JSON.parse(fs.readFileSync(take, 'utf8')));
     if (out.isError || out.structuredContent?.error) console.log(`The last take's stop could not be moved: ${out.content?.[0]?.text}`);
     else { fs.rmSync(take); console.log("Moved the last take's stop away from the fire station."); }
+  }
+  if (yes) {
+    const at = (p) => fileURLToPath(new URL(p, import.meta.url));
+    try { process.stdout.write(execFileSync(at('../../tools/pw'), [at('./remove-import.mjs')], { encoding: 'utf8', timeout: 90000 })); } catch (e) { console.log(`Imported fleet rows not checked: ${String(e.message).split('\n')[0]}. In Which Car setup > Fleet, press Remove imported rows if it is there.`); }
   }
   console.log(`Starting reports on the desk: ${kept.join(', ')}`);
 }

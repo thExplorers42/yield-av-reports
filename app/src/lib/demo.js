@@ -105,7 +105,9 @@ export function goldenScenario(nowIso = new Date().toISOString(), tz = DEFAULT_T
   const now = Date.parse(nowIso);
   const anchor = Math.floor((now - 50 * MIN) / (5 * MIN)) * 5 * MIN; // about 50 minutes ago
   const station = fireStation(7);
-  const bay = offset(station.pt, -14, 0); // across the apparatus bay doors on Folsom St
+  // DataSF's point for the station is the middle of its yard. The driveway is on 19th St, seen on the 2022 aerial
+  // photo: clear kerb there, trees and parked cars on Folsom St.
+  const bay = offset(station.pt, 19, 70);
   const events = [
     makeEvent({
       fleetId: 'TW-0412', type: 'stop', startMs: anchor - 7 * MIN, minutes: 9, point: bay, tz,
@@ -114,16 +116,16 @@ export function goldenScenario(nowIso = new Date().toISOString(), tz = DEFAULT_T
       note: 'Stopped on a blocked lane edge; remote assistance could not find a path; a field technician drove it away.',
     }),
     makeEvent({
-      fleetId: 'TW-0107', type: 'emergency-yield', startMs: anchor + MIN, minutes: 0.67, point: offset(bay, 0, 90), tz,
+      fleetId: 'TW-0107', type: 'emergency-yield', startMs: anchor + MIN, minutes: 0.67, point: offset(bay, 23, 60), tz,
       travelLane: false, resolution: 'resumed', note: 'Pulled right for an engine running with lights and sirens.',
     }),
     makeEvent({
-      fleetId: 'TW-0388', type: 'stop', startMs: anchor - 20 * MIN, minutes: 4, point: offset(bay, 260, 0), tz,
+      fleetId: 'TW-0388', type: 'stop', startMs: anchor - 20 * MIN, minutes: 4, point: offset(bay, 180, 14), tz,
       passengerPresent: true, curbOffsetM: 0.3, travelLane: false, speedLimitMs: 11.2, effortsBefore: ['ads'],
       resolution: 'remote-guidance', note: 'Waited for a delivery truck; remote assistance confirmed a path.',
     }),
     makeEvent({
-      fleetId: 'TW-0233', type: 'stop', startMs: anchor - 185 * MIN, minutes: 3, point: offset(bay, 0, -35), tz,
+      fleetId: 'TW-0233', type: 'stop', startMs: anchor - 185 * MIN, minutes: 3, point: offset(bay, -70, -4), tz,
       speedLimitMs: 11.2, effortsBefore: ['ads'], resolution: 'resumed', note: 'Brief stop for a double-parked van.',
     }),
   ];

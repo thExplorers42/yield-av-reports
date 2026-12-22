@@ -41,6 +41,7 @@ Which Car reads each report in Jira Service Management, finds the vehicle in the
    git clone https://github.com/thexplorers42/yield-av-reports && cd yield-av-reports/app
    npm install
    forge register          # gives the app your own id
+   uv run ../scripts/build_aerial.py   # aerial photo tiles
    forge deploy -e production
    forge install -e production --product jira --site <your-site>.atlassian.net
    ```
@@ -63,6 +64,7 @@ In Jira: **Settings (gear) → Apps → Which Car setup**. The top line says the
 | Tab | What you click | What happens |
 |---|---|---|
 | Report desk | A project key (for example `AVR`) and a name, then **Create the desk** | A new service project with four request types ("A vehicle blocked an emergency response", "Report a problem with a vehicle", "Notice of AV Noncompliance", and a City 311 type) and three customer organizations. A project property, `yield-desk`, marks it: the **Which Car** panel shows only on this project's requests. Later, **Check the desk again** re-reads the project and fixes anything missing. |
+| Fleet | **Import your own fleet**: paste **Vehicles** and a **Stop log** as CSV or spreadsheet rows, **Preview**, then **Import** | Your vehicles and stops, matched like the demo ones. The preview counts the rows, shows the first stops and names each row it can't use by line. Up to 500 rows at a time; times are San Francisco time. Open reports from the last 7 days are matched again. **Remove imported rows** takes them out. |
 | Fleet | **Load the fleet** (later **Load the fleet again**) | The Tollwind test fleet: 24 synthetic vehicles and a day of synthetic events, in the app's own storage. Nothing is written to Jira. |
 | Raise a report | **Raise report** next to **Blocked fire station** (the main journey), **Crash with a cyclist** or **Police notice (OL 325)** | A synthetic request on the desk, written for the current time, plus the synthetic fleet events that explain it. A link to it appears under the list. |
 | Raise a report, **Reporter** card | An email address you own and a name, then **Add reporter** (later **Change reporter**) | A JSM customer in the fire department organization. The fire station report is then raised on its behalf, so the reply reaches that inbox. Never use someone else's address. |
@@ -106,7 +108,7 @@ The line at the top says what to do next, for example "Confirm the vehicle: TW-0
 
 ### 3.3 Vehicle: confirm the match, or rule it out
 
-The map shows the reported place, how precise it is, and every fleet vehicle recorded nearby, on San Francisco's own streets (DataSF, drawn inside the app with no network calls). The timeline under it sets the reported time against each vehicle's event. Click a vehicle on either to see its card.
+The map shows the reported place, how precise it is, and every fleet vehicle recorded nearby, on San Francisco's own streets (DataSF, drawn inside the app with no network calls). **Aerial** swaps the streets for a photo from above (USGS and USDA, May 2022, also inside the app). The timeline under it sets the reported time against each vehicle's event. Click a vehicle on either to see its card.
 
 ![The match: map, timeline and the best candidate](submission/ui-upgrade/after-panel-vehicle.png)
 

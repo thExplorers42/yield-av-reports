@@ -75,6 +75,7 @@ export function matchScene(a, tz) {
     place: place?.point ? { label: String(place.value).split(',')[0], precision: place.precisionMetres || null } : null,
     station: station ? { label: station.name, ...offset(centre, station.pt) } : null,
     onStreets: !place?.point && place?.streetKeys?.length ? String(place.value) : null,
+    centre,
     radius,
     half: Math.round(half),
     streets: streetsNear(centre, HALF_WIDTH, half + 30),

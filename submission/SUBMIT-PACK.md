@@ -23,7 +23,7 @@ Not opted into:
 
 ### Bonus write-up: Best app with Atlassian MCP
 
-**A robotaxi gets caught without a plate.** On production, a fire captain's report had no car behind it: "no vehicle of ours found nearby". Then the fleet's own system, a small MCP client outside Jira, called `record-vehicle-event` through the Atlassian MCP server: TW-0412 had stopped at this spot. Seconds later the answer named the waiting report and why: 18 m from Fire Station 7, nine minutes against the captain's "about 8 minutes". Reload the report, and TW-0412 is a strong match for a person to confirm. The same call for a car outside the fleet was refused, with nothing stored.
+**A robotaxi gets caught without a plate.** On production, a fire captain's report had no car behind it: "no vehicle of ours found nearby". Then the fleet's own system, a small MCP client outside Jira, called `record-vehicle-event` through the Atlassian MCP server: TW-0412 had stopped at this spot. Seconds later the answer named the waiting report and why: 73 m from the city's map point for Fire Station 7, nine minutes against the captain's "about 8 minutes". Reload the report, and TW-0412 is a strong match for a person to confirm. The same call for a car outside the fleet was refused, with nothing stored.
 
 Works from any MCP client: here is Claude Code doing the same check-in. [transcript](proof/mcp-13-claude-code.md)
 
@@ -58,11 +58,11 @@ A San Francisco fire captain gave up on the robotaxi report forms: "I have been 
 
 ## What it does
 
-![One report, before and after. 1: a fire captain's report waits and no fleet vehicle fits it. 2: the fleet's own system sends a stop through the Atlassian MCP server, and Which Car answers that it may explain report AVR-66. 3: the same report now shows TW-0412 as a strong match, 18 m from the reported place.](devpost/gallery-0-mcp.png)
+![One report, before and after. 1: a fire captain's report waits and no fleet vehicle fits it. 2: the fleet's own system sends a stop through the Atlassian MCP server, and Which Car answers that it may explain report AVR-71. 3: the same report now shows TW-0412 as a strong match, on 19th Street beside the station.](devpost/gallery-0-mcp.png)
 
 The captain writes one sentence in Jira Service Management. No plate, no fleet number. Then the fleet's own system reports a stop through the Atlassian MCP server, and seconds later the waiting report names its car.
 
-![The Which Car panel. A street map shows TW-0412 at Fire Station 7 with two other cars nearby. A timeline shows only TW-0412 stopped there during the reported time.](devpost/gallery-2-match-evidence.png)
+![The Which Car panel. An aerial photo shows TW-0412 on 19th Street, across Fire Station 7's driveway. A timeline shows only TW-0412 stopped there during the reported time.](devpost/gallery-2-match-evidence.png)
 
 A person confirms it. Fixed rules, not AI, then work out which regulator filings are due and when, and prepare each one.
 
@@ -82,7 +82,7 @@ Everything runs on Forge. Forge LLM reads the facts, and code checks each one ag
 
 ## What's next
 
-More cities, more states' rules, and live fleet telemetry.
+More cities, more states' rules, live fleet telemetry, and a warning before each legal deadline.
 
 ## Links
 
@@ -106,7 +106,7 @@ All of these are really used. Forge LLM runs Claude Haiku (the app's logs name t
 2. **Distribution controls → Edit → Sharing** → Save.
 3. Copy the installation link. Paste it into the Devpost "install link" field and in place of `<install link>` in this pack, [DEVPOST.md](DEVPOST.md) (Links and Testing step 1) and the README ("From the install link").
 
-The link installs **production 3.15.0**, the version deployed on the demo site. **Warning:** apps submitted for Marketplace listing can't be shared through an installation link, so don't submit this app to Marketplace while judges are using the link (DONE.md step 7).
+The link installs **production 3.16.0**, the version deployed on the demo site. **Warning:** apps submitted for Marketplace listing can't be shared through an installation link, so don't submit this app to Marketplace while judges are using the link (DONE.md step 7).
 
 ## 6. Video
 
@@ -179,7 +179,7 @@ Never `--all` or `--mirror`. After the push, `gh repo view thexplorers42/yield-a
 
 ## 8. Images (`submission/devpost/`)
 
-All screenshots are real: production Which Car (3.12.0 to 3.15.0) on the Codegeist demo site, 21 and 22 December 2026, from the walk and Rovo captures in the git-ignored `.dev/`. The crops leave out the top bar, the sidebar and the line naming the site admin, and no image shows an account name, email or the site address (OCR-checked). The captions and frames are the only added parts. Each image was checked full size and at 320 px wide.
+All screenshots are real: production Which Car (3.12.0 to 3.16.0) on the Codegeist demo site, 21 and 22 December 2026, from the walk and Rovo captures in the git-ignored `.dev/`. The crops leave out the top bar, the sidebar and the line naming the site admin, and no image shows an account name, email or the site address (OCR-checked). The captions and frames are the only added parts. Each image was checked full size and at 320 px wide.
 
 | File | Size | Gallery caption |
 |---|---|---|
@@ -236,4 +236,4 @@ Needs the coordinator or the user:
 | Regulator template columns | CPUC Stoppage-Incident 29, Incidents-Complaints 50; DMV Immobilizations 11, OL 325 38 | `app/src/lib/rows.js` (TEMPLATES) |
 | Demo fleet | 24 vehicles, 63 events | DONE.md line 13 |
 | Decisions logged | 31 | [DECISIONS.md](../DECISIONS.md) (D1–D31) |
-| Production version | 3.15.0 | STATUS.md |
+| Production version | 3.16.0 | STATUS.md |

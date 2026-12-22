@@ -33,7 +33,7 @@ Purple is what the reporter sent, blue is what Which Car does on its own, and gr
 - **Demo video:** (YouTube link added when it is published). Shoot script: [submission/SHOOT-SCRIPT.md](submission/SHOOT-SCRIPT.md).
 - **Usage, end to end:** [USAGE-E2E.md](USAGE-E2E.md) covers install, setup, every screen and button, the Rovo agent, the MCP tools, what runs on its own, resetting the demo data, limits and troubleshooting. Each step was checked on the production install.
 
-![The Which Car panel: a street map and a timeline show that TW-0412 stopped at Fire Station 7 inside the reported time](submission/devpost/gallery-2-match-evidence.png)
+![The Which Car panel: an aerial photo and a timeline show that TW-0412 stopped on 19th Street beside Fire Station 7 inside the reported time](submission/devpost/gallery-2-match-evidence.png)
 
 ## Why
 
@@ -51,7 +51,7 @@ Outside reports about driverless vehicles go nowhere today.
 |---|---|---|
 | Report | Fire, police, city staff, residents (JSM customers) | One sentence through the portal or by email. No plate, no fleet number. A City 311 record can be relayed as is. |
 | Read | Which Car, automatically | Forge LLM extracts the facts, each with the reporter's exact words; code checks every quote against the text and a rules reader fills gaps or takes over if the model is unavailable. A local geocoder places the corner, address or fire station. |
-| Match | Which Car, then a person | The vehicle events near that place and time are ranked, with reasons in words ("Stopped 18 m from Fire Station 7, 2300 Folsom St"; "It lasted 9 minutes; the report says “for about 8 minutes”"). A person confirms the vehicle or rules it out; both can be undone. |
+| Match | Which Car, then a person | The vehicle events near that place and time are ranked, with reasons in words ("Stopped 73 m from Fire Station 7, 2300 Folsom St"; "It lasted 9 minutes; the report says “for about 8 minutes”"). A person confirms the vehicle or rules it out; both can be undone. |
 | Duties | Which Car (deterministic rules), then a person | Each duty shows its rule text, its deadline and why it applies; duties that do not apply say why not. The model never decides a duty. |
 | Filings | A person, prepared by Which Car | Each filing becomes a sub-task with its due date and a CSV in the regulator's template: exact headers, exact file name, every cell marked with where its value came from, and the cells only a person can answer left open. The Filings page builds the quarterly files and records the regulator's reference when a person submits. Which Car never files anything itself. |
 | Reply | A person, drafted by Which Car | A reply in plain words that says what was found and what happens next, with the basis for each sentence. A person edits and sends it as a JSM reply. |
@@ -70,6 +70,7 @@ Needs a Jira Cloud site with Jira Service Management. The Rovo agent needs Rovo 
 git clone https://github.com/thexplorers42/yield-av-reports && cd yield-av-reports/app
 npm install
 forge register          # gives the app your own id
+uv run ../scripts/build_aerial.py   # aerial photo tiles, about 34 MB; without them the map shows streets only
 forge deploy -e production
 forge install -e production --product jira --site <your-site>.atlassian.net
 ```
@@ -78,7 +79,7 @@ forge install -e production --product jira --site <your-site>.atlassian.net
 
 In Jira, open **Settings (gear) > Apps > Which Car setup**:
 1. **Create the desk.** Pick a project key (for example `AVR`). Which Car creates a JSM service project with four single-field request types (three for reports, one for City 311 records) and three customer organizations (fire department, police, City 311).
-2. **Load the fleet** (Fleet tab). 24 synthetic vehicles of a fictional operator, Tollwind, and a day of their events.
+2. **Load the fleet** (Fleet tab). 24 synthetic vehicles of a fictional operator, Tollwind, and a day of their events. Or paste your own vehicles and stop log as CSV under **Import your own fleet**: preview, then import.
 3. **Raise a report** (Raise a report tab). "Blocked fire station" is the main journey. "Crash with a cyclist" and "Police notice (OL 325)" show the other rules. The City 311 tab raises real City 311 complaints.
 
 Optional: in Project settings > Request types, use each row's ••• menu > Portal group > Edit to add the four Which Car request types to a portal group to show them on the help center (no API can do this). Requests by email or from agents work without it.
@@ -119,7 +120,7 @@ The fleet's systems write to Which Car over MCP. That write is how the car's own
 2. The fleet's system calls `record-vehicle-event`: this vehicle, this place, these times.
 3. Which Car answers with the open reports the event may explain, with the evidence, and each report now lists the vehicle for a person to confirm.
 
-Run on production from an outside MCP client: the fire captain's report AVR-58 went from "no vehicle of ours found nearby" to a strong match for TW-0412, 18 m from the station, five seconds after the event was sent.
+Run on production from an outside MCP client: the fire captain's report AVR-58 went from "no vehicle of ours found nearby" to a strong match for TW-0412, five seconds after the event was sent.
 
 Works from any MCP client: here is Claude Code doing the same check-in. [Transcript](submission/proof/mcp-13-claude-code.md)
 
@@ -245,6 +246,7 @@ This project was built with an AI coding assistant (Claude, by Anthropic) workin
 ## Limits
 
 - Built and tested for California rules and San Francisco places. Other cities need their own geocoder data; other states need their own rules.
+- The Aerial view is a USGS and USDA photo from May 2022, not a live picture.
 - Request types made through the API are not on the help center until an admin adds them to a portal group.
 - Which Car never submits to a regulator and never controls a vehicle.
 

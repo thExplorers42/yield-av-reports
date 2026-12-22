@@ -2,7 +2,7 @@
 // Every step can be run again safely.
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, Stack, Inline, Heading, Lozenge, Button, LoadingButton, SectionMessage, Textfield, Label, Link, LinkButton,
+  Box, Stack, Inline, Heading, Lozenge, Button, LoadingButton, SectionMessage, Textfield, TextArea, Label, Link, LinkButton,
   DynamicTable, EmptyState, List, ListItem, Tabs, TabList, Tab, TabPanel, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
@@ -54,6 +54,63 @@ function Card({ title, done, aside, children }) {
         {children}
       </Stack>
     </Box>
+  );
+}
+
+const VEHICLES_EXAMPLE = 'fleet_id,plate,vin,make,model,year\nCAR-001,8ABC123,,Acme,One,2026';
+const STOPS_EXAMPLE = 'fleet_id,start,end,latitude,longitude,resolution,travel_lane,trip\nCAR-001,2026-12-20 14:03,2026-12-20 14:11,37.76046,-122.41513,field-technician,yes,empty';
+
+/** The operator's own vehicles and stop log, pasted as CSV: preview first, then import. */
+function ImportFleet({ counts, busy, call, onChange }) {
+  const [vehicles, setVehicles] = useState('');
+  const [stops, setStops] = useState('');
+  const [preview, setPreview] = useState(null);
+  const edit = (set) => (e) => { set(e.target.value); setPreview(null); };
+  const has = counts.vehicles + counts.stops > 0;
+  const load = async () => {
+    const r = await call('import', 'runImport', { vehicles, stops });
+    if (!r) return;
+    flag('Import done', `${plural(r.vehicles, 'vehicle')}, ${plural(r.stops, 'stop')}.${r.matched.length ? ` Matched again: ${r.matched.join(', ')}.` : ''}`);
+    setVehicles(''); setStops(''); setPreview(null);
+    await onChange();
+  };
+  const remove = async () => {
+    const r = await call('remove', 'removeImport');
+    if (r) { flag('Imported rows removed', `${plural(r.vehicles, 'vehicle')}, ${plural(r.stops, 'stop')}.`); await onChange(); }
+  };
+  return (
+    <Card title="Import your own fleet" aside={has ? <Text color="color.text.subtle">{`Imported: ${plural(counts.vehicles, 'vehicle')}, ${plural(counts.stops, 'stop')}`}</Text> : null}>
+      <Text color="color.text.subtle">Paste rows from a spreadsheet or CSV file, with the column names on the first line. Times are San Francisco time.</Text>
+      <Stack space="space.050">
+        <Label labelFor="vehicles-csv">Vehicles</Label>
+        <TextArea id="vehicles-csv" value={vehicles} placeholder={VEHICLES_EXAMPLE} minimumRows={3} isMonospaced onChange={edit(setVehicles)} />
+      </Stack>
+      <Stack space="space.050">
+        <Label labelFor="stops-csv">Stop log</Label>
+        <TextArea id="stops-csv" value={stops} placeholder={STOPS_EXAMPLE} minimumRows={3} isMonospaced onChange={edit(setStops)} />
+      </Stack>
+      {preview ? (
+        <SectionMessage appearance={preview.problems.length ? 'warning' : 'success'} title={`Ready to import: ${plural(preview.vehicles, 'vehicle')}, ${plural(preview.stops, 'stop')}`}>
+          <Stack space="space.100">
+            {preview.problems.length ? <List type="unordered">{preview.problems.map((p) => <ListItem key={p}>{p}</ListItem>)}</List> : null}
+            {preview.moreProblems ? <Text>{`And ${preview.moreProblems} more.`}</Text> : null}
+            {preview.problems.length ? <Text>Rows with a problem are left out.</Text> : null}
+          </Stack>
+        </SectionMessage>
+      ) : null}
+      {preview?.sample.length ? (
+        <DynamicTable
+          caption="First stops"
+          head={{ cells: ['Vehicle', 'When', 'Where', 'How it ended'].map((h) => ({ key: h, content: h })) }}
+          rows={preview.sample.map((e) => ({ key: e.id, cells: [e.fleetId, e.when, e.where, e.resolution ? sentence(e.resolution.replace(/-/g, ' ')) : 'Not given'].map((c, i) => ({ key: String(i), content: c })) }))}
+        />
+      ) : null}
+      <Inline space="space.100">
+        <LoadingButton appearance={preview ? 'default' : 'primary'} isLoading={busy === 'preview'} isDisabled={Boolean(busy) || !(vehicles.trim() || stops.trim())} onClick={async () => setPreview(await call('preview', 'previewImport', { vehicles, stops }))}>Preview</LoadingButton>
+        {preview ? <LoadingButton appearance="primary" isLoading={busy === 'import'} isDisabled={Boolean(busy) || !(preview.vehicles + preview.stops)} onClick={load}>Import</LoadingButton> : null}
+        {has ? <LoadingButton appearance="subtle" isLoading={busy === 'remove'} isDisabled={Boolean(busy)} onClick={remove}>Remove imported rows</LoadingButton> : null}
+      </Inline>
+    </Card>
   );
 }
 
@@ -189,11 +246,12 @@ function App() {
         <TabPanel>
           <Box xcss={tabBody}>
             <Spot tour={tour} name="fleet">
-              <Card title={status.fleet.vehicles ? `Tollwind fleet: ${plural(status.fleet.vehicles, 'vehicle')}` : 'Load the Tollwind fleet'} done={status.steps.fleet}>
+              <Card title={status.fleet.vehicles ? `Tollwind fleet: ${plural(status.fleet.vehicles, 'vehicle')}` : 'Load the Tollwind fleet'} done={status.fleet.vehicles > 0}>
                 <Text color="color.text.subtle">The vehicles and their recent events. Reports are matched against these.</Text>
-                <Inline><LoadingButton appearance={deskReady && !status.steps.fleet ? 'primary' : 'default'} isLoading={busy === 'fleet'} isDisabled={Boolean(busy)} onClick={loadFleet}>{status.steps.fleet ? 'Load the fleet again' : 'Load the fleet'}</LoadingButton></Inline>
+                <Inline><LoadingButton appearance={deskReady && !status.steps.fleet ? 'primary' : 'default'} isLoading={busy === 'fleet'} isDisabled={Boolean(busy)} onClick={loadFleet}>{status.fleet.vehicles ? 'Load the fleet again' : 'Load the fleet'}</LoadingButton></Inline>
               </Card>
             </Spot>
+            <Box xcss={tabBody}><ImportFleet counts={status.fleet.imported} busy={busy} call={call} onChange={load} /></Box>
           </Box>
         </TabPanel>
 

@@ -48,7 +48,7 @@ Example:
 }
 ```
 
-It returns `eventId`, `stored` (`created`, or `updated` when the same vehicle and start were sent before), and `reportsItMayExplain`: open reports from the last 7 days that this event fits, each with a `score` and its `evidence` in words. Say it like this: "AVR-23 may be about this stop (Stopped 18 m from Fire Station 7, 2300 Folsom St). A person confirms it in the report panel." Never say the match is confirmed.
+It returns `eventId`, `stored` (`created`, or `updated` when the same vehicle and start were sent before), and `reportsItMayExplain`: open reports from the last 7 days that this event fits, each with a `score` and its `evidence` in words. Say it like this: "AVR-23 may be about this stop (Stopped 73 m from Fire Station 7, 2300 Folsom St). A person confirms it in the report panel." Never say the match is confirmed.
 
 Give the real date in the fleet's local time zone. An event that ends in the future is refused.
 

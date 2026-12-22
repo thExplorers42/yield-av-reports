@@ -92,10 +92,10 @@ All three props take the time from the address. Use the time in your raised repo
 ### Shot 5 · The car turns itself in (0:38–0:58) · *Atlassian MCP, our bonus prize*
 **Say:** "Then the fleet's own system checks in, from outside Jira. A stop: this car, this corner, these minutes." (pause for the answer) "And Which Car knows whose report that was."
 
-**The fleet's system:** `scripts/fleet-checkin.mjs`, a small program in a terminal. It calls the app through the Atlassian MCP server and prints the answer. Run on production on 22 December, it answered in 5.5 s.
+**The fleet's system:** `scripts/fleet-checkin.mjs`, a small program in a terminal. It calls the app through the Atlassian MCP server and prints the answer. Run on production on 22 December, it answered in 4.5 s.
 **Do:**
 1. In the terminal, type `node scripts/fleet-checkin.mjs` and press Enter. Leave the wait in: it is short, and it is real.
-2. Hold 5 s on the answer: *It may explain report AVR-…*, then the evidence ("Stopped 18 m from Fire Station 7").
+2. Hold 5 s on the answer: *It may explain report AVR-…*, then the evidence ("Stopped 73 m from Fire Station 7").
 3. Back in Jira, reload the report. Hold 4 s on *Next: Confirm the vehicle: TW-0412 is a strong match*.
 
 **Caption:** *A write over the Atlassian MCP server. Real output.*
@@ -103,10 +103,11 @@ All three props take the time from the address. Use the time in your raised repo
 **Extra take, if there is time:** `node scripts/fleet-checkin.mjs TW-9999`. The app refuses and stores nothing, because that car is not in the fleet.
 
 ### Shot 6 · The reveal (0:58–1:18)
-**Say** (slower): "Same place. Same minutes." (pause on the map) "One car was there. TW-0412." [T-W, oh four one two] "Eighteen meters from the doors. Stopped for nine minutes. Not one of our guesses."
+**Say** (slower): "Same place. Same minutes." (pause on the map) "One car was there. TW-0412." [T-W, oh four one two] (click Aerial) "Right across the driveway. Stopped for nine minutes. Not one of our guesses."
 
-**Do:** on the **Vehicle** tab, hold 5 s on the street map without moving. Rest the pointer on TW-0412, then on its bar in the timeline, inside the reported time. Click **Show the evidence** and hold 4 s.
-**Check:** say "eighteen" and "nine" only if the panel shows them; they did in our test.
+**Do:** on the **Vehicle** tab, hold 4 s on the street map without moving. On "TW-0412", click **Aerial**, and hold 5 s on the photo: the car is on 19th Street, across the station's driveway. Rest the pointer on its bar in the timeline, inside the reported time. Click **Show the evidence** and hold 3 s.
+**Check:** say "nine" only if the panel shows it; it did in our test. The evidence says 73 m, because the city's map point for the station is in the middle of its yard, not at its driveway. Don't say a distance.
+**Label:** the photo says *USGS and USDA, May 2022* in its corner. Keep that in frame; it is not a live picture.
 **Sound:** drop the music here.
 
 ### Shot 7 · Rovo asks first (1:18–1:38) · *Rovo agent*
@@ -207,7 +208,7 @@ Built on Atlassian Forge, with Forge LLM, a Rovo agent and tools on the Atlassia
 Code and judge guide: https://github.com/thexplorers42/yield-av-reports
 Built for Codegeist 2026.
 
-Disclosures: the opening is a re-enactment; the post, emails, spreadsheet and people in it are invented. The operator Tollwind, its vehicles and their records, the captain's sentence and the reply are synthetic. The incident did not happen at Station 7, which is a real place. The quoted captain is real and is not the person in the story. The 311 figures are real. Every app screen, Rovo answer and MCP answer is real output from the production app. Waits are shortened. Names and addresses are blurred.
+Disclosures: the opening is a re-enactment; the post, emails, spreadsheet and people in it are invented. The operator Tollwind, its vehicles and their records, the captain's sentence and the reply are synthetic. The incident did not happen at Station 7, which is a real place. The quoted captain is real and is not the person in the story. The 311 figures are real. The aerial photo is from USGS and USDA, May 2022. Every app screen, Rovo answer and MCP answer is real output from the production app. Waits are shortened. Names and addresses are blurred.
 [The narration is an AI voice.]
 [Music: title, author, licence.]
 

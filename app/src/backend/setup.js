@@ -8,6 +8,7 @@ import { putEvents, setFleet, getFleet, recentEvents, getSetting, setSetting } f
 import { FLEET, goldenScenario, crashScenario, noticeScenario, backgroundEvents, replayRecords, replayRecord, replayEvents, replayDescription, REPLAY_SOURCE } from '../lib/demo.js';
 import { UserError } from './reports.js';
 import { queueRead } from './queue.js';
+import { importCounts } from './import.js';
 
 const TEMPLATE = 'com.atlassian.servicedesk:company-managed-general-service-project';
 const MARKER = 'Set up by Which Car.';
@@ -53,7 +54,7 @@ export async function setupStatus() {
     desk,
     marked,
     profile,
-    fleet: { vehicles: fleet.length, recentEvents: events.length, loadedAt: demoLoadedAt },
+    fleet: { vehicles: fleet.filter((v) => !v.imported).length, imported: await importCounts(fleet), recentEvents: events.length, loadedAt: demoLoadedAt },
     steps: {
       project: Boolean(desk?.serviceDeskId),
       requestTypes: Boolean(desk?.requestTypes?.length),
@@ -184,7 +185,8 @@ export async function addDemoReporter({ email, displayName }) {
 /** Step 4: the demo fleet registry and a day of ordinary vehicle events (synthetic, labelled). */
 export async function loadFleet() {
   const now = new Date().toISOString();
-  await setFleet(FLEET);
+  // Vehicles the operator imported stay.
+  await setFleet([...FLEET, ...(await getFleet()).filter((v) => v.imported)]);
   const events = backgroundEvents(now);
   // Fleet events near the real 311 complaints the desk can replay (D6).
   for (const r of replayRecords()) events.push(...replayEvents(r));

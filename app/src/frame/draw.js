@@ -1,6 +1,7 @@
 // Draws Which Car's two pictures as SVG: the match (map and clock) and the filing deadlines. Pure
 // functions from data to markup, so they are tested in Node and look the same everywhere. Colours
 // are classes in picture.css, which follow the Atlassian theme; no inline styles, no network.
+import { aerialTiles, AERIAL_CREDIT } from './aerial.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const n = (x) => Math.round(x * 10) / 10;
@@ -95,7 +96,7 @@ function chip(x, y, text, cls, taken, w, h, order = ['right', 'left', 'above', '
 
 const STATE_WORD = { confirmed: 'confirmed', best: 'best match', other: 'also nearby' };
 
-function drawMap(scene, w, selected) {
+function drawMap(scene, w, selected, aerial) {
   const h = MAP_HEIGHT;
   const scale = h / 2 / scene.half; // pixels per metre
   const X = (x) => w / 2 + x * scale;
@@ -108,7 +109,12 @@ function drawMap(scene, w, selected) {
   const d = lines.map((l) => `M${n(l.x1)} ${n(l.y1)}L${n(l.x2)} ${n(l.y2)}`).join('');
   const road = clamp(14 * scale, 5, 18);
 
-  const taken = [[0, h - 26, 150, h], [w - 96, h - 18, w, h]];
+  // The photo covers the drawn streets; where a tile is missing, the streets show.
+  const photo = aerial && scene.centre ? aerialTiles(scene.centre, w / 2 / scale, h / 2 / scale)
+    .map((t) => `<image href="./aerial/${t.file}" x="${n(X(t.x))}" y="${n(Y(t.y))}" width="${n(t.w * scale + 0.6)}" height="${n(t.h * scale + 0.6)}" preserveAspectRatio="none"/>`).join('') : '';
+  const credit = photo ? AERIAL_CREDIT : 'Streets: DataSF';
+
+  const taken = [[0, h - 26, 150, h], [w - textWidth(credit, 10) - 14, h - 18, w, h]];
   for (const v of scene.vehicles) taken.push([X(v.x) - 12, Y(v.y) - 12, X(v.x) + 12, Y(v.y) + 12]);
   const place = scene.place ? { x: X(0), y: Y(0) } : null;
   if (place) taken.push([place.x - 9, place.y - 9, place.x + 9, place.y + 9]);
@@ -125,14 +131,14 @@ function drawMap(scene, w, selected) {
   const placeChip = place ? chip(place.x, place.y, scene.place.label, 'is-place', taken, w, h, ['above', 'right', 'below', 'left']) : '';
   const markers = [...order].reverse().map((v) => `<g class="vehicle is-${v.state}${v.eventId === selected ? ' is-selected' : ''}" data-pick="${esc(v.eventId)}" tabindex="0" role="button" aria-label="${esc(`${v.fleetId}, ${STATE_WORD[v.state]}, ${v.time}`)}"><title>${esc(`${v.fleetId}, ${STATE_WORD[v.state]}, ${v.time}`)}</title><g transform="translate(${n(X(v.x))} ${n(Y(v.y))})"><circle class="ring" r="15"/><circle class="dot" r="11"/><path class="car" d="${CAR}"/></g>${chips.get(v.eventId) || ''}</g>`).join('');
 
-  return `<g><rect class="land" width="${w}" height="${h}"/>
-<path class="road-edge" stroke-width="${n(road + 2)}" d="${d}"/><path class="road" stroke-width="${n(road)}" d="${d}"/>
+  return `<g${photo ? ' class="aerial"' : ''}><rect class="land" width="${w}" height="${h}"/>
+<path class="road-edge" stroke-width="${n(road + 2)}" d="${d}"/><path class="road" stroke-width="${n(road)}" d="${d}"/>${photo}
 ${place && !scene.vehicles.length ? `<circle class="searched" cx="${n(place.x)}" cy="${n(place.y)}" r="${n(scene.radius * scale)}"/>` : ''}
 ${place && scene.place.precision ? `<circle class="precision" cx="${n(place.x)}" cy="${n(place.y)}" r="${n(scene.place.precision * scale)}"/>` : ''}
 ${streetNames(lines, taken, w, h)}
 ${place && !covered ? `<circle class="place" cx="${n(place.x)}" cy="${n(place.y)}" r="6"/>` : ''}${placeChip}
 ${markers}
-${scaleBar(scale, h)}<text class="credit" x="${w - 8}" y="${h - 7}" text-anchor="end">Streets: DataSF</text></g>`;
+${scaleBar(scale, h)}<text class="credit" x="${w - 8}" y="${h - 7}" text-anchor="end">${credit}</text></g>`;
 }
 
 function drawClock(scene, w, top, selected) {
@@ -167,14 +173,14 @@ function drawClock(scene, w, top, selected) {
 }
 
 /** The match: where and when, for the reported place and every vehicle nearby. */
-export function drawMatch(scene, width, selected = null) {
+export function drawMatch(scene, width, selected = null, aerial = false) {
   const w = Math.max(280, Math.round(width));
   const h = matchHeight(scene);
   const best = scene.vehicles.find((v) => v.state !== 'other');
   const label = `Map of ${scene.place?.label || scene.onStreets || 'the area'}: ${best ? `${best.fleetId}, ${STATE_WORD[best.state]}, ${best.time}` : `no fleet vehicle within ${scene.radius} metres`}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="group" aria-label="${esc(label)}">
 <defs><clipPath id="map-edge"><rect width="${w}" height="${MAP_HEIGHT}" rx="6"/></clipPath></defs>
-<g clip-path="url(#map-edge)">${drawMap(scene, w, selected)}</g><rect class="map-border" x="0.5" y="0.5" width="${w - 1}" height="${MAP_HEIGHT - 1}" rx="6"/>
+<g clip-path="url(#map-edge)">${drawMap(scene, w, selected, aerial)}</g><rect class="map-border" x="0.5" y="0.5" width="${w - 1}" height="${MAP_HEIGHT - 1}" rx="6"/>
 ${scene.clock ? drawClock(scene, w, MAP_HEIGHT + 10, selected) : ''}</svg>`;
 }
 

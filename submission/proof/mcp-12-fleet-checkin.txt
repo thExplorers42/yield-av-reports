@@ -2,21 +2,23 @@
 Tollwind fleet  ->  mcp.atlassian.com
 record-vehicle-event
   vehicle  TW-0412
-  stopped  16:37 to 16:46
-  at       37.75999, -122.41535
+  stopped  17:57 to 18:06
+  at       37.76046, -122.41513
 
-Which Car  (5.5 s)
-  It may explain report AVR-66:
-   - Stopped 18 m from Fire Station 7, 2300 Folsom St
-   - 16:37–16:46; the report says “this afternoon around 4:44”
+Which Car  (4.5 s)
+  It may explain report AVR-71:
+   - Stopped 73 m from Fire Station 7, 2300 Folsom St
+   - 17:57–18:06; the report says “this evening around 6:04”
    - It lasted 9 minutes; the report says “for about 8 minutes”
    - Afterwards a field technician drove it away
+
 
 Tollwind fleet  ->  mcp.atlassian.com
 record-vehicle-event
   vehicle  TW-9999
-  stopped  16:37 to 16:46
-  at       37.75999, -122.41535
+  stopped  18:00 to 18:09
+  at       37.76046, -122.41513
 
-Which Car  (3.0 s)
+Which Car  (1.9 s)
   Refused: TW-9999 is not in Which Car's fleet registry, so the event was not stored. Only vehicles in the registry are matched to reports.
+

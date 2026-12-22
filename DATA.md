@@ -82,3 +82,10 @@ Checked and downloaded on 2026-12-21. Raw files live in `data/raw/` (git-ignored
 - Emails and portal reports from fire, police and city staff in the golden journey are written for the demo. They are modelled on incident types documented in public reporting (sources in USER.md).
 - All operator replies and close-outs are drafted in the demo and are synthetic.
 - Demo reporter accounts use example.com addresses or plus-addressed variants of the site owner's address; no email is ever sent to a real person or company.
+
+## Aerial photo
+
+- **Source:** USGS NAIP Imagery, The National Map (USGS and USDA). Public domain; no key.
+- **Date:** San Francisco was photographed on 18 and 19 May 2022, at 0.6 m a pixel. The map says so in its corner.
+- **In the app:** 1,778 small tiles, every place within about 60 m of a city street. They ship with the app, so showing them sends nothing outside Atlassian. `scripts/build_aerial.py` downloads them; they are not in git.
+- **What it corrected:** DataSF's point for Fire Station 7 is the middle of the training yard behind it. The demo car used to stop 18 m from that point, which is inside the yard. It now stops on 19th Street across the station's driveway, 73 m from the point. That the driveway is on 19th Street is our reading of the photo: a clear kerb there, trees and parked cars on Folsom Street.

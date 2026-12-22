@@ -17,7 +17,7 @@ Project in one line (checked against the code and README): a Forge app on Jira S
    - A real place: Fire Station 7, 2300 Folsom St, from DataSF City Facilities.
    - The product running live: the real trigger reading the request within about 10 seconds, and the real reply email arriving on a real phone.
 
-5. **The one strong example, start to finish:** the captain's single sentence. The fleet's stop arrives through the MCP tool; the captain writes the sentence in the help centre; Which Car reads it, with each fact next to the captain's words; it finds TW-0412 (18 m from the station, 9 minutes, a field technician drove it away); a person confirms; three filings appear with their rules and dates, and the two that do not apply say why; the regulator rows are ready; the Rovo agent answers what is due; a person sends the drafted reply; the email reaches the captain's phone.
+5. **The one strong example, start to finish:** the captain's single sentence. The fleet's stop arrives through the MCP tool; the captain writes the sentence in the help centre; Which Car reads it, with each fact next to the captain's words; it finds TW-0412 (across the station's driveway, 9 minutes, a field technician drove it away); a person confirms; three filings appear with their rules and dates, and the two that do not apply say why; the regulator rows are ready; the Rovo agent answers what is due; a person sends the drafted reply; the email reaches the captain's phone.
 
 6. **How does the person end?** The captain reads an answer that names the car, the minutes and what happened, and says "We are sorry that it held up your crew", instead of "Comment Noted". Closing line: "You didn't know which car it was. The car did. Now you do too."
 
@@ -44,7 +44,7 @@ Times are targets; the full narration and shot list are in `script.md`.
 | 4 | Insight (0:42) | "You don't know which car it was. The car does." Then how: the fleet's stops reach Which Car through an open MCP tool | Real: an MCP client lists Which Car's tools and calls record-vehicle-event for TW-0412 | Silence, then a softer bed |
 | 5 | One sentence (0:58) | "So you write one sentence. That's all." | Real: help centre form, help text visible, the sentence typed, sent | Keys, send |
 | 6 | Read (1:13) | "At the operator, Which Car reads it in seconds…" | Real: the panel fills in; facts beside the captain's words | Bed |
-| 7 | Match (1:30) | "TW-0412. Eighteen metres from your door. Nine minutes. A technician had to drive it away. A person checks the evidence, and confirms." | Real: Vehicle card and reasons; Confirm vehicle | Bed |
+| 7 | Match (1:30) | "TW-0412. Right across the driveway. Nine minutes. A technician had to drive it away. A person checks the evidence, and confirms." | Real: Vehicle card and reasons; Confirm vehicle | Bed |
 | 8 | Duties (1:50) | "…three filings, each with its rule and its date. And why the other two don't apply." | Real: What this report requires; Show the rule; Not required (2), and why; Create filings | Bed |
 | 9 | Files (2:08) | "Each one becomes a row in the regulator's own file. Every value says where it came from." | Real: Filings page; Review row; Regulator files | Bed |
 | 10 | Agent (2:18) | "And anyone on the desk can ask its agent in Rovo what's due." | Real: Rovo chat, Which Car, "What filings are due in the next 14 days?" | Bed |

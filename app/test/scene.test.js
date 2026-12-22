@@ -17,7 +17,7 @@ test('the scene puts the station, the streets and the matched vehicle where the 
   assert.equal(s.place.label, 'Fire Station 7');
   const best = s.vehicles.find((v) => v.state === 'best');
   assert.equal(best.fleetId, 'TW-0412');
-  assert.ok(Math.hypot(best.x, best.y) < 20, 'the stop is across the bay doors');
+  assert.ok(best.y > 60 && best.y < 80 && best.x > 0 && best.x < 45, 'the stop is on 19th St, across the driveway');
   assert.ok(s.streets.some(([name]) => name === 'Folsom St'));
   assert.ok(s.vehicles.every((v) => Math.abs(v.y) <= s.half), 'every vehicle is inside the picture');
   assert.ok(best.from < s.clock.said.to && best.to > s.clock.said.from, 'the stop overlaps the reported time');

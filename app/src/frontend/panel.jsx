@@ -3,7 +3,7 @@
 // consequential happens without a person's click.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ForgeReconciler, {
-  Box, Stack, Inline, Heading, Lozenge, Button, LoadingButton, SectionMessage, TextArea, Label, Link,
+  Box, Stack, Inline, Heading, Lozenge, Button, ButtonGroup, LoadingButton, SectionMessage, TextArea, Label, Link,
   Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, List, ListItem, User,
   Tabs, TabList, Tab, TabPanel, xcss,
 } from '@forge/react';
@@ -167,14 +167,21 @@ function Vehicle({ report, busy, tour, onConfirm, onReject, onUnconfirm, onResto
   const confirmedId = report.vehicle?.event?.eventId || null;
   const chosen = report.candidates.find((c) => c.eventId === picked) || report.candidates[0] || null;
   const selected = confirmedId || chosen?.eventId || null;
-  const picture = useMemo(() => ({ kind: 'match', data: report.scene, selected }), [report.scene, selected]);
+  const [aerial, setAerial] = useState(false);
+  const picture = useMemo(() => ({ kind: 'match', data: report.scene, selected, aerial }), [report.scene, selected, aerial]);
   const others = confirmedId ? [] : report.candidates.filter((c) => c !== chosen);
   return (
     <Stack space="space.200">
       {report.scene ? (
         <Spot tour={tour} name="vehicle">
           <Stack space="space.100">
-            <Heading size="small" as="h3">Reported place and time against the fleet's records</Heading>
+            <Inline spread="space-between" alignBlock="center" space="space.100" shouldWrap>
+              <Heading size="small" as="h3">Reported place and time against the fleet's records</Heading>
+              <ButtonGroup label="Map background">
+                <Button spacing="compact" isSelected={!aerial} onClick={() => setAerial(false)}>Streets</Button>
+                <Button spacing="compact" isSelected={aerial} onClick={() => setAerial(true)}>Aerial</Button>
+              </ButtonGroup>
+            </Inline>
             <Picture picture={picture} height={matchHeight(report.scene)} onPick={setPicked} />
           </Stack>
         </Spot>
