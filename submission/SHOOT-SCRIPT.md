@@ -44,14 +44,14 @@ All three props take the time from the address. Use the time in your raised repo
 ### Shot 1 · The post (0:00–0:08)
 **Say:** "There's a car across the fire station's doors. Nobody's in it. And the engine has a call."
 
-**Prop 1:** [shoot-props/post.html](shoot-props/post.html). A resident, Nadia R., posts a picture (a drawing, already in the file):
+**Prop 1:** [shoot-props/post.html](shoot-props/post.html). A resident, Nadia R., posts a photo (AI-generated, already in the file). The scene is in daylight, so film it with a daytime report:
 
 | Who | Message |
 |---|---|
 | Nadia R. | There's a robotaxi parked across the FIRE STATION doors. Nobody in it. The engine can't get out. It's just sitting there blinking 😳 |
 | Jo T. | who do you even call for this |
 | Marcus | did you get the plate? |
-| Nadia R. | it's DARK. I was not looking at the plate |
+| Nadia R. | I was looking at the FIRE ENGINE. not the plate |
 
 **Film:** a phone in your hand in a dim room, filmed by a second phone. Hold on the picture for 3 s, then scroll slowly to "did you get the plate?"
 
@@ -73,7 +73,7 @@ All three props take the time from the address. Use the time in your raised repo
 ### Shot 3 · The spreadsheet (0:20–0:28)
 **Say:** "Now it's my problem. One car, three different guesses, and nobody knows if we have to tell the state."
 
-**Prop 3:** [shoot-props/tracker.html](shoot-props/tracker.html), full screen. It looks like *AV complaints FINAL v3 (use this one).xlsx*. The top two rows are the same incident with different vehicles (*TW-0388 ???* and *TW-0107 or 0233*). Other cells say *due when??*, *MISSED?* and *Dan knows*.
+**Prop 3:** [shoot-props/tracker.html](shoot-props/tracker.html), full screen. It looks like *AV complaints FINAL v3 (use this one)*. The top two rows are the same incident with different vehicles (*TW-0388 ???* and *TW-0107 or 0233*). Other cells say *due when??*, *MISSED?* and *Dan knows*.
 **Film:** screen recording. Move from *TW-0388 ???* down to *TW-0107 or 0233*, then across to *due when??*. All the guesses are wrong; that pays off in shot 6.
 
 ---
@@ -208,7 +208,7 @@ Built on Atlassian Forge, with Forge LLM, a Rovo agent and tools on the Atlassia
 Code and judge guide: https://github.com/thexplorers42/yield-av-reports
 Built for Codegeist 2026.
 
-Disclosures: the opening is a re-enactment; the post, emails, spreadsheet and people in it are invented. The operator Tollwind, its vehicles and their records, the captain's sentence and the reply are synthetic. The incident did not happen at Station 7, which is a real place. The quoted captain is real and is not the person in the story. The 311 figures are real. The aerial photo is from USGS and USDA, May 2022. Every app screen, Rovo answer and MCP answer is real output from the production app. Waits are shortened. Names and addresses are blurred.
+Disclosures: the opening is a re-enactment; the post, emails, spreadsheet and people in it are invented, and the post's pictures are AI-generated. The operator Tollwind, its vehicles and their records, the captain's sentence and the reply are synthetic. The incident did not happen at Station 7, which is a real place. The quoted captain is real and is not the person in the story. The 311 figures are real. The aerial photo is from USGS and USDA, May 2022. Every app screen, Rovo answer and MCP answer is real output from the production app. Waits are shortened. Names and addresses are blurred.
 [The narration is an AI voice.]
 [Music: title, author, licence.]
 
