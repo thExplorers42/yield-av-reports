@@ -17,7 +17,7 @@ import { panelView } from './backend/view.js';
 import { tourSeen, markTourSeen } from './backend/tour.js';
 
 export {
-  getReportAnalysis, listDueFilings, draftReporterReply, confirmVehicleMatch, recordVehicleEvent, findReportsNear,
+  getReportAnalysis, listDueFilings, draftReporterReply, confirmVehicleMatch, createRequiredFilings, recordVehicleEvent, findReportsNear,
 } from './backend/actions.js';
 
 // ---------- reading new reports ----------

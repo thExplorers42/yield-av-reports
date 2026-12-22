@@ -1,12 +1,12 @@
 // Rovo actions, also exposed as MCP tools (rovo:mcp). Each one logs a line, so `forge logs` shows
 // when an agent or an MCP client used it. Reads only return what the caller can see in Jira, checked
 // as the caller; when that check cannot be made, nothing is read (never a read as the app instead).
-// The one write a person makes through the agent (confirming a vehicle) is asked for first by the
-// agent and recorded on the work item; fleet events come from the fleet's own systems, signed in as
+// The writes a person makes through the agent (confirming a vehicle, creating filings) are asked for
+// first by the agent, reviewed on Rovo's own card, and recorded on the work item; fleet events come from the fleet's own systems, signed in as
 // an administrator of the desk, and only for vehicles in the fleet registry.
 import { route } from '@forge/api';
 import { getProperty, searchIssues, jira, PROPERTY } from './jira.js';
-import { analyzeIssue, confirmVehicle, draftFor, UserError } from './reports.js';
+import { analyzeIssue, confirmVehicle, createFilings, draftFor, UserError } from './reports.js';
 import { listFilings } from './filings.js';
 import { getDesk, getProfile } from './desk.js';
 import { putEvent, getEvent, vehicleById } from './store.js';
@@ -16,6 +16,7 @@ import { geocode, distanceMetres } from '../lib/geo.js';
 import { clock } from '../lib/time.js';
 import { parseFleetEvent, senderRefusal, vehicleRefusal } from '../lib/fleet-event.js';
 import { FACT_LABELS } from '../lib/analyze.js';
+import { filingPlan } from '../lib/filing-plan.js';
 import { callSurface, contextKeys } from '../lib/caller.js';
 
 const KEY_RE = /^[A-Z][A-Z0-9_]+-\d+$/;
@@ -204,8 +205,42 @@ async function confirmVehicleMatchBody(payload, context) {
     issueKey,
     confirmed: candidate.fleetId,
     required: req.map((d) => ({ duty: d.title, due: d.due?.label || null })),
-    nextStep: 'Open the report panel to create the filings and send the reply.',
-    undo: 'Use "Undo" next to the vehicle in the report panel.',
+    nextStep: req.length ? 'Offer to create these filings with create-required-filings.' : 'No filings are required. Offer to draft the reply.',
+    undo: 'Use "Undo confirmation" on the vehicle in the report panel.',
+  };
+}
+
+/** Can the caller create work items in this project? Asked as the caller. */
+async function canCreateIn(projectKey) {
+  const r = await jira.get(route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=CREATE_ISSUES`, 'user');
+  return Boolean(r?.permissions?.CREATE_ISSUES?.havePermission);
+}
+
+/** Create the filings the report requires. The agent lists them and asks the person before calling this. */
+async function createRequiredFilingsBody(payload, context) {
+  const issueKey = issueKeyFrom(payload);
+  log('create-required-filings', payload, context, { issueKey });
+  const denied = await cannotSee(issueKey);
+  if (denied) return { error: denied };
+  const projectKey = issueKey.split('-')[0];
+  try {
+    if (!(await canCreateIn(projectKey))) return { error: `You do not have permission to create work items in ${projectKey}, so no filing was created.` };
+  } catch (e) {
+    return { error: notCheckedError(e, 'permissions') };
+  }
+  const a = await getProperty(issueKey, PROPERTY);
+  if (!a) return { error: 'Which Car has not read this report yet.' };
+  const { ids, already, waiting } = filingPlan(a);
+  if (!ids.length) {
+    return { issueKey, created: [], alreadyCreated: already, message: already.length ? 'Every required filing already exists.' : waiting ? 'No filing is required yet. Confirm the vehicle first.' : 'This report requires no filings.' };
+  }
+  const { created } = await createFilings(issueKey, ids, { accountId: context?.principal?.accountId || null, via: 'rovo' });
+  return {
+    issueKey,
+    created: created.map((c) => ({ key: c.key, filing: c.title, due: c.due, preparedFile: c.fileName })),
+    alreadyCreated: already,
+    note: `${waiting ? 'The vehicle is not confirmed, so more filings may be needed once it is. ' : ''}Nothing was submitted: a person checks each row and submits it to the regulator.`,
+    nextStep: a.reply?.at ? 'The reply was already sent.' : 'Offer to draft the reply to the reporter.',
   };
 }
 
@@ -325,5 +360,6 @@ export const getReportAnalysis = politely('get-report-analysis', getReportAnalys
 export const listDueFilings = politely('list-due-filings', listDueFilingsBody);
 export const draftReporterReply = politely('draft-reporter-reply', draftReporterReplyBody);
 export const confirmVehicleMatch = politely('confirm-vehicle-match', confirmVehicleMatchBody);
+export const createRequiredFilings = politely('create-required-filings', createRequiredFilingsBody);
 export const recordVehicleEvent = politely('record-vehicle-event', recordVehicleEventBody);
 export const findReportsNear = politely('find-reports-near', findReportsNearBody);

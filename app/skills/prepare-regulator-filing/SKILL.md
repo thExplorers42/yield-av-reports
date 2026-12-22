@@ -1,7 +1,7 @@
 ---
 name: prepare-regulator-filing
 description: Explain which regulatory filings (NHTSA, California DMV, CPUC) a vehicle report requires and what is due when. Use when someone asks about deadlines, filings, or what to submit to a regulator.
-allowed-tools: get-report-analysis list-due-filings
+allowed-tools: get-report-analysis create-required-filings list-due-filings
 ---
 # Prepare a regulator filing
 
@@ -14,6 +14,7 @@ Which Car prepares filings; a person submits them on the regulator's portal and 
 3. List `toCheck` filings: these need a person's judgement first (for example, whether the vehicle was ours or whether damage exceeds $1,000).
 4. Summarise `notRequired` in one line each, with the reason.
 5. If a filing is `late`, say so plainly: the deadline had passed before the report reached the desk.
+6. If a required filing has no `filing` key yet, offer to create it. Call `create-required-filings` only after a clear yes. It skips filings that already exist and submits nothing.
 
 ## Across reports
 

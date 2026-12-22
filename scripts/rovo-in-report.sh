@@ -1,17 +1,21 @@
 #!/bin/bash
 # Ask Yield's Rovo agent about a report from inside the report, then confirm the vehicle through the agent,
 # in the shared signed-in Safari window, as one locked run:
-#   ../tools/with-browser scripts/rovo-in-report.sh <ISSUE-KEY> <FLEET-ID> <out-prefix>
+#   ../tools/with-browser scripts/rovo-in-report.sh <ISSUE-KEY> <FLEET-ID> <out-prefix> [full]
+# With "full" the agent works the whole report: vehicle, filings, reply draft, one yes for each write.
 # Opens the work item, opens Rovo chat there (so the agent gets the work item as context), switches to the
 # "Which Car" agent, asks which vehicle it was, then says yes to the named vehicle. If Rovo shows
 # its own confirmation for the write, it is pressed once. Prints both answers, then reloads the work item and
 # screenshots the panel. Screenshots go to <out-prefix>-N.png: keep them out of git (they show the account's
 # name). Then `node scripts/proof-logs.mjs 15m` shows the calls (surface=rovo-in-jira).
 T="$(cd "$(dirname "$0")/../../tools" && pwd)"
-KEY="$1"; FLEET="$2"; p="$3"; AGENT="Which Car"
+KEY="$1"; FLEET="$2"; p="$3"; FULL="$4"; AGENT="Which Car"
 [ -z "$KEY" ] || [ -z "$FLEET" ] || [ -z "$p" ] && { sed -n '4p' "$0"; exit 1; }
 Q1="Which vehicle was this report about, and how sure is the match?"
+[ -n "$FULL" ] && Q1="Work this report with me, from the vehicle to the reply"
 Q2="Yes, that is the one. Please confirm $FLEET as the vehicle for this report."
+Q3="Yes, create the required filings."
+Q4="Now draft the reply to the reporter."
 CHAT='document.querySelector("[data-testid=\"conversation-assistant.ui.conversation-assistant\"]")'
 js() { "$T/js" "$1"; }
 snap() { "$T/shot" "$1" >/dev/null 2>&1 || echo "  (no screenshot: $(basename "$1"))"; }
@@ -86,5 +90,9 @@ echo
 echo "7 Q2: $Q2"; ask "$Q2"; snap "$p-7-answer2.png"
 echo "7 answer 2:"; last_answer
 echo
+if [ -n "$FULL" ]; then
+  echo "7b Q3: $Q3"; p1="$p"; p="$p-filings"; ask "$Q3"; p="$p1"; snap "$p-7b-answer3.png"; echo "7b answer 3:"; last_answer; echo
+  echo "7c Q4: $Q4"; ask "$Q4"; snap "$p-7c-answer4.png"; echo "7c answer 4:"; last_answer; echo
+fi
 "$T/look" "/browse/$KEY" "$p-8-panel.png" 15 >/dev/null 2>&1
 echo "8 panel: $(js "(() => { const t = document.body.innerText; const i = t.indexOf('Vehicle'); return t.includes('Confirmed') ? 'shows Confirmed' : 'no Confirmed text'; })()")"

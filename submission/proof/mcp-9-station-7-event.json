@@ -1,0 +1,27 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"eventId\":\"TW-0412-20261221-1545\",\"stored\":\"created\",\"syntheticData\":true,\"reportsItMayExplain\":[{\"issueKey\":\"AVR-58\",\"score\":1,\"evidence\":[\"Stopped 18 m from Fire Station 7, 2300 Folsom St\",\"15:45–15:54; the report says “this afternoon around 3:52”\",\"It lasted 9 minutes; the report says “for about 8 minutes”\",\"Afterwards a field technician drove it away\"]}],\"note\":\"Each report now lists this vehicle as a candidate. A person confirms it in the report panel.\"}"
+    }
+  ],
+  "structuredContent": {
+    "eventId": "TW-0412-20261221-1545",
+    "stored": "created",
+    "syntheticData": true,
+    "reportsItMayExplain": [
+      {
+        "issueKey": "AVR-58",
+        "score": 1,
+        "evidence": [
+          "Stopped 18 m from Fire Station 7, 2300 Folsom St",
+          "15:45–15:54; the report says “this afternoon around 3:52”",
+          "It lasted 9 minutes; the report says “for about 8 minutes”",
+          "Afterwards a field technician drove it away"
+        ]
+      }
+    ],
+    "note": "Each report now lists this vehicle as a candidate. A person confirms it in the report panel."
+  },
+  "isError": false
+}

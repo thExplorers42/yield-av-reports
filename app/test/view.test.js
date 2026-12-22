@@ -4,8 +4,8 @@ import { historyText } from '../src/backend/view.js';
 
 test('activity lines read the same for entries stored before and after the wording change', () => {
   // How the first read was stored, then and now.
-  assert.equal(historyText({ action: 'read', detail: 'model and rules' }), 'Read by the language model, checked by rules');
-  assert.equal(historyText({ action: 'read', detail: 'by the language model, checked by rules' }), 'Read by the language model, checked by rules');
+  assert.equal(historyText({ action: 'read', detail: 'model and rules' }), 'Read by AI, checked by rules');
+  assert.equal(historyText({ action: 'read', detail: 'by the language model, checked by rules' }), 'Read by AI, checked by rules');
   assert.equal(historyText({ action: 'read', detail: 'city 311 record' }), 'Read from the City 311 record');
 
   // Fact changes: raw field names became labels.

@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 // Prints what the demo film needs at the moment of recording (docs/demo/script.md): the arguments
 // for the record-vehicle-event MCP call, and the captain's sentence for the help centre, both for a
-// stop that started 20 minutes ago in San Francisco. It calls nothing and needs no credentials.
+// stop that started 20 minutes ago in San Francisco. It calls nothing and needs no credentials, except with "raise".
 // scripts/live-test.mjs (step "film") rehearses the same take through filmTake().
 //
 //   node scripts/film-prep.mjs            # a stop that started 20 minutes ago
 //   node scripts/film-prep.mjs 20:30      # a stop at 20:30 today, San Francisco time
-import { pathToFileURL } from 'node:url';
+//   node scripts/film-prep.mjs raise [reporter's name or email]
+//                                         # raises the captain's report on the AVR desk (scripts/jira.sh)
+//                                         # and prints the terminal prompt that explains it over MCP
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spokenTime } from '../app/src/lib/demo.js';
 
 const TZ = 'America/Los_Angeles';
@@ -49,7 +53,34 @@ export function filmTake(startMs, nowMs = Date.now()) {
   return { args, sentence, said };
 }
 
+/** Raises the captain's report on the AVR desk, with no vehicle event behind it yet (through scripts/jira.sh). */
+function raise(who) {
+  const jira = (...a) => JSON.parse(execFileSync(fileURLToPath(new URL('./jira.sh', import.meta.url)), a, { encoding: 'utf8' }));
+  const now = Math.floor(Date.now() / MINUTE) * MINUTE;
+  const { args, sentence } = filmTake(now - 30 * MINUTE, now);
+  const desk = jira('GET', '/rest/servicedeskapi/servicedesk?limit=100').values.find((d) => d.projectKey === 'AVR');
+  const type = jira('GET', `/rest/servicedeskapi/servicedesk/${desk.id}/requesttype`).values.find((t) => /emergency response/i.test(t.name));
+  const people = jira('GET', `/rest/servicedeskapi/servicedesk/${desk.id}/customer?query=${encodeURIComponent(who)}`).values || [];
+  if (!people.length) throw new Error('No such reporter on the desk. Add one in Which Car setup > Raise a report > Reporter.');
+  const made = jira('POST', '/rest/servicedeskapi/request', JSON.stringify({
+    serviceDeskId: desk.id, requestTypeId: type.id, requestFieldValues: { summary: sentence }, raiseOnBehalfOf: people[0].accountId,
+  }));
+  if (!made.issueKey) throw new Error(`Jira did not create the request: ${JSON.stringify(made).slice(0, 300)}`);
+  const t = (iso) => iso.slice(11, 16);
+  const help = args.response.split('/');
+  console.log(`Raised ${made.issueKey}: ${sentence}
+Wait 20 seconds, then open it. It should say "No fleet vehicle was there".
+
+Type this in the terminal:
+
+Record this stop with Which Car: ${args.fleetId}, at ${args.latitude}, ${args.longitude}, from ${t(args.start)} to ${t(args.end)} San Francisco time today, in a travel lane, on its way to a pickup. A field technician was sent at ${t(help[0])}, arrived at ${t(help[1])} and moved it. Which report does it explain?
+
+The same call as JSON:
+${JSON.stringify(args)}`);
+}
+
 function main() {
+  if (process.argv[2] === 'raise') { raise(process.argv[3] || 'Captain, Station 7'); return; }
   const now = Math.floor(Date.now() / MINUTE) * MINUTE;
   let start = now - 20 * MINUTE;
   const at = process.argv[2];

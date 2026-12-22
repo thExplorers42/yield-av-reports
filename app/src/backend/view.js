@@ -79,8 +79,8 @@ const HISTORY_WORDS = {
 };
 
 const READ_HISTORY = {
-  'model and rules': 'Read by the language model, checked by rules',
-  'by the language model, checked by rules': 'Read by the language model, checked by rules',
+  'model and rules': 'Read by AI, checked by rules',
+  'by the language model, checked by rules': 'Read by AI, checked by rules',
   rules: 'Read by rules',
   'by rules': 'Read by rules',
   'city 311 record': 'Read from the City 311 record',

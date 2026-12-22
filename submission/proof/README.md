@@ -19,6 +19,15 @@ At 11:24:17 a fire crew's report came in as AVR-42 ("stopped in the middle of Ha
 | `mcp-6-list-due-filings.json` | `list-due-filings` with `withinDays: 14` (16:06:54, later the same day) | AVR-47, the DMV immobilization row for AVR-46, due by 31 December 2026 (10 days left), and the three Q4 2026 regulator files |
 | `mcp-7-find-reports-near.json` | `find-reports-near` with `place: "Hayes and Fillmore"` (16:07:06) | AVR-42 at Hayes St & Fillmore St, 0 m away, vehicle TW-0277, confirmed |
 
+The film's main moment, on production 3.11.0 (22 December, 00:15 UTC; report raised with `node scripts/film-prep.mjs raise`):
+
+| File | Call (UTC) | What came back |
+|---|---|---|
+| `mcp-8-station-7-before.json` | 00:15:39 `get-report-analysis` AVR-58, the captain's report | "no vehicle of ours found nearby" |
+| `mcp-9-station-7-event.json` | 00:15:44 `record-vehicle-event`: TW-0412 stopped 15:45 to 15:54 Pacific at Fire Station 7 | Stored; `reportsItMayExplain`: AVR-58, "Stopped 18 m from Fire Station 7", "It lasted 9 minutes; the report says “for about 8 minutes”" |
+| `mcp-10-station-7-after.json` | 00:15:50 `get-report-analysis` AVR-58 | "best match TW-0412 (strong), not yet confirmed" |
+| `mcp-11-station-7-refused.json` | 00:15:53 the same stop for TW-9999 | Refused, nothing stored |
+
 `mcp-call-times.txt` has each call's start and end time from the client. `forge-logs-mcp.txt` has the app's own log lines for the same minutes. Each MCP call is labelled `surface=mcp`, because an outside client sends only `cloudId`, `moduleKey` and `userAccess` (decision D27). Each line falls inside its call's time window. The refusal is logged as `refused: unknown-vehicle`.
 
 ## 2. The Rovo agent, inside the report, confirms the vehicle

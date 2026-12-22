@@ -1,0 +1,176 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"issueKey\":\"AVR-58\",\"headline\":\"AVR-58: best match TW-0412 (strong), not yet confirmed; no filings required.\",\"reporterWrote\":\"One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this afternoon around 3:52, and Engine 7 couldn't get out on a call.\",\"readBy\":\"model and rules\",\"facts\":[{\"fact\":\"Place\",\"value\":\"Fire Station 7, 2300 Folsom St\",\"quote\":\"Station 7\",\"source\":\"reporter\",\"needsCheck\":false},{\"fact\":\"Time\",\"value\":\"2026-12-21 15:37–16:07\",\"quote\":\"this afternoon around 3:52\",\"source\":\"reporter\",\"needsCheck\":false},{\"fact\":\"How long\",\"value\":8,\"quote\":\"for about 8 minutes\",\"source\":\"reporter\",\"needsCheck\":false},{\"fact\":\"Responder unit\",\"value\":\"Engine 7\",\"quote\":\"Engine 7\",\"source\":\"reporter\",\"needsCheck\":false},{\"fact\":\"Blocked a fire station\",\"value\":\"yes\",\"quote\":\"sat across our apparatus bay doors at Station 7\",\"source\":\"reporter\",\"needsCheck\":false},{\"fact\":\"Delayed an emergency vehicle\",\"value\":\"yes\",\"quote\":\"Engine 7 couldn't get out on a call\",\"source\":\"reporter\",\"needsCheck\":false},{\"fact\":\"Vehicle stopped\",\"value\":\"yes\",\"quote\":\"sat across our apparatus bay doors\",\"source\":\"reporter\",\"needsCheck\":false}],\"vehicle\":{\"state\":\"needs confirmation by a person\",\"searched\":\"within 300 m and 30 minutes of the place and time in the report (5 fleet events checked)\",\"candidates\":[{\"fleetId\":\"TW-0412\",\"eventId\":\"TW-0412-20261221-1545\",\"strength\":\"strong\",\"score\":1,\"evidence\":[\"Stopped 18 m from Fire Station 7, 2300 Folsom St\",\"15:45–15:54; the report says “this afternoon around 3:52”\",\"It lasted 9 minutes; the report says “for about 8 minutes”\",\"Afterwards a field technician drove it away\"],\"syntheticData\":true}]},\"required\":[],\"toCheck\":[{\"duty\":\"CPUC incident and complaint (quarterly report row)\",\"regulator\":\"CPUC\",\"status\":\"check\",\"due\":\"by 1 February 2027\",\"late\":false,\"why\":[\"No vehicle is confirmed yet. Confirm whether it was one of our vehicles.\",\"It is a complaint about safety.\"],\"rule\":[{\"cite\":\"CPUC Decision 24-11-002, section 3.1.2\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"},{\"cite\":\"Decision 24-11-002, section 3.1.2\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"},{\"cite\":\"CPUC Decision 24-11-002, Ordering Paragraph 3\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"}]},{\"duty\":\"CPUC stoppage event (quarterly report row)\",\"regulator\":\"CPUC\",\"status\":\"check\",\"late\":false,\"why\":[\"Depends on the vehicle record, so confirm the vehicle first. A stop of two minutes or more in passenger service that needed outside help is a row.\"],\"rule\":[{\"cite\":\"CPUC Decision 24-11-002, Ordering Paragraph 5\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"},{\"cite\":\"Decision 24-11-002, section 3.4.2\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"},{\"cite\":\"Decision 24-11-002, section 3.4.2\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"},{\"cite\":\"CPUC Decision 24-11-002, Ordering Paragraph 3\",\"url\":\"https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF\"}]},{\"duty\":\"DMV vehicle immobilization (quarterly report row)\",\"regulator\":\"California DMV\",\"status\":\"check\",\"late\":false,\"why\":[\"Depends on the vehicle record, so confirm the vehicle first. A stop in a travel lane that a person had to drive or retrieve is a row.\"],\"rule\":[{\"cite\":\"13 CCR §227.02(zz)\",\"url\":\"https://www.dmv.ca.gov/portal/file/order-to-adopt-article-3-7-regulations-pdf/\"},{\"cite\":\"13 CCR §228.36\",\"url\":\"https://www.dmv.ca.gov/portal/file/order-to-adopt-article-3-8-regulations-pdf/\"}]}],\"notRequired\":[{\"duty\":\"NHTSA crash report (5-Day)\",\"why\":\"No crash is alleged. A stop, a blocked road or a near miss is not reportable to NHTSA unless a crash happened.\"},{\"duty\":\"Police Notice of AV Noncompliance (OL 325) to the DMV\",\"why\":\"No police Notice of AV Noncompliance (form OL 325) is mentioned.\"}],\"replySent\":false,\"note\":\"Times are Pacific. Which Car prepares filings and drafts; people confirm the vehicle, submit filings and send replies.\"}"
+    }
+  ],
+  "structuredContent": {
+    "issueKey": "AVR-58",
+    "headline": "AVR-58: best match TW-0412 (strong), not yet confirmed; no filings required.",
+    "reporterWrote": "One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this afternoon around 3:52, and Engine 7 couldn't get out on a call.",
+    "readBy": "model and rules",
+    "facts": [
+      {
+        "fact": "Place",
+        "value": "Fire Station 7, 2300 Folsom St",
+        "quote": "Station 7",
+        "source": "reporter",
+        "needsCheck": false
+      },
+      {
+        "fact": "Time",
+        "value": "2026-12-21 15:37–16:07",
+        "quote": "this afternoon around 3:52",
+        "source": "reporter",
+        "needsCheck": false
+      },
+      {
+        "fact": "How long",
+        "value": 8,
+        "quote": "for about 8 minutes",
+        "source": "reporter",
+        "needsCheck": false
+      },
+      {
+        "fact": "Responder unit",
+        "value": "Engine 7",
+        "quote": "Engine 7",
+        "source": "reporter",
+        "needsCheck": false
+      },
+      {
+        "fact": "Blocked a fire station",
+        "value": "yes",
+        "quote": "sat across our apparatus bay doors at Station 7",
+        "source": "reporter",
+        "needsCheck": false
+      },
+      {
+        "fact": "Delayed an emergency vehicle",
+        "value": "yes",
+        "quote": "Engine 7 couldn't get out on a call",
+        "source": "reporter",
+        "needsCheck": false
+      },
+      {
+        "fact": "Vehicle stopped",
+        "value": "yes",
+        "quote": "sat across our apparatus bay doors",
+        "source": "reporter",
+        "needsCheck": false
+      }
+    ],
+    "vehicle": {
+      "state": "needs confirmation by a person",
+      "searched": "within 300 m and 30 minutes of the place and time in the report (5 fleet events checked)",
+      "candidates": [
+        {
+          "fleetId": "TW-0412",
+          "eventId": "TW-0412-20261221-1545",
+          "strength": "strong",
+          "score": 1,
+          "evidence": [
+            "Stopped 18 m from Fire Station 7, 2300 Folsom St",
+            "15:45–15:54; the report says “this afternoon around 3:52”",
+            "It lasted 9 minutes; the report says “for about 8 minutes”",
+            "Afterwards a field technician drove it away"
+          ],
+          "syntheticData": true
+        }
+      ]
+    },
+    "required": [],
+    "toCheck": [
+      {
+        "duty": "CPUC incident and complaint (quarterly report row)",
+        "regulator": "CPUC",
+        "status": "check",
+        "due": "by 1 February 2027",
+        "late": false,
+        "why": [
+          "No vehicle is confirmed yet. Confirm whether it was one of our vehicles.",
+          "It is a complaint about safety."
+        ],
+        "rule": [
+          {
+            "cite": "CPUC Decision 24-11-002, section 3.1.2",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          },
+          {
+            "cite": "Decision 24-11-002, section 3.1.2",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          },
+          {
+            "cite": "CPUC Decision 24-11-002, Ordering Paragraph 3",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          }
+        ],
+        "filing": null
+      },
+      {
+        "duty": "CPUC stoppage event (quarterly report row)",
+        "regulator": "CPUC",
+        "status": "check",
+        "due": null,
+        "late": false,
+        "why": [
+          "Depends on the vehicle record, so confirm the vehicle first. A stop of two minutes or more in passenger service that needed outside help is a row."
+        ],
+        "rule": [
+          {
+            "cite": "CPUC Decision 24-11-002, Ordering Paragraph 5",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          },
+          {
+            "cite": "Decision 24-11-002, section 3.4.2",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          },
+          {
+            "cite": "Decision 24-11-002, section 3.4.2",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          },
+          {
+            "cite": "CPUC Decision 24-11-002, Ordering Paragraph 3",
+            "url": "https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M546/K031/546031802.PDF"
+          }
+        ],
+        "filing": null
+      },
+      {
+        "duty": "DMV vehicle immobilization (quarterly report row)",
+        "regulator": "California DMV",
+        "status": "check",
+        "due": null,
+        "late": false,
+        "why": [
+          "Depends on the vehicle record, so confirm the vehicle first. A stop in a travel lane that a person had to drive or retrieve is a row."
+        ],
+        "rule": [
+          {
+            "cite": "13 CCR §227.02(zz)",
+            "url": "https://www.dmv.ca.gov/portal/file/order-to-adopt-article-3-7-regulations-pdf/"
+          },
+          {
+            "cite": "13 CCR §228.36",
+            "url": "https://www.dmv.ca.gov/portal/file/order-to-adopt-article-3-8-regulations-pdf/"
+          }
+        ],
+        "filing": null
+      }
+    ],
+    "notRequired": [
+      {
+        "duty": "NHTSA crash report (5-Day)",
+        "why": "No crash is alleged. A stop, a blocked road or a near miss is not reportable to NHTSA unless a crash happened."
+      },
+      {
+        "duty": "Police Notice of AV Noncompliance (OL 325) to the DMV",
+        "why": "No police Notice of AV Noncompliance (form OL 325) is mentioned."
+      }
+    ],
+    "replySent": false,
+    "note": "Times are Pacific. Which Car prepares filings and drafts; people confirm the vehicle, submit filings and send replies."
+  },
+  "isError": false
+}

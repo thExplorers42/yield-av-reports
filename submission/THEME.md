@@ -20,7 +20,7 @@ The app uses Atlassian's design tokens and no colours of its own, so its visuals
 **The colours mean the same as on the app's map.** Purple is the reported place and time, blue is the matched vehicle, green is a vehicle a person confirmed. Anything outside Which Car is white with a grey border.
 
 **Font:** Atlassian Sans, then the system font (`ui-sans-serif, system-ui, "Segoe UI", sans-serif`) where it isn't installed. Mermaid rejects hyphens in the setting, so diagrams fall back to Segoe UI, Helvetica Neue or Arial. Titles are semibold to bold, in sentence case.
-**Corners:** cards 8 px, buttons 6 px, labels 4 px. **Lines:** 1 px borders, 2 px connectors. The searched area is a dashed purple circle.
+**Corners:** cards 8 px, buttons 6 px, labels 4 px. **Lines:** 1 px borders, 2 px connectors. The searched area is a dashed purple circle, drawn only when no vehicle was found.
 
 **Do:** white or `#F8F8F8` backgrounds; real screenshots with an 8 px corner and a 1 px border; the map's streets, pins and chips as the only decoration.
 **Don't:** gradients, coloured page backgrounds, other blues, serif or mono display fonts, or green for something nobody has approved.

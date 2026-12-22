@@ -27,7 +27,7 @@ flowchart TB
 Purple is what the reporter sent, blue is what Which Car does on its own, and green is a step a person approves. Which Car sends nothing to the reporter or a regulator until a person says so.
 
 - **Category:** Apps for Specialized Industries.
-- **Bonus prizes:** Best app with Atlassian MCP (`rovo:mcp`, five tools on the main path, plus an open `SKILL.md` for outside agents) and Best Agents (a Rovo agent with reusable actions and two skills).
+- **Bonus prize:** Best app with Atlassian MCP. The fleet's own systems send vehicle events in through `rovo:mcp`, and Which Car matches them to open reports ([details](#bonus-best-app-with-atlassian-mcp)). It also has a Rovo agent with seven actions and three skills.
 - **Demo video:** (YouTube link added when it is published). Shoot script: [submission/SHOOT-SCRIPT.md](submission/SHOOT-SCRIPT.md).
 - **Usage, end to end:** [USAGE-E2E.md](USAGE-E2E.md) covers install, setup, every screen and button, the Rovo agent, the MCP tools, what runs on its own, resetting the demo data, limits and troubleshooting. Each step was checked on the production install.
 
@@ -88,7 +88,7 @@ Optional: in Project settings > Request types, add the four Which Car request ty
 3. **Create filings.** One sub-task per required filing (three for this sample), each with its due date and its CSV attached.
 4. Edit the drafted reply if you like, then **Send reply**. The reporter gets it as a normal JSM reply.
 5. Open **Filings** in the project's sidebar. **Review row** shows every column with its source; fill the open cells, download the quarterly file, and **Record submission** with any reference.
-6. Undo is everywhere: **Not this vehicle** and **Undo confirmation** on the vehicle, **Restore** on a vehicle ruled out, **Not right** and **Undo change** on a fact, **Restore** on an edited cell of a filing row.
+6. Undo is everywhere: **Not this vehicle** and **Undo confirmation** on the vehicle, **Restore** on a vehicle ruled out, **Change to no** and **Undo change** on a fact, **Restore** on an edited cell of a filing row.
 
 ### 4. The Rovo agent
 
@@ -105,9 +105,32 @@ External MCP access is off until an admin turns it on:
 
 Tried against the production install on the demo site, from an outside client (official MCP SDK, Atlassian's OAuth consent). A report came in first and found no vehicle. Then `record-vehicle-event` for TW-0277 returned that report among those it may explain, with its evidence. `get-report-analysis` showed the new strong match, `draft-reporter-reply` returned a draft, and an event for a vehicle outside the registry was refused. [submission/proof/](submission/proof/) has each call's output and the same calls in the app's `forge logs` (`surface=mcp`).
 
-For agents outside Atlassian, [mcp-skill/SKILL.md](mcp-skill/SKILL.md) tells a fleet's own tooling how to send vehicle events and ask the desk questions with only these tools. [app/skills/](app/skills/) has the two skills the Rovo agent uses: triage a vehicle report, and prepare a regulator filing.
+For agents outside Atlassian, [mcp-skill/SKILL.md](mcp-skill/SKILL.md) tells a fleet's own tooling how to send vehicle events and ask the desk questions with only these tools. [app/skills/](app/skills/) has the three skills the Rovo agent uses: triage a vehicle report, and prepare a regulator filing.
 
 Recording a vehicle event needs an account that administers the desk project, or a Jira admin, and a vehicle in the fleet registry; anything else is refused with nothing stored. Try `record-vehicle-event` with a stop near Fire Station 7 (`node scripts/film-prep.mjs` prints ready-made arguments for one that started 20 minutes ago), then raise the sentence it prints on the help center: the report finds that stop on its own.
+
+## Bonus: Best app with Atlassian MCP
+
+The fleet's systems write to Which Car over MCP. That write is how the car's own records reach the desk:
+
+1. A report arrives and no fleet vehicle fits it.
+2. The fleet's system calls `record-vehicle-event`: this vehicle, this place, these times.
+3. Which Car answers with the open reports the event may explain, with the evidence, and each report now lists the vehicle for a person to confirm.
+
+Run on production from an outside MCP client: the fire captain's report AVR-58 went from "no vehicle of ours found nearby" to a strong match for TW-0412, 18 m from the station, five seconds after the event was sent. The same event for a vehicle outside the registry was refused, with nothing stored. The calls and answers are in [submission/proof/](submission/proof/). Only a desk or Jira admin can send events. Four read tools let outside agents ask about reports, filings and replies; [mcp-skill/SKILL.md](mcp-skill/SKILL.md) teaches them how.
+
+### Also: the Rovo agent
+
+The **Which Car** agent is built to work a report in one chat:
+
+| Step | Action | Who decides |
+|---|---|---|
+| Find the vehicle, with evidence | `get-report-analysis` | Rules in code, not the model |
+| Record the match | `confirm-vehicle-match` | A person, on Rovo's review card |
+| Create the filings, with due dates and prepared rows | `create-required-filings` | A person, on Rovo's review card |
+| Draft the reply | `draft-reporter-reply` | A person edits and sends it |
+
+The seven actions and three skills are separate Forge modules, so other agents on the site can use them too. Each action checks what the caller can see in Jira.
 
 ## How it works
 
@@ -161,7 +184,7 @@ Data comes in from three places: the reporter's words (a JSM request), the fleet
 | Report panel | `jira:issuePanel` (UI Kit), shown only on the desk's requests (a project property set by setup, D26) | [src/frontend/panel.jsx](app/src/frontend/panel.jsx) |
 | Filings page | `jiraServiceManagement:queuePage` (UI Kit) | [src/frontend/filings.jsx](app/src/frontend/filings.jsx), [src/backend/filings.js](app/src/backend/filings.js) |
 | Setup page | `jira:adminPage` (UI Kit) | [src/frontend/setup.jsx](app/src/frontend/setup.jsx), [src/backend/setup.js](app/src/backend/setup.js) |
-| Agent | `rovo:agent`, `rovo:skill` (2), `action` (6) | [prompts/](app/prompts/), [skills/](app/skills/), [src/backend/actions.js](app/src/backend/actions.js) |
+| Agent | `rovo:agent`, `rovo:skill` (3), `action` (7) | [prompts/](app/prompts/), [skills/](app/skills/), [src/backend/actions.js](app/src/backend/actions.js) |
 | MCP server | `rovo:mcp` (5 tools) | same actions |
 | Search | `jira:entityProperty` (report and filing fields in JQL) | [manifest.yml](app/manifest.yml) |
 

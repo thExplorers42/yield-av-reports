@@ -45,7 +45,7 @@ Times are targets; the full narration and shot list are in `script.md`.
 | 5 | One sentence (0:58) | "So you write one sentence. That's all." | Real: help centre form, help text visible, the sentence typed, sent | Keys, send |
 | 6 | Read (1:13) | "At the operator, Which Car reads it in seconds…" | Real: the panel fills in; facts beside the captain's words | Bed |
 | 7 | Match (1:30) | "TW-0412. Eighteen metres from your door. Nine minutes. A technician had to drive it away. A person checks the evidence, and confirms." | Real: Vehicle card and reasons; Confirm vehicle | Bed |
-| 8 | Duties (1:50) | "…three filings, each with its rule and its date. And why the other two don't apply." | Real: What this report requires; Show the rule; Not required (2), and why; Create filings (3) | Bed |
+| 8 | Duties (1:50) | "…three filings, each with its rule and its date. And why the other two don't apply." | Real: What this report requires; Show the rule; Not required (2), and why; Create filings | Bed |
 | 9 | Files (2:08) | "Each one becomes a row in the regulator's own file. Every value says where it came from." | Real: Filings page; Review row; Regulator files | Bed |
 | 10 | Agent (2:18) | "And anyone on the desk can ask its agent in Rovo what's due." | Real: Rovo chat, Which Car, "What filings are due in the next 14 days?" | Bed |
 | 11 | Reply (2:32) | "The reply is drafted from the confirmed facts only. A person reads it, and sends it." | Real: Reply to reporter; Send reply | Bed |

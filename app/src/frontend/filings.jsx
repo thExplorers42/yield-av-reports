@@ -2,17 +2,16 @@
 // regulator's row is filled, the files to upload, and the record of what a person submitted.
 import React, { useEffect, useMemo, useState } from 'react';
 import ForgeReconciler, {
-  Box, Stack, Inline, Heading, Text, Lozenge, Button, LoadingButton, SectionMessage, Spinner, Textfield, Label, Link,
+  Box, Stack, Inline, Heading, Text, Lozenge, Button, LoadingButton, SectionMessage, Textfield, Label, Link,
   DynamicTable, EmptyState, FileCard, Toggle, Modal, ModalTransition, ModalHeader, ModalTitle, ModalBody, ModalFooter, LinkButton,
-  ProgressBar, Tabs, TabList, Tab, TabPanel, xcss, useProductContext,
+  Tabs, TabList, Tab, TabPanel, xcss, useProductContext,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { deskFilingsHref } from '../lib/links.js';
-import { DEADLINES_HEIGHT } from '../frame/draw.js';
-import { card, Columns, flag, plural, useTour, TourCard, TourButton, Spot, Picture } from './kit.jsx';
+import { deadlinesHeight } from '../frame/draw.js';
+import { card, Columns, flag, plural, useTour, TopLine, TourCard, Spot, Picture, Loading, Problem } from './kit.jsx';
 
 const tabBody = xcss({ paddingBlockStart: 'space.200', width: '100%' });
-const bar = xcss({ width: '120px' });
 
 const TOUR = [
   { tab: 0, spot: 'deadlines', title: 'See what is due', text: 'Every filing created from a report, on its regulator\'s deadline.' },
@@ -89,7 +88,7 @@ function DueCell({ f }) {
   if (!f.due) return <Text color="color.text.subtle">No fixed date</Text>;
   const left = f.daysLeft ?? null; // counted on the server, in the desk's time zone
   return (
-    <Stack space="space.025" alignInline="start">
+    <Stack alignInline="start">
       <Text>{shortDate(f.due.date)}</Text>
       {f.done || left == null ? null : left <= 7 ? <Lozenge appearance={left < 0 ? 'danger' : 'warning'}>{leftText(left)}</Lozenge> : <Text size="small" color="color.text.subtle">{leftText(left)}</Text>}
     </Stack>
@@ -97,28 +96,8 @@ function DueCell({ f }) {
 }
 
 function RowCell({ f }) {
-  if (!f.template) return <Text size="small" color="color.text.subtle">{NO_TEMPLATE[f.dutyId] || "Regulator's form"}</Text>;
-  const filled = f.cells - f.openCells;
-  return (
-    <Stack space="space.075">
-      <Text size="small">{f.openCells ? `${f.openCells} of ${f.cells} to fill` : 'Complete'}</Text>
-      <Box xcss={bar}><ProgressBar ariaLabel={`${filled} of ${f.cells} columns filled`} value={f.cells ? filled / f.cells : 0} appearance={f.openCells ? 'default' : 'success'} /></Box>
-    </Stack>
-  );
-}
-
-function Figure({ label, value, note, tone }) {
-  return (
-    <Box xcss={card}>
-      <Stack space="space.025">
-        <Text size="small" color="color.text.subtle">{label}</Text>
-        <Inline space="space.100" alignBlock="baseline" shouldWrap>
-          <Heading size="medium" as="h3">{value}</Heading>
-          {note ? <Text size="small" color={tone || 'color.text.subtle'}>{note}</Text> : null}
-        </Inline>
-      </Stack>
-    </Box>
-  );
+  if (!f.template) return <Text color="color.text.subtle">{NO_TEMPLATE[f.dutyId] || "Regulator's form"}</Text>;
+  return f.openCells ? <Text color="color.text.warning">{`${f.openCells} of ${f.cells} to fill`}</Text> : <Text>Complete</Text>;
 }
 
 function sourceText(c) {
@@ -138,14 +117,14 @@ function RowReview({ filingKey, onClose, onSaved }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   useEffect(() => {
-    invoke('getFiling', { key: filingKey }).then((res) => (res?.error ? setError(res.error) : setFiling(res.filing)));
+    invoke('getFiling', { key: filingKey }).then((res) => (res?.error ? setError(res.error) : setFiling(res.filing))).catch(() => setError('Which Car did not answer in time. Close this and try again.'));
   }, [filingKey]);
   const save = async () => {
     setBusy(true);
     const res = await invoke('saveCells', { key: filingKey, values });
     setBusy(false);
     if (res?.error) { flag('Not saved', res.error, 'error'); return; }
-    flag('Row saved', `${res.filing.changed.length} column${res.filing.changed.length === 1 ? '' : 's'} updated; the CSV on ${filingKey} is up to date.`);
+    flag('Row saved', `${plural(res.filing.changed.length, 'column')} updated; the CSV on ${filingKey} is up to date.`);
     onSaved();
   };
   return (
@@ -153,7 +132,7 @@ function RowReview({ filingKey, onClose, onSaved }) {
       <ModalHeader><ModalTitle>{filing ? `${filing.title} · ${filingKey}` : filingKey}</ModalTitle></ModalHeader>
       <ModalBody>
         {error ? <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage> : null}
-        {!filing && !error ? <Spinner /> : null}
+        {!filing && !error ? <Loading text="Loading the row" /> : null}
         {filing?.row ? (
           <Stack space="space.100">
             <Text size="small" color="color.text.subtle">{filing.fileName}</Text>
@@ -242,8 +221,6 @@ function App() {
   const [review, setReview] = useState(null);
   const [submit, setSubmit] = useState(null);
 
-  const [retrying, setRetrying] = useState(false);
-
   const load = async () => {
     let res;
     try {
@@ -265,22 +242,8 @@ function App() {
   const tour = useTour(TOUR, Boolean(data?.projectKey && !data.elsewhere), (step) => setTab(step.tab));
   const picture = useMemo(() => (data?.filings?.length ? { kind: 'deadlines', data: { today: todayFrom(data.filings), groups: deadlineGroups(data.filings) } } : null), [data]);
 
-  const retry = async () => {
-    setRetrying(true);
-    try { await load(); } finally { setRetrying(false); }
-  };
-
-  if (error) {
-    return (
-      <SectionMessage appearance="error" title="Filings could not load">
-        <Stack space="space.100">
-          <Text>{error}</Text>
-          <Inline><LoadingButton isLoading={retrying} onClick={retry}>Try again</LoadingButton></Inline>
-        </Stack>
-      </SectionMessage>
-    );
-  }
-  if (!data) return <Inline space="space.100" alignBlock="center"><Spinner size="small" /><Text>Loading filings</Text></Inline>;
+  if (error) return <Problem title="Filings could not load" text={error} onRetry={load} />;
+  if (!data) return <Loading text="Loading filings" />;
   if (!data.projectKey) return <EmptyState header="Which Car is not set up yet" description="A Jira admin creates the report desk in Which Car setup." />;
   if (data.elsewhere) {
     return (
@@ -292,7 +255,10 @@ function App() {
     );
   }
 
+  const list = data.filings;
+  const first = list[0] || null; // sorted by deadline: the one to work on next
   const rowOf = (f) => {
+    const isNext = f.key === first?.key;
     const t = splitTitle(f.title);
     return {
       key: f.key,
@@ -318,8 +284,8 @@ function App() {
           key: 'actions',
           content: (
             <Inline space="space.050" alignInline="end">
-              {f.template ? <Button spacing="compact" appearance={f.openCells && !f.done ? 'primary' : 'default'} onClick={() => setReview(f.key)}>Review row</Button> : null}
-              {!f.done ? <Button spacing="compact" onClick={() => setSubmit(f)}>Record submission</Button> : null}
+              {f.template ? <Button spacing="compact" appearance={isNext && f.openCells && !f.done ? 'primary' : 'default'} onClick={() => setReview(f.key)}>Review row</Button> : null}
+              {!f.done ? <Button spacing="compact" appearance={isNext && !(f.template && f.openCells) ? 'primary' : 'default'} onClick={() => setSubmit(f)}>Record submission</Button> : null}
             </Inline>
           ),
         },
@@ -342,28 +308,20 @@ function App() {
       rowsPerPage={20}
     />
   );
-  const list = data.filings;
-  const next = list.find((f) => f.due);
-  const toFill = list.reduce((sum, f) => sum + f.openCells, 0);
-  const overdue = list.filter((f) => f.late || f.daysLeft < 0).length;
+  const late = list.filter((f) => f.late || f.daysLeft < 0).length;
+  const top = late ? ['late', `${plural(late, 'filing is', 'filings are')} past the deadline`]
+    : first?.due ? ['next', `File with the ${first.regulator.replace('California ', '')} by ${shortDate(first.due.date)}${first.daysLeft == null ? '' : `, ${leftText(first.daysLeft).toLowerCase()}`}`]
+      : first ? ['next', `Finish ${plural(list.length, 'filing')}`] : ['done', 'No open filings'];
 
   return (
-    <Stack space="space.250">
-      <Inline spread="space-between" alignBlock="center">
-        <Text color="color.text.subtle">Regulatory filings created from vehicle reports</Text>
-        <TourButton tour={tour} />
-      </Inline>
+    <Stack space="space.200">
+      <TopLine tone={top[0]} text={top[1]} tour={tour} />
       <TourCard tour={tour} />
-      {list.length ? (
+      {picture?.data.groups.length ? (
         <Spot tour={tour} name="deadlines">
-          <Stack space="space.200">
-            <Columns>
-              <Figure label="Open filings" value={String(list.length)} />
-              <Figure label="Next deadline" value={next ? shortDate(next.due.date).replace(/ \d{4}$/, '') : 'None'} note={next ? leftText(next.daysLeft) : null} tone={next?.daysLeft <= 7 ? 'color.text.warning' : undefined} />
-              <Figure label="Columns to fill" value={String(toFill)} />
-              <Figure label="Late" value={String(overdue)} tone="color.text.danger" />
-            </Columns>
-            {picture.data.groups.length ? <Picture picture={picture} height={DEADLINES_HEIGHT} /> : null}
+          <Stack space="space.100">
+            <Heading size="small" as="h2">Deadlines</Heading>
+            <Picture picture={picture} height={deadlinesHeight(picture.data)} />
           </Stack>
         </Spot>
       ) : null}
@@ -383,7 +341,7 @@ function App() {
         </TabPanel>
         <TabPanel>
           <Box xcss={tabBody}>
-            {submitted === null ? <Spinner /> : submitted.length ? table(submitted, 'Reference') : <EmptyState header="Nothing submitted yet" description="Filings move here when their submission is recorded." />}
+            {submitted === null ? <Loading text="Loading submitted filings" /> : submitted.length ? table(submitted, 'Reference') : <EmptyState header="Nothing submitted yet" description="Filings move here when their submission is recorded." />}
           </Box>
         </TabPanel>
         <TabPanel>

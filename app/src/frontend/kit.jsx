@@ -1,6 +1,6 @@
 // Pieces the three screens share: the header, the first-run tour, the drawn picture, small styles.
 import React, { useCallback, useEffect, useState } from 'react';
-import { Box, Stack, Inline, Heading, Text, Button, Frame, Pressable, xcss } from '@forge/react';
+import { Box, Stack, Inline, Heading, Text, Button, LoadingButton, Lozenge, SectionMessage, Spinner, Frame, Pressable, xcss } from '@forge/react';
 import { invoke, events, showFlag } from '@forge/bridge';
 
 export const card = xcss({
@@ -65,6 +65,52 @@ export function TextAction({ children, onClick, isDisabled = false, size = 'medi
     <Pressable xcss={plain} onClick={onClick} isDisabled={isDisabled}>
       <Text size={size} color={isDisabled ? 'color.text.disabled' : 'color.link'}>{children}</Text>
     </Pressable>
+  );
+}
+
+// ---------- what every screen starts with, and how it waits or fails ----------
+
+const centred = xcss({ paddingBlock: 'space.300', width: '100%' });
+
+/** The top line of a screen: what to do next (or that all is done), and the tour. */
+export function TopLine({ tone = 'next', text, tour, children }) {
+  const [label, appearance] = { next: ['Next', 'information'], late: ['Late', 'danger'], done: ['Done', 'success'] }[tone];
+  return (
+    <Inline spread="space-between" alignBlock="center" space="space.200">
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Lozenge appearance={appearance}>{label}</Lozenge>
+        <Text weight="semibold">{text}</Text>
+      </Inline>
+      <Inline space="space.100" alignBlock="center">
+        <TourButton tour={tour} />
+        {children}
+      </Inline>
+    </Inline>
+  );
+}
+
+export function Loading({ text }) {
+  return (
+    <Box xcss={centred}>
+      <Inline space="space.100" alignBlock="center" alignInline="center"><Spinner size="small" /><Text color="color.text.subtle">{text}</Text></Inline>
+    </Box>
+  );
+}
+
+/** Something did not load: what happened, and a button that tries again. */
+export function Problem({ title, text, onRetry, appearance = 'error', action = 'Try again' }) {
+  const [busy, setBusy] = useState(false);
+  const retry = async () => {
+    setBusy(true);
+    try { await onRetry(); } finally { setBusy(false); }
+  };
+  return (
+    <SectionMessage appearance={appearance} title={title}>
+      <Stack space="space.150">
+        <Text>{text}</Text>
+        <Inline><LoadingButton isLoading={busy} onClick={retry}>{action}</LoadingButton></Inline>
+      </Stack>
+    </SectionMessage>
   );
 }
 

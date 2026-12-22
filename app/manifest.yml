@@ -121,6 +121,7 @@ modules:
       description: Finds which fleet vehicle a report is about, drafts the reply and lists the filings that are due.
       prompt: resource:agent-prompts;agent.md
       conversationStarters:
+        - Work this report with me, from the vehicle to the reply
         - Which vehicle was this, and how sure is the match?
         - What does this report require, and by when?
         - Draft a reply to the reporter
@@ -128,14 +129,25 @@ modules:
       actions:
         - get-report-analysis
         - confirm-vehicle-match
+        - create-required-filings
         - draft-reporter-reply
         - list-due-filings
         - find-reports-near
       skills:
+        - work-vehicle-report
         - triage-vehicle-report
         - prepare-regulator-filing
 
   rovo:skill:
+    - key: work-vehicle-report
+      source:
+        dir: skills/work-vehicle-report
+      dependencies:
+        tools:
+          - get-report-analysis
+          - confirm-vehicle-match
+          - create-required-filings
+          - draft-reporter-reply
     - key: triage-vehicle-report
       source:
         dir: skills/triage-vehicle-report
@@ -151,6 +163,7 @@ modules:
       dependencies:
         tools:
           - get-report-analysis
+          - create-required-filings
           - list-due-filings
 
   rovo:mcp:
@@ -196,6 +209,20 @@ modules:
           type: string
           required: true
           description: The fleet number of the candidate the person confirmed, for example TW-0412.
+    - key: create-required-filings
+      name: Create required filings
+      function: fn-create-filings
+      actionVerb: CREATE
+      description: >-
+        Create sub-tasks for the filings a vehicle report requires and does not have yet, with due dates
+        and prepared rows. Only call after the person said yes to the list. Existing filings are skipped;
+        nothing goes to a regulator.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The report's key, for example AVR-12. Leave empty when asked from inside the report.
     - key: draft-reporter-reply
       name: Draft reporter reply
       function: fn-draft-reply
@@ -341,6 +368,8 @@ modules:
       handler: index.getReportAnalysis
     - key: fn-confirm-vehicle
       handler: index.confirmVehicleMatch
+    - key: fn-create-filings
+      handler: index.createRequiredFilings
     - key: fn-draft-reply
       handler: index.draftReporterReply
     - key: fn-due-filings

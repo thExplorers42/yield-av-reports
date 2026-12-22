@@ -37,7 +37,7 @@ The story, choices and disclosures are in `story-brief.md`. This file is the tim
 | 1:50 | "Now it can work out what the law requires." | **What this report requires**: three rows marked Required: DMV vehicle immobilization (by 31 December 2026), CPUC stoppage event and CPUC incident and complaint (by 1 February 2027); a Note: First Responder Interaction Plan review | |
 | 1:54 | "Three filings, each with its rule and its date." | On the DMV row: its reasons ("Code 1: blocking an emergency vehicle or responder station"); click **Show the rule**: the quoted definition of a vehicle immobilization, 13 CCR §227.02(zz) | |
 | 1:59 | "And why the other two don't apply." | Click **Not required (2), and why**: "No crash is alleged…" (NHTSA 5-Day); "No police Notice of AV Noncompliance (form OL 325) is mentioned." | |
-| 2:03 | (no voice) | Click **Create filings (3)**; the dialog; Create filings; the flag "Filings created" | |
+| 2:03 | (no voice) | Click **Create filings**; the dialog; Create filings; the flag "Filings created" | |
 | 2:08 | "Each one becomes a row in the regulator's own file." | **Filings** (project sidebar): the three new filings with their dates; the CPUC stoppage one marked Complete. **Review row** on it: Column, Value, Where it came from (LocDrivewayFD = Y from "The reporter's words"; DateTime, LocLat, PassengerPresent and TimeArrive from "Vehicle record") | |
 | 2:13 | "Every value says where it came from." | Close; **Regulator files**: download the CPUC Stoppage-Incident file; the flag shows the regulator's file name | |
 | 2:18 | "And anyone on the desk can ask its agent in Rovo what's due next." [ROH-voh] | **Rovo chat**, agent "Which Car"; click the starter "What filings are due in the next 14 days?"; the answer lists the DMV rows due 31 December (shortened wait) | |
@@ -80,7 +80,7 @@ If the images look artificial, use the fallback: open directly on the real 311 d
 | A | `node scripts/film-prep.mjs`: copy the JSON and the sentence | |
 | B | MCP client: list the tools, call record-vehicle-event with the JSON, show the result | 0:42–0:58 |
 | C | Customer profile: help centre, the request type, hold on the help text, type the sentence, send | 0:58–1:13 |
-| D | Agent profile: open the new request; let the panel read; facts; Vehicle; Confirm vehicle; Show the rule; Not required (2), and why; Create filings (3) | 1:13–2:08 |
+| D | Agent profile: open the new request; let the panel read; facts; Vehicle; Confirm vehicle; Show the rule; Not required (2), and why; Create filings | 1:13–2:08 |
 | E | Filings: Review row on the CPUC stoppage filing; Regulator files, CPUC Stoppage-Incident | 2:08–2:18 |
 | F | Rovo chat: Which Car, "What filings are due in the next 14 days?" | 2:18–2:32 |
 | G | The request again: Reply to reporter; Send reply | 2:32–2:44 |

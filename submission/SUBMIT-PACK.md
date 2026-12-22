@@ -24,8 +24,8 @@ Elevator pitch options:
 
 **Bonus prizes to opt into, lead first:**
 
-1. **Best app with Atlassian MCP** (`rovo:mcp`, 5 tools)
-2. **Best Agents** (`rovo:agent`, 2 `rovo:skill`s, 6 `action`s)
+1. **Best app with Atlassian MCP** (`rovo:mcp`, 5 tools): the one to pick, since the form takes one choice
+2. **Best Agents** (`rovo:agent`, 3 `rovo:skill`s, 7 `action`s): a working extra
 
 Not opted into:
 - **Teamwork Graph:** Which Car neither writes to nor reads from the Teamwork Graph.
@@ -33,22 +33,25 @@ Not opted into:
 
 ### Bonus write-up: Best app with Atlassian MCP
 
+**A driverless car turns itself in.** On production, a fire captain's report had no car behind it: no plate, no fleet number, "no vehicle of ours found nearby". Then the fleet's own system, an MCP client outside Jira, called `record-vehicle-event`: TW-0412 stopped from 15:45 to 15:54 at this spot. Five seconds later the answer named the report, AVR-58, and why: 18 m from Fire Station 7, nine minutes against the captain's "about 8 minutes". The report now reads "best match TW-0412 (strong), not yet confirmed", and a person takes it from there. The same call for a vehicle outside the fleet was refused, with nothing stored. Every call and answer is in [submission/proof/](proof/).
+
 The MCP tools are on Which Car's main path. Matching a report to a car rests on the fleet's own data, and `rovo:mcp` is how that data arrives: the fleet's systems call **`record-vehicle-event`** when a stop, a remote-assistance session, a collision or an emergency yield ends. Which Car stores the event, runs its matcher the other way round, and answers with the open reports the event may explain, each with its evidence.
 
 Five tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings`, `draft-reporter-reply`. Each read is checked as the caller and returns an error if that check can't be made. The one write accepts only a caller who administers the desk project (or Jira), and only vehicles in the fleet registry. Confirming a vehicle is deliberately not a tool: it starts legal clocks, so a person does it (decision D18). For agents outside Atlassian, an open [`mcp-skill/SKILL.md`](../mcp-skill/SKILL.md) explains each tool, its inputs and how to read the answers.
 
-We tried it on the production install from an outside client (official MCP SDK, Atlassian's OAuth). Report AVR-42 started with no vehicle found. One `record-vehicle-event` call for TW-0277 returned AVR-42 with four lines of evidence, and `get-report-analysis` then showed "best match TW-0277 (strong), not yet confirmed". An event for a vehicle outside the registry was refused, with nothing stored. The app's `forge logs` show each call as `surface=mcp` ([submission/proof/](proof/)).
+The outside client was the official MCP SDK, signed in through Atlassian's OAuth. An earlier run worked the same way: report AVR-42 started with no vehicle found. One `record-vehicle-event` call for TW-0277 returned AVR-42 with four lines of evidence, and `get-report-analysis` then showed "best match TW-0277 (strong), not yet confirmed". An event for a vehicle outside the registry was refused, with nothing stored. The app's `forge logs` show each call as `surface=mcp` ([submission/proof/](proof/)).
 
 **Judges: an organization admin must switch on the app's MCP tools first: admin.atlassian.com → Apps → Sites → your site → Connected apps → Which Car → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable. Then add `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` to any MCP client.**
 
 ### Bonus write-up: Best Agents
 
-The **Which Car** agent works inside a report and across the desk. It uses six actions, grouped into two reusable skills:
+The **Which Car** agent works inside a report and across the desk. It uses six of the app's seven actions, grouped into three reusable skills:
 
+- **Work a vehicle report** (`get-report-analysis`, `confirm-vehicle-match`, `create-required-filings`, `draft-reporter-reply`): the whole job in one chat. It finds the vehicle, records the confirmation, creates the filings and drafts the reply, and asks before each write.
 - **Triage a vehicle report** (`get-report-analysis`, `confirm-vehicle-match`, `draft-reporter-reply`, `find-reports-near`): which vehicle it was and how sure the match is, with the evidence, and a draft reply that it says is not sent.
-- **Prepare a regulator filing** (`get-report-analysis`, `list-due-filings`): what a report requires and by when, each rule cited, and what is due across the desk.
+- **Prepare a regulator filing** (`get-report-analysis`, `create-required-filings`, `list-due-filings`): what a report requires and by when, each rule cited, and what is due across the desk.
 
-The agent asks before it confirms a vehicle, names the vehicle in the question, and says how to undo it. It never decides a legal duty (the rule engine does, with quoted sources) and never says a reply was sent. The actions are ordinary Forge actions that other agents can call as tools, and five of them are the MCP tools above.
+The agent asks before each write: it names the vehicle before confirming it, and lists the filings before creating them. A yes to one step is not a yes to the next. Creating filings is safe to repeat (existing ones are skipped) and submits nothing. It never decides a legal duty (the rule engine does, with quoted sources) and never says a reply was sent. The actions are ordinary Forge actions that other agents can call as tools, and five of them are the MCP tools above.
 
 We tried it on production, inside AVR-42. "Which vehicle was this report about, and how sure is the match?" got TW-0277 and its evidence in 12 seconds. "Please confirm TW-0277" brought up Rovo's own review card. Once Confirm was pressed, the agent recorded the match, said it can be undone in the report panel, and listed the two CPUC filings now required. The app's `forge logs` show both actions as `rovo-in-jira` ([submission/proof/rovo-in-report.txt](proof/rovo-in-report.txt)).
 
@@ -65,7 +68,7 @@ San Francisco 311 closed 1,163 driverless-car complaints, each with "Comment Not
 
 ![Which Car's user journey. Top row: a fire captain writes one sentence on the help center or by email; Which Car reads the facts, each with the captain's words; Which Car finds the vehicle in the fleet's own records; an analyst confirms the vehicle. Bottom row: Which Car works out what the report requires and by when; the analyst creates the filings, each with the regulator's CSV; sends the reply, which the captain gets by email; and records the submission once the regulator has it.](devpost/diagram-user-flow.png)
 
-Which Car is a Forge app for Jira Service Management. A fire captain writes one sentence, with no plate and no fleet number. Forge LLM reads the facts; code checks each against the captain's words. Which Car searches the fleet's own vehicle events near that place and time and explains its best match. On the demo site: TW-0412, 17 seconds after the report was raised. A person confirms. Fixed rules, not the model, decide which NHTSA, DMV and CPUC filings are due, and when. Which Car prepares each, in the regulator's CSV template where one exists, and drafts the reply. Every write asks first.
+Which Car is a Forge app for Jira Service Management. A fire captain writes one sentence, with no plate and no fleet number. Forge LLM reads the facts; code checks each against the captain's words. Which Car searches the fleet's own vehicle events near that place and time and explains its best match. The fleet's own systems send those events in through the Atlassian MCP server, before or after the report, so the car can turn itself in: one call, and five seconds later the captain's report named its vehicle. On the demo site: TW-0412, 17 seconds after the report was raised. A person confirms. Fixed rules, not the model, decide which NHTSA, DMV and CPUC filings are due, and when. Which Car prepares each, in the regulator's CSV template where one exists, and drafts the reply. Every write asks first.
 
 ![Gallery 1, "One sentence in. No plate, no fleet number.": two shots of one Jira Service Management request. 1: the fire captain's sentence, "One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this afternoon around 2:30, and Engine 7 couldn't get out on a call." 2: the Which Car panel says: Next, confirm the vehicle, TW-0412 is a strong match.](devpost/gallery-1-one-sentence.png)
 
@@ -73,7 +76,7 @@ Which Car is a Forge app for Jira Service Management. A fire captain writes one 
 
 ![Gallery 3, "Nothing happens until a person says so.": three real dialogs from one report. Confirm TW-0412? (stopped 14:23 to 14:32, 9 minutes). Create 3 filings? (DMV vehicle immobilization by 31 December 2026; CPUC stoppage event and CPUC incident and complaint by 1 February 2027). Send this reply? (the reporter gets it by email and on the portal, from you).](devpost/gallery-3-asks-first.png)
 
-![Gallery 4, "Every deadline, in one place.": the Which Car filings page. Four figures: open filings, the next deadline, columns to fill, and late filings. A timeline shows the DMV filing due on 31 December and the CPUC filings due on 1 February. The table lists each filing with its regulator, report and vehicle, a bar showing the row is complete, and the buttons Review row and Record submission.](devpost/gallery-4-filings.png)
+![Gallery 4, "Every deadline, in one place.": the Which Car filings page. The top line names the next filing due. A timeline shows the DMV filing due on 31 December and the CPUC filings due on 1 February. The table lists each filing with its regulator, report and vehicle, whether its row is complete, and the buttons Review row and Record submission.](devpost/gallery-4-filings.png)
 
 ![Gallery 5, "Ask the desk's agent. It asks before it writes.": three Rovo chat panels inside AVR-42. 1: the Which Car agent explains the strong match for TW-0277 (stopped 15 m from Hayes St and Fillmore St, 03:08 to 03:13, about 5 minutes). 2: after "Please confirm TW-0277", Rovo shows its review card: Confirm vehicle match, AVR-42, TW-0277, with Confirm selected and Cancel. 3: the confirmation is recorded and can be undone, and the CPUC stoppage filing is now required by 1 February 2027.](devpost/gallery-5-rovo-agent.png)
 
@@ -143,7 +146,7 @@ All of these are really used. Forge LLM runs Claude Haiku (the app's logs name t
 2. **Distribution controls → Edit → Sharing** → Save.
 3. Copy the installation link. Paste it into the Devpost "install link" field and in place of `<install link>` in this pack, [DEVPOST.md](DEVPOST.md) (Links and Testing step 1) and the README ("From the install link").
 
-The link installs **production 3.8.0**, the version deployed on the demo site. **Warning:** apps submitted for Marketplace listing can't be shared through an installation link, so don't submit this app to Marketplace while judges are using the link (DONE.md step 7).
+The link installs **production 3.9.1**, the version deployed on the demo site. **Warning:** apps submitted for Marketplace listing can't be shared through an installation link, so don't submit this app to Marketplace while judges are using the link (DONE.md step 7).
 
 ## 6. Video
 
@@ -214,7 +217,7 @@ Never `--all` or `--mirror`. After the push, `gh repo view thexplorers42/yield-a
 
 ## 8. Images (`submission/devpost/`)
 
-All screenshots are real: production Which Car (3.7.0 and 3.8.0 for galleries 1 to 4; gallery 5 was taken on 3.4.0, before the rename) on the Codegeist demo site, 21 December 2026, from the walk and Rovo captures in the git-ignored `.dev/`. The crops leave out the top bar, the sidebar and the line naming the site admin, and no image shows an account name, email or the site address (OCR-checked). The captions and frames are the only added parts. Each image was checked full size and at 320 px wide.
+All screenshots are real: production Which Car (3.9.1 for galleries 1 to 4; gallery 5 was taken on 3.4.0, before the rename) on the Codegeist demo site, 21 December 2026, from the walk and Rovo captures in the git-ignored `.dev/`. The crops leave out the top bar, the sidebar and the line naming the site admin, and no image shows an account name, email or the site address (OCR-checked). The captions and frames are the only added parts. Each image was checked full size and at 320 px wide.
 
 | File | Size | Shows | Gallery caption |
 |---|---|---|---|
@@ -263,7 +266,7 @@ Needs the coordinator or the user:
 | Rovo after confirming | Two CPUC filings, by 1 Feb 2027 | proof/rovo-in-report.txt (turn 2); gallery 5 |
 | MCP tools | 5, listed at 11:24:42Z | [proof/mcp-tools-list.json](proof/mcp-tools-list.json), [proof/mcp-call-times.txt](proof/mcp-call-times.txt) |
 | MCP run | AVR-42 had no vehicle → TW-0277 recorded, AVR-42 returned with 4 evidence lines → "best match TW-0277 (strong), not yet confirmed"; unknown vehicle refused | proof/mcp-1 … mcp-5 JSON, [proof/forge-logs-mcp.txt](proof/forge-logs-mcp.txt) |
-| Agent pieces | 1 agent, 2 skills, 6 actions, 5 MCP tools | [app/manifest.yml](../app/manifest.yml) |
+| Agent pieces | 1 agent, 3 skills, 7 actions, 5 MCP tools | [app/manifest.yml](../app/manifest.yml) |
 | Unit tests | 86 pass | `cd app && npm test`, run 21 Dec 2026 |
 | Geocoder accuracy | 531 addresses, median 14 m; 399 intersections, median 0 m (930 records) | DATA.md lines 56–57 |
 | Gazetteer | 2,450 street names, 9,001 corner pairs | DATA.md line 53 |
@@ -271,4 +274,4 @@ Needs the coordinator or the user:
 | Regulator template columns | CPUC Stoppage-Incident 29, Incidents-Complaints 50; DMV Immobilizations 11, OL 325 38 | `app/src/lib/rows.js` (TEMPLATES) |
 | Demo fleet | 24 vehicles, 63 events | DONE.md line 13 |
 | Decisions logged | 31 | [DECISIONS.md](../DECISIONS.md) (D1–D31) |
-| Production version | 3.8.0 | STATUS.md |
+| Production version | 3.9.1 | STATUS.md |

@@ -20,7 +20,7 @@ A fire crew writes one sentence about a driverless car. Which Car finds the car 
 
 ## Bonus prizes
 
-**Best app with Atlassian MCP** and **Best Agents**. Write-ups below.
+**Best app with Atlassian MCP** is the one to pick: the form takes one choice. The Rovo agent is a working extra. Write-ups below.
 
 ## Links
 
@@ -169,6 +169,8 @@ Which Car is a Forge app (Node.js 24 runtime, UI Kit) that integrates with **Jir
 
 ## Bonus write-up: Best app with Atlassian MCP
 
+**A driverless car turns itself in.** On production, a fire captain's report had no car behind it: no plate, no fleet number, "no vehicle of ours found nearby". Then the fleet's own system, an MCP client outside Jira, called `record-vehicle-event`: TW-0412 stopped from 15:45 to 15:54 at this spot. Five seconds later the answer named the report, AVR-58, and why: 18 m from Fire Station 7, nine minutes against the captain's "about 8 minutes". The report now reads "best match TW-0412 (strong), not yet confirmed", and a person takes it from there. The same call for a vehicle outside the fleet was refused, with nothing stored. Every call and answer is in the repository under `submission/proof/`.
+
 The MCP tools are on Which Car's main path, not beside it. The whole idea rests on the fleet's own data, and `rovo:mcp` is how that data arrives: the fleet's systems call **`record-vehicle-event`** when a stop, a remote-assistance session, a collision or an emergency yield ends. Which Car stores the event, runs the matcher the other way round, and answers with the open reports the event may explain, each with its evidence. On the demo site, a report that had no vehicle got its candidate from a stop recorded through MCP.
 
 Five tools are exposed: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings` and `draft-reporter-reply`. Each checks its input and says what to fix; `record-vehicle-event` names every problem at once ("Check: type, one of …; start, an ISO date-time …") and stores nothing until the input is right. Every read is checked as the caller, and when that check can't be made the tool returns an error rather than reading as the app. `record-vehicle-event` is the one write: it accepts only a caller who administers the desk project (or Jira), checked as that caller, and only vehicles in the fleet registry. Confirming a vehicle is deliberately **not** an MCP tool, because an MCP client may be a script with no person in the loop, and confirmation starts legal clocks (decision D18).
@@ -177,14 +179,15 @@ For agents outside Atlassian we ship an open skill, [`mcp-skill/SKILL.md`](../mc
 
 Judges: an organization admin turns the tools on first (admin.atlassian.com → Apps → Sites → your site → Connected apps → Which Car → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable). Then add `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` to any MCP client.
 
-We did exactly that against the production install on the demo site, with an outside client on the official MCP SDK (Atlassian's OAuth consent, then the five tools listed). A fire crew's report, AVR-42, came in first, and the desk answered "no vehicle of ours found nearby". Then the fleet's call to `record-vehicle-event` (TW-0277 stopped at Hayes and Fillmore) returned AVR-42 among the reports it may explain, with four lines of evidence. `get-report-analysis` now gave "best match TW-0277 (strong), not yet confirmed", and `draft-reporter-reply` returned a draft that says it is not sent. An event for a vehicle outside the registry was refused, with nothing stored. The app's own `forge logs` show every call at the same seconds, labelled `surface=mcp`. The outputs are in the repository under `submission/proof/`.
+We first did that against the production install on the demo site, with an outside client on the official MCP SDK (Atlassian's OAuth consent, then the five tools listed). A fire crew's report, AVR-42, came in first, and the desk answered "no vehicle of ours found nearby". Then the fleet's call to `record-vehicle-event` (TW-0277 stopped at Hayes and Fillmore) returned AVR-42 among the reports it may explain, with four lines of evidence. `get-report-analysis` now gave "best match TW-0277 (strong), not yet confirmed", and `draft-reporter-reply` returned a draft that says it is not sent. An event for a vehicle outside the registry was refused, with nothing stored. The app's own `forge logs` show every call at the same seconds, labelled `surface=mcp`. The outputs are in the repository under `submission/proof/`.
 
 ## Bonus write-up: Best Agents
 
-The **Which Car** agent works inside the report and across the desk, using six actions grouped into two reusable skills:
+The **Which Car** agent works inside the report and across the desk, using six of the app's seven actions, grouped into three reusable skills:
 
+- **Work a vehicle report** (`get-report-analysis`, `confirm-vehicle-match`, `create-required-filings`, `draft-reporter-reply`): the vehicle, the filings and the reply draft in one chat, with a yes before each write.
 - **Triage a vehicle report** (`get-report-analysis`, `confirm-vehicle-match`, `draft-reporter-reply`, `find-reports-near`): which vehicle it was and how sure the match is, with the evidence; what the reporter said, in their words; a draft reply, which it says is not sent.
-- **Prepare a regulator filing** (`get-report-analysis`, `list-due-filings`): what a report requires and by when, each rule cited with its link; what is due across reports ("What filings are due in the next 14 days?").
+- **Prepare a regulator filing** (`get-report-analysis`, `create-required-filings`, `list-due-filings`): what a report requires and by when, each rule cited with its link; what is due across reports ("What filings are due in the next 14 days?").
 
 The agent asks before it confirms a vehicle, names the vehicle in the question, and tells the person how to undo it. It never decides a legal duty (the rule engine does, with quoted sources), never says a reply was sent. The actions are ordinary Forge actions, so other agents can invoke them as tools, and five of them are the MCP tools above.
 

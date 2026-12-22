@@ -56,23 +56,23 @@ Which Car reads each report in Jira Service Management, finds the vehicle in the
 
 ### First-run setup
 
-In Jira: **Settings (gear) → Apps → Which Car setup**. A tracker shows the three steps (Report desk, Fleet, First report); each tab holds one job.
+In Jira: **Settings (gear) → Apps → Which Car setup**. The top line says the next step (create the report desk, load the fleet, raise your first report); each tab holds one job. When all three are done it says **Which Car is ready** and offers **Open the desk**.
 
 ![Which Car setup](submission/ui-upgrade/after-setup.png)
 
 | Tab | What you click | What happens |
 |---|---|---|
 | Report desk | A project key (for example `AVR`) and a name, then **Create the desk** | A new service project with four request types ("A vehicle blocked an emergency response", "Report a problem with a vehicle", "Notice of AV Noncompliance", and a City 311 type) and three customer organizations. A project property, `yield-desk`, marks it: the **Which Car** panel shows only on this project's requests. Later, **Check the desk again** re-reads the project and fixes anything missing. |
-| Fleet | **Load the fleet** (later **Load again**) | The Tollwind test fleet: 24 synthetic vehicles and a day of synthetic events, in the app's own storage. Nothing is written to Jira. |
-| Raise a report | **Raise** next to **Blocked fire station** (the main journey), **Crash with a cyclist** or **Police notice (OL 325)** | A synthetic request on the desk, written for the current time, plus the synthetic fleet events that explain it. A link to it appears under the list. |
-| Raise a report, **Reporter** card | An email address you own and a name, then **Add reporter** | A JSM customer in the fire department organization. The fire station report is then raised on its behalf, so the reply reaches that inbox. Never use someone else's address. |
-| City 311 | **Raise** on a row | A City 311 request with the published fields of a real DataSF complaint. The row then links to it. |
-| Operator | Operator name, CPUC TCP ID, DMV permit ID, then **Save** | Used to fill the regulator templates. The defaults are placeholders, not real permits. |
+| Fleet | **Load the fleet** (later **Load the fleet again**) | The Tollwind test fleet: 24 synthetic vehicles and a day of synthetic events, in the app's own storage. Nothing is written to Jira. |
+| Raise a report | **Raise report** next to **Blocked fire station** (the main journey), **Crash with a cyclist** or **Police notice (OL 325)** | A synthetic request on the desk, written for the current time, plus the synthetic fleet events that explain it. A link to it appears under the list. |
+| Raise a report, **Reporter** card | An email address you own and a name, then **Add reporter** (later **Change reporter**) | A JSM customer in the fire department organization. The fire station report is then raised on its behalf, so the reply reaches that inbox. Never use someone else's address. |
+| City 311 | **Raise report** on a row | A City 311 request with the published fields of a real DataSF complaint. The row then links to it. |
+| Report desk, **Operator** card | Operator name, CPUC TCP ID, DMV permit ID, then **Save operator** | Used to fill the regulator templates. The defaults are placeholders, not real permits. |
 | Agent and tools | Nothing | Where the agent is, and the MCP switch below. |
 
 One manual step remains for the help center: request types created through the API are not on the portal until an admin moves them into a portal group (**Project settings → Request types**). Requests raised from setup, by email or through the API work without it. No API can do this step.
 
-On the demo site, setup was run on production on 21 December: desk `AVR`, the fleet loaded, three reports (AVR-41, AVR-43, AVR-46) and two City 311 records (AVR-44, AVR-45) raised and read, and a reporter added. **Not checked on production:** **Save** on the Operator tab.
+On the demo site, setup was run on production on 21 December: desk `AVR`, the fleet loaded, three reports (AVR-41, AVR-43, AVR-46) and two City 311 records (AVR-44, AVR-45) raised and read, and a reporter added. **Not checked on production:** **Save operator**.
 
 ### Turn on the MCP tools (once per site)
 
@@ -100,7 +100,7 @@ The panel sits under the request's description. If it is collapsed, click **Whic
 
 ![A fire captain's sentence, and the Which Car panel naming the vehicle](submission/devpost/gallery-1-one-sentence.png)
 
-The line at the top says what to do next, for example "Confirm the vehicle: TW-0412 is a strong match". Under it a tracker shows how far the report is: Report, Vehicle, Filings, Reply. The panel opens on the tab of the next step and moves on when that step is done. Tabs: **Vehicle**, **Filings**, **Reply**, **Report**, **Activity**.
+The line at the top says what to do next, for example "Confirm the vehicle: TW-0412 is a strong match". The panel opens on the tab of the next step and moves on when that step is done. Tabs: **Vehicle**, **Filings**, **Reply**, **Report**, **Activity**.
 
 **First time here.** A short tour opens once for each person on each screen (the panel, the Filings page, setup). **Next**, **Back** and **Skip** move through it; **Take the tour** replays it. The app remembers it in Forge storage under the person's account id.
 
@@ -114,17 +114,17 @@ The card says **Where**, **When** and **What** in three short facts. **Show the 
 
 | Action | What you see | What happens in Jira |
 |---|---|---|
-| **Confirm vehicle** | A dialog names the vehicle and the event. Press **Confirm vehicle**. | The panel moves to **Filings**; the card says **Confirmed**, with the registry line ("Tollwind TW1 (2026) · plate SYN0277 · VIN SYNTHTW0000000277") and who confirmed it. An internal note: "Vehicle confirmed: TW-0277 (stop, 03:08–03:13 Pacific). Required: CPUC stoppage event (quarterly report row) (by 1 February 2027); CPUC incident and complaint (quarterly report row) (by 1 February 2027)." |
+| **Confirm vehicle** | A dialog names the vehicle and the event. Press **Confirm vehicle**. | The panel moves to **Filings**; the card says **Confirmed**, with the registry line ("Tollwind TW1 · 2026 · plate SYN0277") and who confirmed it. An internal note: "Vehicle confirmed: TW-0277 (stop, 03:08–03:13 Pacific). Required: CPUC stoppage event (quarterly report row) (by 1 February 2027); CPUC incident and complaint (quarterly report row) (by 1 February 2027)." |
 | **Undo confirmation** | Back to "Needs confirmation", with the same candidate. | Internal note: "Vehicle confirmation for TW-0277 was undone." |
-| **Not this vehicle** | The next candidate, or "No fleet vehicle was there" with the search circle on the map. Under it: **Restore TW-0277**. | The duties and the draft reply are worked out again without that vehicle; the next step becomes "send the reply to the reporter". |
+| **Not this vehicle** (undo the confirmation first, if there is one) | The next candidate, or "No fleet vehicle was there" with the search circle on the map. Under it: **Restore TW-0277**. | The duties and the draft reply are worked out again without that vehicle; the next step becomes "send the reply to the reporter". |
 | **Restore TW-0277** | The candidate is back. | — |
 | **Also nearby** | A button for each other candidate; it opens that vehicle's card. | — |
 
 ### 3.4 What this report requires: create the filings
 
-The **Filings** tab has one row per duty: its deadline, the days left, and **Show the rule**: the reasons, the rule text and a link to the source. **Not required (N)** lists the duties that do not apply, each with its reason. Before a vehicle is confirmed, duties that depend on the vehicle's own record say **Check**; **Create filing anyway** files one without waiting (not clicked on production).
+The **Filings** tab has one row per duty: its deadline, the days left, and **Show the rule**: the reasons, the rule text and a link to the source. **Not required (N)** lists the duties that do not apply, each with its reason. Before a vehicle is confirmed, duties that depend on the vehicle's own record are listed under **To check**; **Create filing** files one without waiting (not clicked on production).
 
-After confirmation, the header offers **Create filings (2)**. It opens a dialog that lists them. Press **Create filings**.
+After confirmation, the header offers **Create filings**. It opens a dialog that lists them. Press **Create filings**.
 
 Each row then links to its sub-task (AVR-51, AVR-52). In Jira, each filing is a sub-task of the report, for example:
 - Summary "CPUC stoppage event (quarterly report row) · TW-0277", due date 1 February 2027.
@@ -140,7 +140,7 @@ The **Report** tab has one line per fact: for AVR-50, Place "Hayes St & Fillmore
 | Action | What happens |
 |---|---|
 | **Show the reporter's words** | Each fact shows the exact words it came from. A fact without a quote says where it came from. |
-| **Not right** / **Actually yes** | Flips a yes/no fact (here "Vehicle stopped"). **Undo change** appears and the match and the filings are worked out again. |
+| **Change to no** / **Change to yes** | Flips a yes/no fact (here "Vehicle stopped"). **Undo change** appears and the match and the filings are worked out again. |
 | **Undo change** | Removes the correction. |
 | **Read again** | Reads the report again against the latest fleet records. This is the only panel action that calls the language model again. |
 
@@ -156,7 +156,7 @@ The draft uses confirmed facts only. The draft for AVR-50 after confirmation:
 > Your reference is AVR-50. If anything here is wrong, reply to this message and a person will look at it.
 > Tollwind report desk
 
-Under the draft, "Based on: …" lists the facts each sentence rests on. Once you edit the text, **Back to the draft** puts the draft back. **Send reply** asks once more. Press **Send reply** (or **Cancel**: on AVR-50 the dialog was cancelled and nothing was sent).
+Under the draft, **Show the facts used** lists the facts each sentence rests on. Once you edit the text, **Back to the draft** puts the draft back. **Send reply** asks once more. Press **Send reply** (or **Cancel**: on AVR-50 the dialog was cancelled and nothing was sent).
 
 Once sent, the tab says **Reply sent**, when and by whom. On AVR-46 the reply was sent at 11:45:43.
 
@@ -164,16 +164,16 @@ Once sent, the tab says **Reply sent**, when and by whom. On AVR-46 the reply wa
 
 ### 3.7 Activity
 
-The **Activity** tab lists every step with its time and who took it: "Read by the language model, checked by rules", "Ruled out a vehicle: TW-0277", "Confirmed the vehicle: TW-0277, stop at 03:08", "Created filings: AVR-51, AVR-52", "Read the report again".
+The **Activity** tab lists every step with its time and who took it: "Read by AI, checked by rules", "Ruled out a vehicle: TW-0277", "Confirmed the vehicle: TW-0277, stop at 03:08", "Created filings: AVR-51, AVR-52", "Read the report again".
 
 ### 3.8 The Filings page
 
 Open **Which Car filings** in the service project's sidebar (under the queues).
 
-![The Filings page: figures, deadlines and the open filings](submission/devpost/gallery-4-filings.png)
+![The Filings page: the next deadline, the timeline and the open filings](submission/devpost/gallery-4-filings.png)
 
-At the top: open filings, the next deadline, columns still to fill, and late filings, with every deadline on one timeline. Then three tabs:
-- **Open**: soonest deadline first, with a bar showing how much of each regulator row is filled.
+The top line names the next filing due, or how many are late. Under it, every deadline is on one timeline. Then three tabs:
+- **Open**: soonest deadline first, with how many columns of each regulator row are still to fill.
 - **Submitted**: closed filings and their references.
 - **Regulator files**: one file per quarter or notice, with the regulator's own file name and column headers, ready to download.
 
@@ -187,13 +187,13 @@ Checked on production: the page, its timeline and tabs. **Not checked on product
 
 ### 3.9 Other kinds of report
 
-- **A police notice (AVR-43, OL 325).** Checked at 16:44: TW-0156 is the strong match ("Asked for remote assistance 8 m from Mission St & 24th St"; "The reporter named TW-0156"). It is required at once, before any confirmation: "Police Notice of AV Noncompliance (OL 325) to the DMV, Due 24 December 2026, 03:27 (in 3 days)", 72 hours from when the notice arrived, plus a CPUC incident and complaint row. **Create filings (2)** is offered straight away.
+- **A police notice (AVR-43, OL 325).** Checked at 16:44: TW-0156 is the strong match ("Asked for remote assistance 8 m from Mission St & 24th St"; "The reporter named TW-0156"). It is required at once, before any confirmation: "Police Notice of AV Noncompliance (OL 325) to the DMV, Due 24 December 2026, 03:27 (in 3 days)", 72 hours from when the notice arrived, plus a CPUC incident and complaint row. **Create filings** is offered straight away.
 - **A City 311 record (AVR-44, AVR-45).** Read from the published 311 fields, without the model; the panel says "From the City 311 record". AVR-44 has no Tollwind event nearby, so it says "No fleet vehicle was there" and shows the search circle on the map. (From the stored reading on production; the panel view was checked earlier on 21 December.)
 - **A filing (a sub-task such as AVR-47).** No panel, by design: its report is the parent request.
 
 ## 4. The Rovo agent: Which Car
 
-**Where:** open Rovo chat (**Ask Rovo** in the top bar), open the agent switcher and choose **Which Car**. Opened from inside a request, the agent gets that work item as context, so you do not need to name it. Its four conversation starters are "Which vehicle was this, and how sure is the match?", "What does this report require, and by when?", "Draft a reply to the reporter" and "What filings are due in the next 14 days?".
+**Where:** open Rovo chat (**Ask Rovo** in the top bar), open the agent switcher and choose **Which Car**. Opened from inside a request, the agent gets that work item as context, so you do not need to name it. Its five conversation starters are "Work this report with me, from the vehicle to the reply", "Which vehicle was this, and how sure is the match?", "What does this report require, and by when?", "Draft a reply to the reporter" and "What filings are due in the next 14 days?".
 
 **Prompts tried on production, with what happened:**
 
@@ -205,11 +205,12 @@ Checked on production: the page, its timeline and tabs. **Not checked on product
 
 ![The agent inside AVR-42: the match, Rovo's review card, then the confirmation](submission/devpost/gallery-5-rovo-agent.png)
 
-**What it can do:** five actions (get the report's analysis, confirm a vehicle match, draft a reply, list due filings, find reports near a place) and two skills (triage a vehicle report; prepare a regulator filing, in [app/skills/](app/skills/)). It answers only from what the actions return, gives deadlines as returned, and says when data is synthetic.
+**What it can do:** six actions (get the report's analysis, confirm a vehicle match, create the required filings, draft a reply, list due filings, find reports near a place) and three skills (work a report from start to finish; triage a vehicle report; prepare a regulator filing, in [app/skills/](app/skills/)). It answers only from what the actions return, gives deadlines as returned, and says when data is synthetic.
 
 **What needs a person:**
 - **Confirming a vehicle.** The agent names the vehicle and asks first; it calls the action only after a yes. The action is declared as an update, so Rovo also shows its review card, and nothing is written until **Confirm selected** is pressed.
-- **Everything else that writes stays in the panel.** The agent cannot send a reply, create filings or record a submission. A draft from the agent says it has not been sent.
+- **Creating filings.** The agent lists the filings and asks; Rovo shows its review card. Filings that already exist are skipped.
+- **Everything else that writes stays in the panel.** The agent cannot send a reply or record a submission. A draft from the agent says it has not been sent.
 - The agent acts as the person chatting. Each action checks that this person can see the work item, and refuses otherwise.
 
 ## 5. MCP tools

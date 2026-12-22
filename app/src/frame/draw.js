@@ -120,15 +120,17 @@ function drawMap(scene, w, selected) {
     if (v.state === 'other' && v.eventId !== selected && order.length > 4) continue;
     chips.set(v.eventId, chip(X(v.x), Y(v.y), v.fleetId, `is-${v.state}`, taken, w, h, X(v.x) < place?.x ? ['left', 'below', 'above', 'right'] : ['right', 'below', 'above', 'left']));
   }
+  // A vehicle standing on the reported place covers its dot; the shaded area and the label still mark it.
+  const covered = place && scene.vehicles.some((v) => Math.hypot(X(v.x) - place.x, Y(v.y) - place.y) < 18);
   const placeChip = place ? chip(place.x, place.y, scene.place.label, 'is-place', taken, w, h, ['above', 'right', 'below', 'left']) : '';
   const markers = [...order].reverse().map((v) => `<g class="vehicle is-${v.state}${v.eventId === selected ? ' is-selected' : ''}" data-pick="${esc(v.eventId)}" tabindex="0" role="button" aria-label="${esc(`${v.fleetId}, ${STATE_WORD[v.state]}, ${v.time}`)}"><title>${esc(`${v.fleetId}, ${STATE_WORD[v.state]}, ${v.time}`)}</title><g transform="translate(${n(X(v.x))} ${n(Y(v.y))})"><circle class="ring" r="15"/><circle class="dot" r="11"/><path class="car" d="${CAR}"/></g>${chips.get(v.eventId) || ''}</g>`).join('');
 
   return `<g><rect class="land" width="${w}" height="${h}"/>
 <path class="road-edge" stroke-width="${n(road + 2)}" d="${d}"/><path class="road" stroke-width="${n(road)}" d="${d}"/>
-${place ? `<circle class="searched" cx="${n(place.x)}" cy="${n(place.y)}" r="${n(scene.radius * scale)}"/>` : ''}
+${place && !scene.vehicles.length ? `<circle class="searched" cx="${n(place.x)}" cy="${n(place.y)}" r="${n(scene.radius * scale)}"/>` : ''}
 ${place && scene.place.precision ? `<circle class="precision" cx="${n(place.x)}" cy="${n(place.y)}" r="${n(scene.place.precision * scale)}"/>` : ''}
 ${streetNames(lines, taken, w, h)}
-${place ? `<circle class="place" cx="${n(place.x)}" cy="${n(place.y)}" r="6"/>` : ''}${placeChip}
+${place && !covered ? `<circle class="place" cx="${n(place.x)}" cy="${n(place.y)}" r="6"/>` : ''}${placeChip}
 ${markers}
 ${scaleBar(scale, h)}<text class="credit" x="${w - 8}" y="${h - 7}" text-anchor="end">Streets: DataSF</text></g>`;
 }
@@ -154,7 +156,9 @@ function drawClock(scene, w, top, selected) {
     const a = T(v.from);
     const b = Math.max(a + 5, T(v.to));
     const tw = textWidth(v.time, 11);
-    const after = b + 6 + tw < right;
+    // The time goes after its bar, unless it would run off the picture or across the edge of the reported time.
+    const crosses = said && [T(said.from), T(said.to)].some((edge) => edge > b && edge < b + 8 + tw);
+    const after = b + 6 + tw < right && !(crosses && a - 6 - tw > left);
     out += `<g class="lane is-${v.state}${v.eventId === selected ? ' is-selected' : ''}" data-pick="${esc(v.eventId)}"><rect class="hit" x="0" y="${y}" width="${w}" height="${LANE}"/>
 <text class="lane-name" x="0" y="${y + 16}">${esc(v.fleetId)}</text><rect class="bar" x="${n(a)}" y="${y + 6}" width="${n(b - a)}" height="12" rx="3"/><text class="lane-time" x="${n(after ? b + 6 : a - 6)}" y="${y + 16}" text-anchor="${after ? 'start' : 'end'}">${esc(v.time)}</text></g>`;
     y += LANE;
@@ -176,7 +180,13 @@ ${scene.clock ? drawClock(scene, w, MAP_HEIGHT + 10, selected) : ''}</svg>`;
 
 // ---------- filing deadlines ----------
 
-export const DEADLINES_HEIGHT = 132;
+const cardHeight = (data) => 36 + 18 * Math.min(2, Math.max(1, ...data.groups.map((g) => g.lines.length)));
+
+/** Total height of the deadlines picture: the cards are as tall as the fullest one needs. */
+export function deadlinesHeight(data) {
+  return cardHeight(data) + 60;
+}
+
 const DAY = 86400000;
 
 /**
@@ -185,7 +195,8 @@ const DAY = 86400000;
  */
 export function drawDeadlines(data, width) {
   const w = Math.max(280, Math.round(width));
-  const h = DEADLINES_HEIGHT;
+  const h = deadlinesHeight(data);
+  const cardH = cardHeight(data);
   const axis = h - 30;
   const day = (iso) => Date.parse(`${iso}T00:00:00Z`);
   const start = Math.min(day(data.today), ...data.groups.map((g) => day(g.date)));
@@ -207,7 +218,7 @@ export function drawDeadlines(data, width) {
     edge = cx + cardW + 8;
     const lines = g.lines.slice(0, 2);
     return `<g class="deadline is-${g.tone}"><title>${esc(`${g.label}: ${g.lines.join(', ')}`)}</title>
-<path class="stem" d="M${n(clamp(x, cx + 8, cx + cardW - 8))} 72L${n(x)} ${axis}"/><rect class="card" x="${n(cx) + 0.5}" y="0.5" width="${n(cardW) - 1}" height="72" rx="6"/><rect class="stripe" x="${n(cx) + 0.5}" y="8" width="3" height="56" rx="1.5"/>
+<path class="stem" d="M${n(clamp(x, cx + 8, cx + cardW - 8))} ${cardH}L${n(x)} ${axis}"/><rect class="card" x="${n(cx) + 0.5}" y="0.5" width="${n(cardW) - 1}" height="${cardH}" rx="6"/><rect class="stripe" x="${n(cx) + 0.5}" y="8" width="3" height="${cardH - 16}" rx="1.5"/>
 <text class="date" x="${n(cx + 12)}" y="20">${esc(g.label)}</text><text class="left" x="${n(cx + cardW - 10)}" y="20" text-anchor="end">${esc(g.leftText)}</text>
 ${lines.map((l, k) => `<text class="line" x="${n(cx + 12)}" y="${41 + k * 18}">${esc(l)}</text>`).join('')}
 <circle class="dot" cx="${n(x)}" cy="${axis}" r="6"/></g>`;

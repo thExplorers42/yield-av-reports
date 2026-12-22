@@ -12,6 +12,7 @@ text { fill: var(--ds-text, #292A2E); font-size: 12px; }
 .road { stroke: var(--ds-surface, #FFFFFF); }
 .map-border { fill: none; stroke: var(--ds-border, rgba(11, 18, 14, 0.14)); }
 .street-name { fill: var(--ds-text-subtlest, #6B6E76); font-size: 11px; paint-order: stroke; stroke: var(--ds-surface, #FFFFFF); stroke-width: 3px; stroke-linejoin: round; }
+.credit, .scale text { paint-order: stroke; stroke: var(--ds-surface, #FFFFFF); stroke-width: 3px; stroke-linejoin: round; }
 .credit { fill: var(--ds-text-subtlest, #6B6E76); font-size: 10px; }
 .scale path { fill: none; stroke: var(--ds-text-subtle, #505258); }
 .scale text { fill: var(--ds-text-subtle, #505258); font-size: 11px; }
