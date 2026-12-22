@@ -11,7 +11,7 @@ flowchart TB
   end
   subgraph row2[" "]
     direction LR
-    E["Which Car works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>the captain gets it by email"] --> H["Analyst: Record submission<br/>once the regulator has it"]
+    E["Which Car works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>a real answer for the captain"] --> H["Analyst: Record submission<br/>once the regulator has it"]
   end
   row1 --> row2
   style row1 fill:none,stroke:none

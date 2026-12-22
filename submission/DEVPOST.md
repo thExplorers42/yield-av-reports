@@ -12,7 +12,7 @@ Which Car
 
 ## Tagline (under 200 characters)
 
-A fire crew writes one sentence about a driverless car. Which Car finds the car in the fleet's own data, a person confirms, and the regulator filings and a real reply are ready.
+No plate, and the robotaxi still gets caught.
 
 ## Category
 
@@ -55,7 +55,7 @@ flowchart TB
   end
   subgraph row2[" "]
     direction LR
-    E["Which Car works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>the captain gets it by email"] --> H["Analyst: Record submission<br/>once the regulator has it"]
+    E["Which Car works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>a real answer for the captain"] --> H["Analyst: Record submission<br/>once the regulator has it"]
   end
   row1 --> row2
   style row1 fill:none,stroke:none
@@ -75,7 +75,7 @@ flowchart TB
 3. **The fleet's own events find the car.** Stops, remote-assistance sessions, collisions and emergency yields near that place and time are ranked, with reasons a person can check: "Stopped 18 m from Fire Station 7, 2300 Folsom St", "It lasted 9 minutes; the report says “for about 8 minutes”", "Afterwards a field technician drove it away". **A person confirms the vehicle** or rules it out; both can be undone.
 4. **The duties are worked out from fixed rules, not by the model.** For each regulator (NHTSA, the California DMV, the CPUC), the report panel shows what is required, by when, why, and the rule text it comes from, and says why the others do not apply ("No crash is alleged…").
 5. **Filings, in the regulators' own formats.** "Create filings" makes one sub-task per duty, with its due date and a CSV row in the regulator's template: exact column headers, exact file name, every cell labelled with where its value came from ("Vehicle record", "The reporter's words", "Fleet registry"). Anything neither the report nor the vehicle record says is left open for a person, never guessed. A Filings page in the project builds the quarterly files and records the regulator's reference when a person submits them. Which Car never files anything itself.
-6. **A real answer.** Which Car drafts a reply from the confirmed facts only ("Our vehicle TW-0412 was stopped at Fire Station 7, 2300 Folsom St today from 20:34 to 20:43. It could not continue on its own, and a field technician drove it away. We are sorry that it held up your crew."). A person edits it and sends it as a normal JSM reply, so the reporter gets it by email.
+6. **A real answer.** Which Car drafts a reply from the confirmed facts only ("Our vehicle TW-0412 was stopped at Fire Station 7, 2300 Folsom St today from 20:34 to 20:43. It could not continue on its own, and a field technician drove it away. We are sorry that it held up your crew."). A person edits it and sends it as a public JSM reply.
 
 It also runs the other way: when the fleet records a new vehicle event, Which Car finds the open reports it may explain and adds the vehicle as a candidate.
 
@@ -101,14 +101,14 @@ flowchart LR
   end
   analyst(["Analyst<br/>JSM agent"])
   regulator(["NHTSA, DMV and CPUC<br/>their own forms"])
-  inbox(["Reporter's email"])
+  inbox(["Reporter<br/>gets a real answer"])
   reporter --> request --> trigger --> llm --> rules --> panel
   fleet -->|record-vehicle-event| mcp --> store --> rules
   agent -->|same actions| rules
   analyst -->|"approves: Confirm vehicle,<br/>Create filings, Send reply"| panel
   analyst -->|Record submission| filings
   panel --> filings
-  panel -->|reply by email| inbox
+  panel -->|public reply| inbox
   filings -->|a person files them| regulator
   classDef reported fill:#F8EEFE,stroke:#AF59E1,color:#292A2E
   classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E
@@ -169,7 +169,7 @@ Which Car is a Forge app (Node.js 24 runtime, UI Kit) that integrates with **Jir
 
 ## Bonus write-up: Best app with Atlassian MCP
 
-**A driverless car turns itself in.** On production, a fire captain's report had no car behind it: no plate, no fleet number, "no vehicle of ours found nearby". Then the fleet's own system, an MCP client outside Jira, called `record-vehicle-event`: TW-0412 stopped from 15:45 to 15:54 at this spot. Five seconds later the answer named the report, AVR-58, and why: 18 m from Fire Station 7, nine minutes against the captain's "about 8 minutes". The report now reads "best match TW-0412 (strong), not yet confirmed", and a person takes it from there. The same call for a vehicle outside the fleet was refused, with nothing stored. Every call and answer is in the repository under `submission/proof/`.
+**A robotaxi gets caught without a plate.** On production, a fire captain's report had no car behind it. Then the fleet's own AI, Claude Code with only our open skill and our MCP tools, was told that TW-0412 was moving again. It called `record-vehicle-event` through the Atlassian MCP server, and Which Car named the waiting report it explains: 18 m from Fire Station 7, nine minutes against the captain's "about 8 minutes". Message to answer took 12 seconds. Reload the report, and TW-0412 is a strong match for a person to confirm. A car outside the fleet was refused, with nothing stored. Transcript: `submission/proof/mcp-claude-code.md`.
 
 The MCP tools are on Which Car's main path, not beside it. The whole idea rests on the fleet's own data, and `rovo:mcp` is how that data arrives: the fleet's systems call **`record-vehicle-event`** when a stop, a remote-assistance session, a collision or an emergency yield ends. Which Car stores the event, runs the matcher the other way round, and answers with the open reports the event may explain, each with its evidence. On the demo site, a report that had no vehicle got its candidate from a stop recorded through MCP.
 
@@ -179,7 +179,7 @@ For agents outside Atlassian we ship an open skill, [`mcp-skill/SKILL.md`](../mc
 
 Judges: an organization admin turns the tools on first (admin.atlassian.com → Apps → Sites → your site → Connected apps → Which Car → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable). Then add `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` to any MCP client.
 
-We first did that against the production install on the demo site, with an outside client on the official MCP SDK (Atlassian's OAuth consent, then the five tools listed). A fire crew's report, AVR-42, came in first, and the desk answered "no vehicle of ours found nearby". Then the fleet's call to `record-vehicle-event` (TW-0277 stopped at Hayes and Fillmore) returned AVR-42 among the reports it may explain, with four lines of evidence. `get-report-analysis` now gave "best match TW-0277 (strong), not yet confirmed", and `draft-reporter-reply` returned a draft that says it is not sent. An event for a vehicle outside the registry was refused, with nothing stored. The app's own `forge logs` show every call at the same seconds, labelled `surface=mcp`. The outputs are in the repository under `submission/proof/`.
+We also ran it against the production install with a client on the official MCP SDK (Atlassian's OAuth consent, then the five tools listed). A fire crew's report, AVR-42, came in first, and the desk answered "no vehicle of ours found nearby". Then the fleet's call to `record-vehicle-event` (TW-0277 stopped at Hayes and Fillmore) returned AVR-42 among the reports it may explain, with four lines of evidence. `get-report-analysis` now gave "best match TW-0277 (strong), not yet confirmed", and `draft-reporter-reply` returned a draft that says it is not sent. An event for a vehicle outside the registry was refused, with nothing stored. The app's own `forge logs` show every call at the same seconds, labelled `surface=mcp`. The outputs are in the repository under `submission/proof/`.
 
 ## Bonus write-up: Best Agents
 

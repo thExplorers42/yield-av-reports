@@ -69,7 +69,7 @@ If the images look artificial, use the fallback: open directly on the real 311 d
 3. **Request types on the help centre** (BLOCKERS 4): "A vehicle blocked an emergency response" must be in a portal group, or the demo reporter cannot see it.
 4. **A demo reporter you can read mail for:** Apps → Which Car setup → Add demo reporter, with a plus-addressed variant of your own address (`you+captain@…`), in the San Francisco Fire Department organization. Sign in to the help centre as that customer in a second browser profile. Never use a real person's address.
 5. **The reply email works:** add one public comment to a test request raised by that reporter and check that the phone gets the email.
-6. **Rehearse** at least an hour before the take: call `record-vehicle-event` with `node scripts/film-prep.mjs`'s arguments, then raise its sentence on the desk (AVR, production). That way the rehearsal's stop is not a second candidate. (`scripts/live-test.mjs film` needs the development install and its test hook, which the demo site no longer has.) (A second stop by the same car close in time is shown as "TW-0412 also stopped nearby", which is correct but adds a line.)
+6. **Rehearse** with `node scripts/film-prep.mjs rehearse`, and run `node scripts/film-prep.mjs reset --yes` after each take, so its stop is not a second candidate.
 7. **Screen:** 1920×1080, browser zoom 110 to 125 %, bookmarks bar hidden, other notifications off on the laptop and the phone.
 8. **Keep private things off screen:** the site address (address bar, email links, the sender line), your email address (the To: line, profile menus) and your display name if it is personal ("Confirmed by" and Activity show it). Crop or blur in the edit; never show `.env` or a token.
 
@@ -106,6 +106,8 @@ Raise the request (take C) before midnight San Francisco time on the day of take
 
 ## Upload text (YouTube description and Devpost video caption)
 
+> No plate, and the robotaxi still gets caught.
+>
 > A fire crew can't get out of its own station because a car with nobody in it is stopped across the door. Afterwards they are asked for a plate number they never had time to note. Which Car, a Forge app for Jira Service Management, lets them write one sentence instead. The operator's own vehicle records find the car, a person confirms it, Which Car works out which regulator filings the report requires (each with its rule and date), and the reporter gets a real answer.
 >
 > Built with Atlassian Forge: a Jira Service Management issue panel, queue page and admin page in UI Kit; a product trigger; Forge LLM; a Rovo agent with skills and actions; and an Atlassian MCP server tool (rovo:mcp) that the fleet uses to report each stop.

@@ -1,6 +1,6 @@
 # Which Car
 
-No plate number? The car turns itself in.
+No plate, and the robotaxi still gets caught.
 
 ## The problem
 
@@ -44,4 +44,4 @@ It runs on Forge, Atlassian's platform for apps inside Jira. AI only picks the f
 
 ## Category and bonus
 
-Category: Apps for Specialized Industries. Bonus: Best app with Atlassian MCP. The car turns itself in: the car company's own system sends a stop to the app through MCP, and seconds later the captain's report names the car. The app also has a Rovo agent that works a report with you, asking before each change.
+Category: Apps for Specialized Industries. Bonus: Best app with Atlassian MCP. The car company's own AI (Claude Code in our test) sends a stop to the app through MCP, and seconds later the captain's report names the car. The app also has a Rovo agent that works a report with you, asking before each change.

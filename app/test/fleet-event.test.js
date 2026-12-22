@@ -73,3 +73,9 @@ test('only a desk or Jira admin may send events, and only for registry vehicles'
   assert.match(vehicleRefusal({ fleetId: 'TW-9999', vehicle: null }), /^TW-9999 is not in Which Car's fleet registry, so the event was not stored/);
   assert.equal(vehicleRefusal({ fleetId: 'TW-0412', vehicle: { fleetId: 'TW-0412' } }), null);
 });
+
+test('an event that has not happened yet is refused', () => {
+  const now = Date.parse('2026-12-21T14:12:00-08:00');
+  assert.equal(parseFleetEvent(base, { now }).error, undefined);
+  assert.match(parseFleetEvent({ ...base, start: '2026-12-22T14:03:00-08:00', end: '2026-12-22T14:12:00-08:00' }, { now }).error, /in the future/);
+});

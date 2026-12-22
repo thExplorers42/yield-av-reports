@@ -6,17 +6,7 @@ Prepared on 21 December 2026. Nothing is published. Every field below is ready t
 
 **Name:** Which Car
 
-Elevator pitch options:
-
-1. **"No plate? The car turns itself in."** ← pick
-2. "A robotaxi blocked Engine 7. Which one?"
-3. "Report the robotaxi. Skip the plate."
-4. "One sentence in. The right robotaxi out."
-5. "Who blocked Station 7? The fleet already knows."
-6. "Engine 7 was stuck. The car's own log knows."
-7. "Firefighters can't name the car. Its log can."
-
-**Why the pick:** 7 words. It names the thing every reporter is asked for and never has (the plate), then turns it around: the car's own records identify it. It holds back how (the matcher, the filings) for the story. A close second is option 2, which names the stakes (a fire engine) and leaves the question open; the user can choose between the two.
+**Elevator pitch (chosen by the user):** No plate, and the robotaxi still gets caught.
 
 ## 2. Category and bonus prizes
 
@@ -33,13 +23,13 @@ Not opted into:
 
 ### Bonus write-up: Best app with Atlassian MCP
 
-**A driverless car turns itself in.** On production, a fire captain's report had no car behind it: no plate, no fleet number, "no vehicle of ours found nearby". Then the fleet's own system, an MCP client outside Jira, called `record-vehicle-event`: TW-0412 stopped from 15:45 to 15:54 at this spot. Five seconds later the answer named the report, AVR-58, and why: 18 m from Fire Station 7, nine minutes against the captain's "about 8 minutes". The report now reads "best match TW-0412 (strong), not yet confirmed", and a person takes it from there. The same call for a vehicle outside the fleet was refused, with nothing stored. Every call and answer is in [submission/proof/](proof/).
+**A robotaxi gets caught without a plate.** On production, a fire captain's report had no car behind it. Then the fleet's own AI, Claude Code with only our open skill and our MCP tools, was told that TW-0412 was moving again. It called `record-vehicle-event` through the Atlassian MCP server, and Which Car named the waiting report it explains: 18 m from Fire Station 7, nine minutes against the captain's "about 8 minutes". Message to answer took 12 seconds. Reload the report, and TW-0412 is a strong match for a person to confirm. A car outside the fleet was refused, with nothing stored. Transcript: [submission/proof/mcp-claude-code.md](proof/mcp-claude-code.md).
 
 The MCP tools are on Which Car's main path. Matching a report to a car rests on the fleet's own data, and `rovo:mcp` is how that data arrives: the fleet's systems call **`record-vehicle-event`** when a stop, a remote-assistance session, a collision or an emergency yield ends. Which Car stores the event, runs its matcher the other way round, and answers with the open reports the event may explain, each with its evidence.
 
 Five tools: `record-vehicle-event`, `find-reports-near`, `get-report-analysis`, `list-due-filings`, `draft-reporter-reply`. Each read is checked as the caller and returns an error if that check can't be made. The one write accepts only a caller who administers the desk project (or Jira), and only vehicles in the fleet registry. Confirming a vehicle is deliberately not a tool: it starts legal clocks, so a person does it (decision D18). For agents outside Atlassian, an open [`mcp-skill/SKILL.md`](../mcp-skill/SKILL.md) explains each tool, its inputs and how to read the answers.
 
-The outside client was the official MCP SDK, signed in through Atlassian's OAuth. An earlier run worked the same way: report AVR-42 started with no vehicle found. One `record-vehicle-event` call for TW-0277 returned AVR-42 with four lines of evidence, and `get-report-analysis` then showed "best match TW-0277 (strong), not yet confirmed". An event for a vehicle outside the registry was refused, with nothing stored. The app's `forge logs` show each call as `surface=mcp` ([submission/proof/](proof/)).
+We also ran it with the official MCP SDK as the client, signed in through Atlassian's OAuth. An earlier run worked the same way: report AVR-42 started with no vehicle found. One `record-vehicle-event` call for TW-0277 returned AVR-42 with four lines of evidence, and `get-report-analysis` then showed "best match TW-0277 (strong), not yet confirmed". An event for a vehicle outside the registry was refused, with nothing stored. The app's `forge logs` show each call as `surface=mcp` ([submission/proof/](proof/)).
 
 **Judges: an organization admin must switch on the app's MCP tools first: admin.atlassian.com → Apps → Sites → your site → Connected apps → Which Car → View app details → Tools ("Expose tools to MCP-compatible apps") → Enable tools → Enable. Then add `https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1` to any MCP client.**
 
@@ -66,9 +56,9 @@ A San Francisco fire captain gave up on the robotaxi report forms: "I have been 
 
 ## What it does
 
-![One report, before and after. 1: a fire captain's report waits and no fleet vehicle fits it. 2: the fleet's own system sends a stop through the Atlassian MCP server, and Which Car answers that it may explain report AVR-66. 3: the same report now shows TW-0412 as a strong match, 18 m from the reported place.](devpost/gallery-0-mcp.png)
+![One report, before and after. 1: a fire captain's report waits and no fleet vehicle fits it. 2: the fleet's own AI, Claude Code, records a stop through the Atlassian MCP server and names the report it may explain, AVR-69. 3: the same report now shows TW-0412 as a strong match, 18 m from the reported place.](devpost/gallery-0-mcp.png)
 
-The captain writes one sentence in Jira Service Management. No plate, no fleet number. Then the fleet's own system reports a stop through the Atlassian MCP server, and seconds later the waiting report names its car.
+The captain writes one sentence in Jira Service Management. No plate, no fleet number. Then the fleet's own AI reports a stop through the Atlassian MCP server, and seconds later the waiting report names its car.
 
 ![The Which Car panel. A street map shows TW-0412 at Fire Station 7 with two other cars nearby. A timeline shows only TW-0412 stopped there during the reported time.](devpost/gallery-2-match-evidence.png)
 
@@ -114,7 +104,7 @@ All of these are really used. Forge LLM runs Claude Haiku (the app's logs name t
 2. **Distribution controls → Edit → Sharing** → Save.
 3. Copy the installation link. Paste it into the Devpost "install link" field and in place of `<install link>` in this pack, [DEVPOST.md](DEVPOST.md) (Links and Testing step 1) and the README ("From the install link").
 
-The link installs **production 3.13.0**, the version deployed on the demo site. **Warning:** apps submitted for Marketplace listing can't be shared through an installation link, so don't submit this app to Marketplace while judges are using the link (DONE.md step 7).
+The link installs **production 3.15.0**, the version deployed on the demo site. **Warning:** apps submitted for Marketplace listing can't be shared through an installation link, so don't submit this app to Marketplace while judges are using the link (DONE.md step 7).
 
 ## 6. Video
 
@@ -127,6 +117,8 @@ Everything below is a **DRAFT** for when the film exists. Check each line agains
 **DESCRIPTION (DRAFT)**, from the upload text in `docs/demo/script.md`:
 
 ```text
+No plate, and the robotaxi still gets caught.
+
 A fire crew can't get out of its own station because a car with nobody in it is stopped across the door. Afterwards they are asked for a plate number they never had time to note. Which Car, a Forge app for Jira Service Management, lets them write one sentence instead. The operator's own vehicle records find the car, a person confirms it, Which Car works out which regulator filings the report requires (each with its rule and date), and the reporter gets a real answer.
 
 Built with Atlassian Forge: a Jira Service Management issue panel, queue page and admin page in UI Kit; a product trigger; Forge LLM; a Rovo agent with skills and actions; and an Atlassian MCP server tool (rovo:mcp) that the fleet uses to report each stop.
@@ -185,12 +177,12 @@ Never `--all` or `--mirror`. After the push, `gh repo view thexplorers42/yield-a
 
 ## 8. Images (`submission/devpost/`)
 
-All screenshots are real: production Which Car (3.12.0 and 3.13.0) on the Codegeist demo site, 21 and 22 December 2026, from the walk and Rovo captures in the git-ignored `.dev/`. The crops leave out the top bar, the sidebar and the line naming the site admin, and no image shows an account name, email or the site address (OCR-checked). The captions and frames are the only added parts. Each image was checked full size and at 320 px wide.
+All screenshots are real: production Which Car (3.12.0 to 3.15.0) on the Codegeist demo site, 21 and 22 December 2026, from the walk and Rovo captures in the git-ignored `.dev/`. The crops leave out the top bar, the sidebar and the line naming the site admin, and no image shows an account name, email or the site address (OCR-checked). The captions and frames are the only added parts. Each image was checked full size and at 320 px wide.
 
 | File | Size | Gallery caption |
 |---|---|---|
 | [thumbnail.png](devpost/thumbnail.png) | 1500×1000 | Which Car: no plate? Find the robotaxi. |
-| [gallery-0-mcp.png](devpost/gallery-0-mcp.png) | 1400 px wide | The car turns itself in, over MCP. |
+| [gallery-0-mcp.png](devpost/gallery-0-mcp.png) | 1400 px wide | The fleet's own AI names the car. |
 | [gallery-1-one-sentence.png](devpost/gallery-1-one-sentence.png) | 1400 px wide | One sentence in. No plate needed. |
 | [gallery-2-match-evidence.png](devpost/gallery-2-match-evidence.png) | 1400 px wide | Same place. Same minutes. One car. |
 | [gallery-3-asks-first.png](devpost/gallery-3-asks-first.png) | 1400 px wide | Nothing happens until a person says so. |
@@ -242,4 +234,4 @@ Needs the coordinator or the user:
 | Regulator template columns | CPUC Stoppage-Incident 29, Incidents-Complaints 50; DMV Immobilizations 11, OL 325 38 | `app/src/lib/rows.js` (TEMPLATES) |
 | Demo fleet | 24 vehicles, 63 events | DONE.md line 13 |
 | Decisions logged | 31 | [DECISIONS.md](../DECISIONS.md) (D1–D31) |
-| Production version | 3.13.0 | STATUS.md |
+| Production version | 3.15.0 | STATUS.md |

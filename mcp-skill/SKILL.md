@@ -1,5 +1,5 @@
 ---
-name: yield-fleet-events
+name: which-car-fleet
 description: Send a driverless fleet's own vehicle events (stops, remote assistance, collisions, yields to emergency vehicles) to the operator's Which Car desk in Jira Service Management through the Atlassian MCP server, and see which outside reports each event may explain. Use in fleet operations tooling when a vehicle event ends, or when someone asks what the public reported near a place, what a report requires, or what filings are due.
 ---
 # Which Car: fleet events and outside reports
@@ -49,6 +49,8 @@ Example:
 ```
 
 It returns `eventId`, `stored` (`created`, or `updated` when the same vehicle and start were sent before), and `reportsItMayExplain`: open reports from the last 7 days that this event fits, each with a `score` and its `evidence` in words. Say it like this: "AVR-23 may be about this stop (Stopped 18 m from Fire Station 7, 2300 Folsom St). A person confirms it in the report panel." Never say the match is confirmed.
+
+Give the real date in the fleet's local time zone. An event that ends in the future is refused.
 
 If the answer has `error`, it names every input to fix at once ("Check: type, one of …; start, an ISO date-time …"). Fix those and send again; nothing was stored.
 

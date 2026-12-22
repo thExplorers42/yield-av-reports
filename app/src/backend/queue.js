@@ -5,6 +5,7 @@
 // read (and a second model call) of the same report within 15 minutes.
 import { Queue } from '@forge/events';
 import { kvs } from '@forge/kvs';
+import { retry } from '../lib/retry.js';
 
 const reports = new Queue({ key: 'yield-reports' });
 const MARK_MS = 15 * 60000;
@@ -26,7 +27,13 @@ export async function queueRead(issueKey, via) {
   if (await readQueuedRecently(issueKey)) return false;
   const at = new Date().toISOString();
   await kvs.set(markKey(issueKey), at, { ttl: { value: 1, unit: 'HOURS' } }).catch(() => kvs.set(markKey(issueKey), at));
-  await reports.push({ body: { issueKey, reason: 'created' } });
+  try {
+    await retry(() => reports.push({ body: { issueKey, reason: 'created' } }));
+  } catch (e) {
+    // Not queued after all: take the marker away, so opening the panel asks again at once.
+    await kvs.delete(markKey(issueKey)).catch(() => {});
+    throw e;
+  }
   console.log('yield report queued', JSON.stringify({ issueKey, via }));
   return true;
 }

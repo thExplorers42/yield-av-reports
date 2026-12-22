@@ -8,7 +8,9 @@
 //   node scripts/film-prep.mjs 20:30      # a stop at 20:30 today, San Francisco time
 //   node scripts/film-prep.mjs raise [reporter's name or email]
 //                                         # raises the captain's report on the AVR desk (scripts/jira.sh)
-//                                         # and saves the matching stop for scripts/fleet-checkin.mjs
+//                                         # and saves the matching stop for scripts/fleet-agent.sh and fleet-checkin.mjs
+//   node scripts/film-prep.mjs rehearse [reporter's name or email]
+//                                         # the same with another street and car, so the film's own place stays clear
 //   node scripts/film-prep.mjs reset [--yes]
 //                                         # lists (with --yes, deletes) every AVR report after AVR-49, with its
 //                                         # filings, so the desk is back to its starting state
@@ -58,10 +60,14 @@ export function filmTake(startMs, nowMs = Date.now()) {
 }
 
 /** Raises the captain's report on the AVR desk, with no vehicle event behind it yet (through scripts/jira.sh). */
-function raise(who) {
+function raise(who, rehearsal = false) {
   const jira = (...a) => JSON.parse(execFileSync(fileURLToPath(new URL('./jira.sh', import.meta.url)), a, { encoding: 'utf8' }));
   const now = Math.floor(Date.now() / MINUTE) * MINUTE;
-  const { args, sentence } = filmTake(now - 11 * MINUTE, now);
+  let { args, sentence } = filmTake(now - 11 * MINUTE, now);
+  if (rehearsal) {
+    args = { ...args, fleetId: 'TW-0277', latitude: 37.77592, longitude: -122.43055 }; // Hayes St and Fillmore St
+    sentence = `One of your cars sat in the middle of Hayes Street at Fillmore for about 8 minutes ${filmTake(now - 11 * MINUTE, now).said}, and Engine 5 couldn't get past on a call.`;
+  }
   const desk = jira('GET', '/rest/servicedeskapi/servicedesk?limit=100').values.find((d) => d.projectKey === 'AVR');
   const type = jira('GET', `/rest/servicedeskapi/servicedesk/${desk.id}/requesttype`).values.find((t) => /emergency response/i.test(t.name));
   const people = jira('GET', `/rest/servicedeskapi/servicedesk/${desk.id}/customer?query=${encodeURIComponent(who)}`).values || [];
@@ -75,21 +81,32 @@ function raise(who) {
   fs.writeFileSync(`${dev}film-take.json`, JSON.stringify(args));
   const t = (iso) => iso.slice(11, 16);
   const help = args.response.split('/');
+  const day = new Date(args.start).toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'long' });
+  const ask = `${args.fleetId} is moving again. It stopped at ${args.latitude}, ${args.longitude} from ${t(args.start)} to ${t(args.end)} on ${day} San Francisco time, in a travel lane, on its way to a pickup. We sent a field technician at ${t(help[0])}, who got there at ${t(help[1])} and drove it away. Does this explain anyone's report?`;
+  fs.writeFileSync(`${dev}film-ask.txt`, ask);
   console.log(`Raised ${made.issueKey}: ${sentence}
 Wait 20 seconds, then open it. It should say "No fleet vehicle was there".
 
-Then send the stop, as the fleet's system:
+Then start the fleet's own AI, Claude Code, connected to the Atlassian MCP server:
 
-  node scripts/fleet-checkin.mjs
+  scripts/fleet-agent.sh
 
-Or ask an AI client that is connected to the same MCP server:
+and give it this:
 
-  Record this stop with Which Car: ${args.fleetId}, at ${args.latitude}, ${args.longitude}, from ${t(args.start)} to ${t(args.end)} San Francisco time today, in a travel lane, on its way to a pickup. A field technician was sent at ${t(help[0])}, arrived at ${t(help[1])} and moved it. Which report does it explain?`);
+${ask}
+
+(The same call without an AI: node scripts/fleet-checkin.mjs)`);
 }
 
 const KEEP = 49; // the starting state is AVR-41 to AVR-49
 
-/** Puts the AVR desk back to its starting state. Vehicle events stay in the fleet. */
+/** Moves the last take's stop out of the way, as a drive past Ocean Beach, so the next take starts with no car nearby. */
+export function clearTake(args) {
+  const event = { fleetId: args.fleetId, type: 'passed', start: args.start, latitude: 37.7599, longitude: -122.5107 };
+  return JSON.parse(execFileSync('node', [fileURLToPath(new URL('../../tools/mcp-client/client.mjs', import.meta.url)), 'https://mcp.atlassian.com/forge/5fea41b1-4b21-4461-aa39-59edcbe3d0b1', 'call', 'record-vehicle-event', JSON.stringify(event)], { encoding: 'utf8' }));
+}
+
+/** Puts the AVR desk back to its starting state. */
 function reset(yes) {
   const jira = (...a) => execFileSync(fileURLToPath(new URL('./jira.sh', import.meta.url)), a, { encoding: 'utf8' });
   const found = JSON.parse(jira('GET', `/rest/api/3/search/jql?jql=${encodeURIComponent('project = AVR ORDER BY key ASC')}&fields=summary,parent&maxResults=100`)).issues || [];
@@ -100,11 +117,17 @@ function reset(yes) {
     console.log(`${yes ? 'Deleted' : 'Would delete'} ${i.key}: ${i.fields.summary.slice(0, 80)}`);
   }
   console.log(extra.length ? (yes ? 'Done.' : 'Run again with --yes to delete these and their filings.') : 'Nothing to delete.');
+  const take = fileURLToPath(new URL('../.dev/film-take.json', import.meta.url));
+  if (yes && fs.existsSync(take)) {
+    const out = clearTake(JSON.parse(fs.readFileSync(take, 'utf8')));
+    if (out.isError || out.structuredContent?.error) console.log(`The last take's stop could not be moved: ${out.content?.[0]?.text}`);
+    else { fs.rmSync(take); console.log("Moved the last take's stop away from the fire station."); }
+  }
   console.log(`Starting reports on the desk: ${kept.join(', ')}`);
 }
 
 function main() {
-  if (process.argv[2] === 'raise') { raise(process.argv[3] || 'Captain, Station 7'); return; }
+  if (process.argv[2] === 'raise' || process.argv[2] === 'rehearse') { raise(process.argv[3] || 'Captain, Station 7', process.argv[2] === 'rehearse'); return; }
   if (process.argv[2] === 'reset') { reset(process.argv.includes('--yes')); return; }
   const now = Math.floor(Date.now() / MINUTE) * MINUTE;
   let start = now - 20 * MINUTE;

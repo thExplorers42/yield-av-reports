@@ -15,14 +15,14 @@ flowchart LR
   end
   analyst(["Analyst<br/>JSM agent"])
   regulator(["NHTSA, DMV and CPUC<br/>their own forms"])
-  inbox(["Reporter's email"])
+  inbox(["Reporter<br/>gets a real answer"])
   reporter --> request --> trigger --> llm --> rules --> panel
   fleet -->|record-vehicle-event| mcp --> store --> rules
   agent -->|same actions| rules
   analyst -->|"approves: Confirm vehicle,<br/>Create filings, Send reply"| panel
   analyst -->|Record submission| filings
   panel --> filings
-  panel -->|reply by email| inbox
+  panel -->|public reply| inbox
   filings -->|a person files them| regulator
   classDef reported fill:#F8EEFE,stroke:#AF59E1,color:#292A2E
   classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E

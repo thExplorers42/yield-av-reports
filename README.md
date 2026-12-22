@@ -1,5 +1,7 @@
 # Which Car: outside reports about driverless vehicles, answered
 
+**No plate, and the robotaxi still gets caught.**
+
 **A Forge app for Jira Service Management.** A fire captain writes one sentence: "One of your cars sat across our apparatus bay doors at Station 7 for about 8 minutes this afternoon around 2:10, and Engine 7 couldn't get out on a call." Which Car reads it, finds the vehicle in the operator's own data, works out which regulators must hear about it and by when, prepares those filings with the regulators' own column headers, and drafts a reply the captain will actually get. A person confirms each consequential step.
 
 ```mermaid
@@ -11,7 +13,7 @@ flowchart TB
   end
   subgraph row2[" "]
     direction LR
-    E["Which Car works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>the captain gets it by email"] --> H["Analyst: Record submission<br/>once the regulator has it"]
+    E["Which Car works out what the report<br/>requires, and by when"] --> F["Analyst: Create filings,<br/>each with the regulator's CSV"] --> G["Analyst: Send reply,<br/>a real answer for the captain"] --> H["Analyst: Record submission<br/>once the regulator has it"]
   end
   row1 --> row2
   style row1 fill:none,stroke:none
@@ -117,11 +119,11 @@ The fleet's systems write to Which Car over MCP. That write is how the car's own
 2. The fleet's system calls `record-vehicle-event`: this vehicle, this place, these times.
 3. Which Car answers with the open reports the event may explain, with the evidence, and each report now lists the vehicle for a person to confirm.
 
-Run on production from an outside MCP client: the fire captain's report AVR-58 went from "no vehicle of ours found nearby" to a strong match for TW-0412, 18 m from the station, five seconds after the event was sent.
+Run on production with Claude Code as the fleet's own AI, given only [the open skill](mcp-skill/SKILL.md) and these tools. Told that TW-0412 was moving again, it recorded the stop, and the waiting report went from no vehicle to a strong match, 18 m from the station. Message to answer took 12 seconds ([transcript](submission/proof/mcp-claude-code.md)).
 
 ![One report before and after the fleet's call: no car fits it, then TW-0412 is a strong match](submission/devpost/gallery-0-mcp.png)
 
-The same event for a vehicle outside the registry was refused, with nothing stored. The calls and answers are in [submission/proof/](submission/proof/). Only a desk or Jira admin can send events. Four read tools let outside agents ask about reports, filings and replies; [mcp-skill/SKILL.md](mcp-skill/SKILL.md) teaches them how.
+A car outside the fleet was refused, with nothing stored. The calls and answers are in [submission/proof/](submission/proof/). Only a desk or Jira admin can send events. Four read tools let outside agents ask about reports, filings and replies; [mcp-skill/SKILL.md](mcp-skill/SKILL.md) teaches them how.
 
 ### Also: the Rovo agent
 
@@ -156,14 +158,14 @@ flowchart LR
   end
   analyst(["Analyst<br/>JSM agent"])
   regulator(["NHTSA, DMV and CPUC<br/>their own forms"])
-  inbox(["Reporter's email"])
+  inbox(["Reporter<br/>gets a real answer"])
   reporter --> request --> trigger --> llm --> rules --> panel
   fleet -->|record-vehicle-event| mcp --> store --> rules
   agent -->|same actions| rules
   analyst -->|"approves: Confirm vehicle,<br/>Create filings, Send reply"| panel
   analyst -->|Record submission| filings
   panel --> filings
-  panel -->|reply by email| inbox
+  panel -->|public reply| inbox
   filings -->|a person files them| regulator
   classDef reported fill:#F8EEFE,stroke:#AF59E1,color:#292A2E
   classDef app fill:#E9F2FE,stroke:#1868DB,color:#292A2E

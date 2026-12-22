@@ -43,7 +43,7 @@ export function vehicleRefusal({ fleetId, vehicle }) {
  * @param {object} payload the action's inputs
  * @returns {{error: string} | {event: object}} the event record, without the vehicle's synthetic flag
  */
-export function parseFleetEvent(payload, { tz = DEFAULT_TZ } = {}) {
+export function parseFleetEvent(payload, { tz = DEFAULT_TZ, now = Date.now() } = {}) {
   const fleetId = String(payload?.fleetId || '').trim().toUpperCase();
   const type = String(payload?.type || '').trim().toLowerCase();
   const start = new Date(payload?.start || '');
@@ -55,6 +55,8 @@ export function parseFleetEvent(payload, { tz = DEFAULT_TZ } = {}) {
   if (!EVENT_TYPES.includes(type)) problems.push(`type, one of ${EVENT_TYPES.join(', ')}`);
   if (Number.isNaN(start.getTime())) problems.push('start, an ISO date-time such as 2026-12-21T14:03:00-08:00');
   else if (Number.isNaN(end.getTime()) || end < start) problems.push('end, after start');
+  // A wrong date would hide the vehicle from the report it explains. Two minutes allow for clock drift.
+  else if (end.getTime() > now + 2 * 60000) problems.push(`the date: this event is in the future (${tz} time)`);
   if (!(lat > 37.6 && lat < 37.9 && lon > -122.6 && lon < -122.3)) problems.push('latitude and longitude in San Francisco');
   const resolution = blank(payload?.resolution) ? null : String(payload.resolution).trim().toLowerCase();
   if (resolution && !RESOLUTIONS.includes(resolution)) problems.push(`resolution, one of ${RESOLUTIONS.join(', ')}`);

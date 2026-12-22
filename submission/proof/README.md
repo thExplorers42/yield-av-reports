@@ -1,6 +1,8 @@
-# Proof: Yield's MCP tools and Rovo agent, called on the production install
+# Proof: Which Car's MCP tools and Rovo agent, called on the production install
 
-Everything here comes from **Yield AV reports 3.4.0, production**, installed on the shared Codegeist demo site on 21 December 2026. The development install was removed first, so the tool names have no `_development` suffix. All times are UTC. The site host, account names, emails and ids are not in these files.
+**Start here: [mcp-claude-code.md](mcp-claude-code.md).** Claude Code, as the fleet's own AI, records a stop through the Atlassian MCP server, and a waiting report names its car (22 December 2026, production 3.15.0). Before: [mcp-13-report-before.png](mcp-13-report-before.png). After: [mcp-13-report-after.png](mcp-13-report-after.png).
+
+Sections 1 and 2 below come from version 3.4.0, production, when the app was still called Yield, installed on the shared Codegeist demo site on 21 December 2026. The development install was removed first, so the tool names have no `_development` suffix. All times are UTC. The site host, account names, emails and ids are not in these files.
 
 ## 1. An outside MCP client: the fleet's event finds a report
 
@@ -19,7 +21,7 @@ At 11:24:17 a fire crew's report came in as AVR-42 ("stopped in the middle of Ha
 | `mcp-6-list-due-filings.json` | `list-due-filings` with `withinDays: 14` (16:06:54, later the same day) | AVR-47, the DMV immobilization row for AVR-46, due by 31 December 2026 (10 days left), and the three Q4 2026 regulator files |
 | `mcp-7-find-reports-near.json` | `find-reports-near` with `place: "Hayes and Fillmore"` (16:07:06) | AVR-42 at Hayes St & Fillmore St, 0 m away, vehicle TW-0277, confirmed |
 
-The film's main moment, on production 3.11.0 (22 December, 00:15 UTC; report raised with `node scripts/film-prep.mjs raise`):
+The same moment, on production 3.11.0 (22 December, 00:15 UTC; report raised with `node scripts/film-prep.mjs raise`):
 
 | File | Call (UTC) | What came back |
 |---|---|---|
@@ -56,6 +58,6 @@ The app's `forge logs` show `get-report-analysis` at 11:33:29 and `confirm-vehic
 2026-12-22T00:38:36.820Z  draft-reporter-reply     surface=rovo-in-jira  caller=user
 ```
 
-## The film's MCP moment, on production 3.13.0 (22 December, about 00:50 UTC)
+## The same stop without an AI, on production 3.13.0 (22 December, about 00:50 UTC)
 
 `node scripts/film-prep.mjs raise` raised the captain's report AVR-66. [mcp-12-report-before.png](mcp-12-report-before.png): no fleet vehicle fits it. `node scripts/fleet-checkin.mjs` then sent the stop through the Atlassian MCP server, and [mcp-12-report-after.png](mcp-12-report-after.png) shows the same report with TW-0412 as a strong match. [mcp-12-fleet-checkin.txt](mcp-12-fleet-checkin.txt) has the terminal output, and the refusal of a car outside the fleet. The report was deleted afterwards.
