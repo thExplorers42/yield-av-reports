@@ -2,7 +2,7 @@
 // such, except the City 311 records, which are real and replayed as published (see DATA.md 2.3).
 // In a real deployment, vehicle events come from the operator's own fleet systems.
 import { localParts, DEFAULT_TZ } from './time.js';
-import { fireStation, geocode } from './geo.js';
+import { fireStation, geocode, onStreet } from './geo.js';
 import REPLAY from '../data/sf311-replay.js';
 
 export const SYNTHETIC_SOURCE = 'Synthetic demo fleet event (Tollwind is a fictional operator)';
@@ -223,7 +223,7 @@ export function replayEvents(r, tz = DEFAULT_TZ) {
   const filedMs = zonedFloating(r.filed, tz);
   const roll = rand();
   const fleetId = FLEET[Math.floor(rand() * FLEET.length)].fleetId;
-  const spot = offset([r.lon, r.lat], (rand() - 0.5) * 40, (rand() - 0.5) * 40);
+  const spot = onStreet(offset([r.lon, r.lat], (rand() - 0.5) * 40, (rand() - 0.5) * 40));
   const startMs = filedMs - (8 + Math.floor(rand() * 32)) * MIN;
   if (roll < 0.6) {
     const stop = r.category !== 'moving_improperly';
@@ -236,7 +236,7 @@ export function replayEvents(r, tz = DEFAULT_TZ) {
   }
   if (roll < 0.8) {
     return [makeEvent({
-      fleetId, type: 'stop', startMs: startMs - 3 * 60 * MIN, minutes: 3, point: offset(spot, 500, 300), tz,
+      fleetId, type: 'stop', startMs: startMs - 3 * 60 * MIN, minutes: 3, point: onStreet(offset(spot, 500, 300)), tz,
       speedLimitMs: 11.2, resolution: 'resumed', note: 'Synthetic decoy: too far and too early to match.',
     })];
   }
@@ -274,7 +274,7 @@ export function backgroundEvents(nowIso = new Date().toISOString(), tz = DEFAULT
     const minutes = type === 'emergency-yield' ? 0.5 + rand() : resolution === 'field-technician' ? 6 + rand() * 10 : 0.5 + rand() * 6;
     out.push(makeEvent({
       fleetId: FLEET[Math.floor(rand() * FLEET.length)].fleetId, type, startMs, minutes,
-      point: offset(corner.point, (rand() - 0.5) * 60, (rand() - 0.5) * 60), tz,
+      point: onStreet(offset(corner.point, (rand() - 0.5) * 60, (rand() - 0.5) * 60)), tz,
       travelLane: type !== 'emergency-yield' && rand() < 0.7, passengerPresent: rand() < 0.4, enRoute: rand() < 0.3,
       speedLimitMs: 11.2, effortsBefore: ['ads'], resolution,
       timeDispatch: resolution === 'field-technician' ? iso(startMs + 2 * MIN) : undefined,

@@ -106,7 +106,7 @@ All of these are really used. Forge LLM runs Claude Haiku (the app's logs name t
 2. **Distribution controls → Edit → Sharing** → Save.
 3. Copy the installation link. Paste it into the Devpost "install link" field and in place of `<install link>` in this pack, [DEVPOST.md](DEVPOST.md) (Links and Testing step 1) and the README ("From the install link").
 
-The link installs **production 3.16.0**, the version deployed on the demo site. **Warning:** apps submitted for Marketplace listing can't be shared through an installation link, so don't submit this app to Marketplace while judges are using the link (DONE.md step 7).
+The link installs **production 3.17.0**, the version deployed on the demo site. **Warning:** apps submitted for Marketplace listing can't be shared through an installation link, so don't submit this app to Marketplace while judges are using the link (DONE.md step 7).
 
 ## 6. Video
 
@@ -236,4 +236,4 @@ Needs the coordinator or the user:
 | Regulator template columns | CPUC Stoppage-Incident 29, Incidents-Complaints 50; DMV Immobilizations 11, OL 325 38 | `app/src/lib/rows.js` (TEMPLATES) |
 | Demo fleet | 24 vehicles, 63 events | DONE.md line 13 |
 | Decisions logged | 31 | [DECISIONS.md](../DECISIONS.md) (D1–D31) |
-| Production version | 3.16.0 | STATUS.md |
+| Production version | 3.17.0 | STATUS.md |

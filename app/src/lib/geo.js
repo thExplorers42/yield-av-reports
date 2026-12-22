@@ -336,6 +336,27 @@ export function distanceToStreet(point, streetKeys) {
   return best;
 }
 
+/** The nearest point on any street to a coordinate, so a demo car stands on the road and not in a house. */
+export function onStreet(point) {
+  const kx = 111320 * Math.cos((point[1] * Math.PI) / 180);
+  const ky = 110540;
+  let best = point;
+  let bestD = Infinity;
+  for (const segments of Object.values(gazetteer.segments)) {
+    for (const seg of segments) {
+      const ax = (seg[2] - point[0]) * kx;
+      const ay = (seg[3] - point[1]) * ky;
+      const dx = (seg[4] - seg[2]) * kx;
+      const dy = (seg[5] - seg[3]) * ky;
+      const len2 = dx * dx + dy * dy;
+      const t = len2 > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+      const d = Math.hypot(ax + t * dx, ay + t * dy);
+      if (d < bestD) { bestD = d; best = [point[0] + (ax + t * dx) / kx, point[1] + (ay + t * dy) / ky]; }
+    }
+  }
+  return best;
+}
+
 /** Name the nearest corner to a coordinate: { label, metres, point }. */
 export function nearestCorner(point) {
   if (!point) return null;
